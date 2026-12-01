@@ -1907,9 +1907,9 @@ async function v759Tests() {
   for (const [name, code] of [['quickLevel', 'quickLevelAction()'], ['quickExp', 'data.exp = 2500; quickExpAction()'], ['addExp', "document.getElementById('sysExpInput').value = '50000'; addExpAction()"], ['setLevel', "document.getElementById('sysLevelInput').value = '40'; setLevelAction()"], ['setLower', "document.getElementById('sysLevelInput').value = '5'; setLevelAction()"]]) {
     E(w, `data.level = 20; data.exp = 0; data.dailyTargetLevel = 20; ${code}; updateSysCurrent()`); res[name] = [JSON.parse(T()), line()];
   }
-  const okTools = Object.entries(res).every(([k, [t, l]]) => t[1] === 20 && t[2] === t0[2] && t[0] !== 20 && l === 'Цели задания: уровень 20 — обновятся при сбросе дня');
+  const okTools = Object.entries(res).every(([k, [t, l]]) => t[1] === 20 && t[2] === t0[2] && t[0] !== 20 && l === 'Цели задания: уровень 20, Выносливость 10 — обновятся при сбросе дня');
   check('DT1 Длань: «+1 уровень», «+1000 EXP», «Добавить EXP», «Установить уровень» (выше и ниже) — уровень меняется, цели задания прежние (уровень 20); строка «Цели задания: уровень 20 — обновятся при сбросе дня»; до этого — «Цели задания: уровень 20» без приписки',
-    l0 === 'Цели задания: уровень 20' && okTools, JSON.stringify({ l0, res }));
+    l0 === 'Цели задания: уровень 20, Выносливость 10' && okTools, JSON.stringify({ l0, res }));
   // выполненный день не «расвыполняется»
   E(w, "data.level = 20; data.exp = 0; data.dailyTargetLevel = 20; ['pushups','squats','pullups','press','steps'].forEach(id => { const base = {pushups:100,squats:120,pullups:40,press:100,steps:10000}[id]; data.completed[id] = getDynamicTarget(base, data.dailyTargetLevel, id); }); data.isGoalMet = false");
   const doneBefore = E(w, 'allQuestsDone()'); E(w, 'quickLevelAction(); quickLevelAction()'); const doneAfter = E(w, 'allQuestsDone()');
@@ -1917,7 +1917,12 @@ async function v759Tests() {
   // принудительный сброс — цели нового уровня
   E(w, "data.level = 20; data.exp = 0; data.dailyTargetLevel = 20; quickLevelAction(); forceFullResetAction(); updateSysCurrent()");
   const afterReset = JSON.parse(T()), lR = line();
-  check('DT3 «Принудительный сброс дня» — цели нового уровня (21), строка без приписки', afterReset[0] === 21 && afterReset[1] === 21 && lR === 'Цели задания: уровень 21', JSON.stringify([afterReset, lR]));
+  check('DT3 «Принудительный сброс дня» — цели нового уровня (21), строка без приписки', afterReset[0] === 21 && afterReset[1] === 21 && lR === 'Цели задания: уровень 21, Выносливость 10', JSON.stringify([afterReset, lR]));
+  // v8.1.4: Выносливость в строке — запомненная при сбросе дня; изменили в Длани — приписка, после сброса — новое число без приписки
+  E(w, "data.stats.sta = 210; updateSysCurrent()"); const lS = line();
+  E(w, "forceFullResetAction(); updateSysCurrent()"); const lS2 = line();
+  check('DT4 (v8.1.4) Выносливость изменена в Длани: «Выносливость 10 — обновятся при сбросе дня», после сброса — «Выносливость 210» без приписки',
+    lS === 'Цели задания: уровень 21, Выносливость 10 — обновятся при сбросе дня' && lS2 === 'Цели задания: уровень 21, Выносливость 210', JSON.stringify([lS, lS2]));
 }
 
 // ===== v7.5.8: база 20%, лестница шагом 0,5 до ×5 =====
