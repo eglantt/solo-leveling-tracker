@@ -51,7 +51,7 @@ const runPts = (w, n, from) => E(w, `(() => { const t0 = Date.now(); for (let i 
   // ---- поля данных ----
   { const w = await mk();
     check('TR1 новый Игрок: бег — расстояние, фон чёрный, вид 3D', E(w, "data.runUnit") === 'km' && E(w, "data.trackBg") === 'black' && E(w, "data.trackView") === '3d');
-    check('TR2 версия 8.1.4 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.1.4' && /v8\.1\.4/.test(w.document.title));
+    check('TR2 версия 8.1.5 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.1.5' && /v8\.1\.5/.test(w.document.title));
     check('TR3 модуль трека подключён', E(w, "!!(window.Track && Track.ready)"));
     const raw = JSON.parse(E(w, "localStorage.getItem('sl_daily_v5_5_0')"));
     delete raw.runUnit; delete raw.trackBg; delete raw.trackView;
@@ -348,6 +348,33 @@ const runPts = (w, n, from) => E(w, `(() => { const t0 = Date.now(); for (let i 
     check('TR94 «Применить штраф сейчас» работает и при выключенных штрафах', E(w, "data.exp") < 500 || E(w, "data.expDebt") > 0);
     E(w, `${HIDE} sysPenaltiesToggle(); data.exp = 900; data.insurance = false; data.curseActiveToday = false; data.completed = {}; data.isGoalMet = false; data.lastReset -= 24 * 3600000; checkMissedDays();`);
     check('TR95 галочка снова стоит — пропуск снова со штрафом', E(w, "data.penaltiesOff") === false && E(w, "data.exp") < 900);
+  }
+  // ---- v8.1.5: пауза разрывает трек — путь за паузу не засчитывается ----
+  {
+    const w = await mk();
+    const scen = (minutes, km, why) => J(w, `(() => { const T = Track._t; T.start(); const r = T.run(); const now = Date.now(), base = now - ${minutes} * 60000 - 100000;
+      for (let i = 0; i <= 100; i++) T.fix(55.75 + i * 3 / 111132, 37.6, 5, base + i * 1000);
+      const m0 = r.m, n0 = r.pts.length; T.pause(true${why ? ", '" + why + "'" : ''}); T.pause(false);
+      const saved = JSON.parse(localStorage.getItem('sl_track_v8_0_0')).runs.slice(-1)[0].brk === true;
+      const lat = 55.75 + 300 / 111132 + ${km} * 1000 / 111132; T.fix(lat, 37.6, 5, now); const m1 = r.m, g = r.pts[n0][3];
+      for (let j = 1; j <= 30; j++) T.fix(lat + j * 3 / 111132, 37.6, 5, now + j * 1000);
+      const out = { gain: r.m - m0, atResume: m1 - m0, g, saved, after: r.m - m1, brk: !!r.brk }; T.finish(false); return out; })()`);
+    for (const [mi, km] of [[15, 3], [15, 8], [3, 1], [1, 0.2]]) {
+      const o = scen(mi, km);
+      check(`TP${mi}-${km} пауза ${mi} мин, переезд ${km} км: за паузу 0 м, участок серый, бег после продолжения засчитывается`, o.atResume === 0 && o.g === 'g' && o.after > 60 && o.after < 100 && o.saved && !o.brk, JSON.stringify(o));
+    }
+    const ol = scen(6, 2, 'lost');
+    check('TP5 пауза из-за потери сигнала (5 мин) → возвращение в другом месте: 0 м, серый участок', ol.atResume === 0 && ol.g === 'g', JSON.stringify(ol));
+    const gap = J(w, `(() => { const T = Track._t; T.start(); const r = T.run(); const now = Date.now(), base = now - 3 * 60000 - 100000;
+      for (let i = 0; i <= 100; i++) T.fix(55.75 + i * 3 / 111132, 37.6, 5, base + i * 1000);
+      const m0 = r.m; const lat = 55.75 + 300 / 111132 + 800 / 111132; for (let j = 0; j < 12; j++) T.fix(lat + j * 2 / 111132, 37.6, 5, now + j * 1000);
+      const o = { gain: r.m - m0 }; T.finish(false); return o; })()`);
+    check('TP6 разрыв сигнала без паузы (3 мин, 0,8 км) — как в 8.1.4 (решение пользователя: не менять): засчитано ≈ 111 м', Math.abs(gap.gain - 111) <= 2, JSON.stringify(gap));
+    const zero = J(w, `(() => { const T = Track._t; T.start(); const r = T.run(); const now = Date.now(), base = now - 120000;
+      for (let i = 0; i <= 60; i++) T.fix(55.75 + i * 3 / 111132, 37.6, 5, base + i * 1000);
+      const m0 = r.m, n0 = r.pts.length; T.pause(true); T.pause(false); const lat = 55.75 + 180 / 111132; T.fix(lat, 37.6, 5, now);
+      const o = { gain: r.m - m0, g: (r.pts[n0] || [])[3] }; T.finish(false); return o; })()`);
+    check('TP7 пауза без перемещения — ничего лишнего, трек продолжается', zero.gain === 0 && zero.g === 'g', JSON.stringify(zero));
   }
   console.log(`\nИтого: ${pass} OK, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);
