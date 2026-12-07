@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   
-  <title>Solo Leveling — Тренировочный счётчик v8.2.0 (System Codex)</title>
+  <title>Solo Leveling — Тренировочный счётчик v8.2.1 (System Codex)</title>
   <style>
     @font-face {
       font-family: 'Orbitron';
@@ -1778,6 +1778,11 @@
     body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-gold .status-header { color: #ffd34d !important; text-shadow: 0 0 10px rgba(255,205,60,.6) !important; }
     body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-gold::before, body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-gold::after { border-color: #ffd34d !important; }
     body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-gold .close-status { border-color: #ffd34d !important; color: #ffd34d !important; background: rgba(90,55,0,.35) !important; box-shadow: 0 0 10px rgba(255,205,60,.35) !important; }
+    /* v8.2.1: Подарочная Шкатулка — слабое золотое свечение (слабее, чем у шкатулки ранга NL); окно «ПОДАРОК СИСТЕМЫ» — картинка в рамке, как в окне предмета */
+    .gift-glow { filter: drop-shadow(0 0 4px rgba(255,200,64,.6)) drop-shadow(0 0 8px rgba(255,200,64,.4)); }
+    :is(#giftOv, [data-gid="giftOv"]) .gift-pic { width: 180px; height: 180px; max-width: 70vw; max-height: 70vw; margin: 16px auto 18px; padding: 8px; box-sizing: border-box; border: 1px solid rgba(255,215,122,.45); background: rgba(0,10,22,.55); border-radius: 10px; box-shadow: 0 0 6px rgba(255,215,122,.25); }
+    :is(#giftOv, [data-gid="giftOv"]) .gift-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    :is(#giftOv, [data-gid="giftOv"]) .ex-line { text-align: center; }
     /* ===== v7.2.2: карточки предметов в «Классике» — раскладка как в «Системе» (Магазин, Инвентарь, каталог Длани):
        название во всю ширину → иконка 44 px (с v7.4.7 — в рамке 58 px) + описание → кнопки. Две кнопки — пополам (зазор 10 px),
        одна кнопка или цена — на месте второй. Строки через 4 px (до кнопок — 8 px, с v7.2.6); поля карточки, цвета и размер кнопок — прежние.
@@ -2240,6 +2245,8 @@
     body.theme-sys :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage { padding-bottom: calc(100% + 43px); }
     body.theme-sys.tq-open :is(#techOverlay, [data-gid="techOverlay"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0,4,12,.82) !important; }
     body.theme-sys .tq-red { --sl: rgba(255,185,185,.92); --sl2: rgba(255,90,90,.38); --sg: 0 0 5px rgba(255,80,80,.45); --tx: #ffe8e8; --tx2: #f0a8a8; --acc: #ff5555; --accg: rgba(255,70,70,.75); --hg1: #ff5555; --hg2: #c42020; }
+    /* v8.2.1: окно подарка — в «Системе» рамка картинки с прямыми углами */
+    body.theme-sys :is(#giftOv, [data-gid="giftOv"]) .gift-pic { border-radius: 0; }
 </style>
 </head>
 <body>
@@ -2559,6 +2566,13 @@
         <div class="backup-section-title">Предметы и расходники</div>
         <button class="backup-action-btn" onclick="sysToolsFlashThenRun(this, openFullCatalog)">Полный каталог</button>
       </div>
+      <!-- v8.2.1: подарки -->
+      <div class="backup-section">
+        <div class="backup-section-title">Подарки</div>
+        <div class="backup-summary" id="sysGiftInfo"></div>
+        <button class="backup-action-btn" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, sysGiftShow)">Показать окно подарка сейчас</button>
+        <button class="backup-action-btn" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, sysGiftReset)">Сбросить отметку подарка</button>
+      </div>
       <div class="backup-section">
         <div class="backup-section-title">Штрафы</div>
         <button class="backup-action-btn" onclick="sysToolsFlashThenRun(this, applyPenaltyAction)">Применить штраф сейчас</button>
@@ -2703,6 +2717,8 @@
 <div class="status-overlay ex-ov" id="exOv4" style="z-index: 1600;"><div class="status-window hud-frame exgv"><div class="status-header">ЗАПРОС РЕШЕНИЯ</div><div class="status-body"><div id="exC4"></div></div></div></div>
 <div class="status-overlay ex-ov" id="exOv5" style="z-index: 1600;" onclick="examRankClose()"><div class="status-window hud-frame exgv"><div class="status-header"><span class="ex-hexin"></span>УВЕДОМЛЕНИЕ</div><div class="status-body"><div id="exC5"></div></div></div></div>
 <div class="status-overlay ex-ov" id="exOv7" style="z-index: 1600;"><div class="status-window hud-frame exgv"><div class="status-header">ЗАПРОС РЕШЕНИЯ</div><div class="status-body"><div id="exC7"></div></div></div></div>
+<!-- v8.2.1: окно подарка — как окна испытания (золото); закрывается только кнопкой «Принять» -->
+<div class="status-overlay ex-ov" id="giftOv" style="z-index: 1600;"><div class="status-window hud-frame exgv"><div class="status-header"><span class="ex-hexin"></span>ПОДАРОК СИСТЕМЫ</div><div class="status-body"><div class="danger-warning-step"><div class="ex-line" id="giftText"></div><div class="gift-pic"><img src="icons/items/box_gift.png" alt="" class="gift-glow"></div><div class="danger-btn-row"><button class="confirm-btn-continue" onclick="giftAccept()">Принять</button></div></div></div></div></div>
 <div class="status-overlay ex-ov" id="exOv6" style="z-index: 1600;"><div class="status-window hud-frame exgv"><div class="status-header">ЗАПРОС РЕШЕНИЯ</div><div class="status-body"><div id="exC6"></div></div></div></div>
 <div class="status-overlay" id="exPenOverlay" style="z-index: 1650;">
   <div class="status-window hud-frame" style="border-color:#ff4444; box-shadow: 0 0 40px rgba(255,68,68,0.4);">
@@ -2848,7 +2864,7 @@
 </div> 
 
 <script>
-  const APP_VERSION = '8.2.0';
+  const APP_VERSION = '8.2.1';
   // v8.1.2: кольцо удержания карманов (трек, таймер, испытание) — отпечаток пальца вместо замка (демо 127):
   // в покое серый, при удержании разгорается цветом кольца вместе с заполнением (2 с), отпустили раньше — гаснет 0,3 с
   const FP_PATH = 'M7800 1463c336,174 2186,228 3624,1771 826,887 1565,2129 1638,3795 103,2355 -1303,4099 -886,4330 379,210 520,-466 614,-708 413,-1067 772,-2129 771,-3316 -3,-2928 -1969,-5463 -4783,-6154 -379,-93 -1185,-366 -978,282z M6835 4022c-1195,177 -1998,840 -2443,1612 -375,652 -543,1769 -1212,2870 -301,495 -822,1034 -705,1260 184,355 500,-92 584,-197 1131,-1412 1138,-2377 1655,-3480 960,-2051 3948,-2143 5018,-108 123,235 171,545 271,738 233,448 1014,13 -249,-1594 -492,-626 -1659,-1287 -2919,-1101z M6844 3016c-518,55 -1894,433 -2003,786 -42,135 24,485 483,217 880,-514 1957,-692 3046,-365 1744,524 3147,2404 2557,4737l-447 1412c-43,340 324,413 466,144 96,-181 184,-512 249,-713 370,-1154 526,-2013 154,-3247 -509,-1689 -2263,-3212 -4505,-2971z M11334 4363c-247,230 89,436 383,1166 630,1562 298,2947 -248,4416 -481,1292 -1231,2640 -2083,3668 -64,77 -151,170 -200,239 -222,310 80,551 334,381 227,-151 1267,-1728 1470,-2088 858,-1524 1761,-3683 1520,-5521 -60,-456 -655,-2747 -1176,-2261z M6855 2010c-3493,273 -4815,3567 -4676,3930 101,266 379,188 480,-64 441,-1095 798,-1784 1838,-2509 1560,-1088 3642,-1196 5345,-131 172,107 339,273 480,356 303,176 1050,-169 -650,-1023 -797,-401 -1775,-641 -2817,-559z M6582 1131c-527,-252 -2112,496 -2528,739 -1687,990 -2365,2240 -2958,3981 -155,455 -311,797 -513,1198 -287,571 -701,888 -551,1122 405,636 1320,-1571 1419,-1835 377,-1009 497,-1605 1075,-2394 892,-1219 2170,-2088 3704,-2356 328,-57 457,-120 352,-455z M6586 5259c-555,-281 -1337,766 -1515,1273 -657,1867 -1117,3335 -2853,4565 -422,300 -899,468 -660,768 197,246 792,-247 941,-355 833,-600 1584,-1437 2083,-2396 356,-686 631,-1324 853,-2086 488,-1668 1350,-1066 1151,-1769z M7231 5420c442,199 1136,123 1593,985 372,702 238,1355 9,2090 -564,1810 -1045,2286 -1190,2682 -73,202 26,395 244,368 158,-20 235,-199 318,-343 464,-801 1344,-2687 1355,-3823 11,-1091 -645,-1972 -1584,-2279 -368,-120 -911,-241 -745,320z M10411 8034c-14,-9 -33,-31 -47,-38 -483,-252 -413,428 -881,1631 -640,1648 -1486,2868 -2676,4083 -117,119 -692,488 -474,761 217,272 532,-124 759,-343 123,-118 204,-215 321,-338 133,-140 225,-205 344,-358 495,-636 683,-815 1159,-1563 336,-526 661,-1145 913,-1766 159,-392 700,-1662 582,-2069z M4238 4245c-351,209 -850,1103 -1015,1534 -652,1695 -848,2698 -2403,3965 -601,490 -114,628 71,562 292,-103 1066,-931 1307,-1247 1182,-1551 1092,-2356 1640,-3453 329,-657 750,-956 762,-1129 15,-215 -189,-335 -362,-232z M8264 8567c289,-438 395,-1377 149,-1882 -230,-472 -907,-900 -1639,-603 -613,249 -735,669 -946,1382 -178,602 -385,1180 -663,1708 -263,496 132,639 333,424 353,-377 841,-2225 988,-2573 262,-620 1093,-748 1447,-166 440,725 -528,1820 331,1710z M11196 1324c-458,260 268,557 822,1097 717,698 1364,1686 1695,2695 289,880 245,1728 677,1476 288,-169 -124,-1421 -229,-1704 -477,-1294 -1223,-2375 -2259,-3230 -285,-236 -500,-452 -706,-334z M7642 9182c-134,106 -123,154 -199,336 -337,806 -918,1742 -1463,2357 -517,584 -1060,1127 -1693,1598 -363,271 -99,630 230,456 192,-102 962,-791 1156,-999 893,-957 1144,-1172 1887,-2505 99,-178 503,-945 447,-1139 -52,-181 -231,-210 -365,-104z M5037 11604c319,156 366,23 535,-181 156,-189 233,-294 383,-497 579,-787 1768,-3341 1465,-3774 -21,-30 -349,-322 -472,243 -280,1289 -842,2609 -1670,3603 -161,193 -334,283 -241,606z M10064 10859c-129,104 -490,821 -613,1020 -599,965 -799,1113 -1441,1893 -56,68 -384,415 -399,444 -133,259 123,459 367,318 414,-240 2180,-2637 2437,-3366 99,-280 -116,-498 -351,-309z M1662 2588c-340,348 -930,1396 -1094,1766 -171,384 -481,1313 -528,1761 -26,251 109,461 345,342 167,-84 288,-910 369,-1172 486,-1560 1265,-2257 1362,-2461 382,-381 751,-741 1204,-1073 273,-199 542,-353 851,-508 626,-316 1256,-539 2020,-660 1149,-182 2349,-67 3425,332 236,88 791,430 959,230 297,-353 -385,-531 -609,-625 -1037,-433 -2325,-607 -3454,-479 -814,93 -1435,254 -2121,544 -396,167 -1453,745 -1700,1014 -442,348 -875,786 -1029,989l0 0z M14179 7424c-168,131 -123,629 -212,1108 -69,371 -163,714 -278,1042 -115,326 -239,636 -393,925 -60,112 -211,334 -222,443 -21,213 185,363 393,216 563,-400 1671,-4482 712,-3734z M4798 9964c-186,65 -85,-5 -206,173 -65,95 -84,118 -148,202 -425,558 -507,621 -1029,1079 -350,306 -1178,789 -1228,880 -114,206 33,403 292,344 346,-80 1450,-986 1647,-1174 141,-136 886,-965 954,-1164 83,-243 -74,-411 -282,-340z M1834 6844c-202,130 -516,1211 -1420,2011 -96,85 -232,161 -199,360 32,194 224,244 390,142 426,-260 1658,-1981 1603,-2361 -25,-169 -196,-266 -374,-152z M7418 12026c-326,-128 -424,61 -681,386 -173,220 -376,431 -561,625 -551,576 -1275,950 -968,1245 202,193 473,-99 691,-294 228,-204 412,-375 607,-578l826 -929c153,-185 171,-217 86,-455z M3023 12981c-97,1099 1737,-726 1745,-748 89,-267 -166,-419 -381,-287 -111,68 -300,260 -432,361 -315,243 -595,416 -932,674z M11581 12194c-141,63 -616,832 -611,979 6,161 145,265 330,206 116,-37 627,-795 604,-993 -19,-167 -174,-259 -323,-192z M1934 10351c-333,-118 -422,71 -637,222 -130,92 -501,265 -278,520 188,214 504,-71 632,-166 248,-185 423,-212 283,-576z';
@@ -3034,6 +3050,7 @@
         expDebt: oldData.expDebt || 0,
         penaltyStreak: 0,   // v7.5.0: у всех с нуля
         penaltyRun: 0,   // v7.5.10
+        giftNy: giftNyClean(oldData.giftNy),   // v8.2.1
         relicMiss: Number.isInteger(oldData.relicMiss) ? oldData.relicMiss : 0,   // v7.7.5 (проверка — при загрузке, rankSysNormalize)
         relicToday: relicMarkClean(oldData.relicToday),   // v7.7.6
         runUnit: oldData.runUnit === 'steps' ? 'steps' : 'km', trackBg: oldData.trackBg === 'vec' ? 'vec' : 'black', trackView: oldData.trackView === 'head' ? 'head' : '3d', penaltiesOff: oldData.penaltiesOff === true   // v8.1.0: Длань — штрафы за пропуски; v8.0.0: бег — расстояние / шаги, фон и вид поля трека
@@ -3071,6 +3088,7 @@
         soundEnabled: true, rulesAcknowledged: false, earlySaveNoticeShown: false, totalItemsSold: 0, notificationsEnabled: true, theme: 'system',
         rank: null, tn: { pushups: 0, squats: 0, pullups: 0, press: 0, steps: 0 }, tnToday: 0, tnAdj: 0, tnMul: 1, tnRegimeOverride: null, rankSysV: 1,   // v7.6.0
         exam: null, examPost: null, examDelayUntil: null, examNarrow: false, examLastOffer: null, rankHoldDays: 0, examLast: null, examToday: null, examCredited: false, examAccel: false,   // v7.6.1
+        giftNy: 0,   // v8.2.1: сезон, за который получен новогодний подарок (год начала сезона; 0 — не получен)
         relicMiss: 0,   // v7.7.5: выдачи Чаши Перерождения без находки подряд (+4% к шансу за каждую)
         relicToday: null,   // v7.7.6: Чаша испита в текущем цикле — { from: уровень до }; при сбросе дня — в запись Летописи (entry.relic)
         runUnit: 'km', trackBg: 'black', trackView: '3d', penaltiesOff: false   // v8.1.0: Длань — штрафы за пропуски выключены; v8.0.0: бег — расстояние (km) / шаги (steps); фон и вид поля трека
@@ -3111,6 +3129,7 @@
   if (typeof data.fatigueOn !== 'boolean') data.fatigueOn = true;   // v7.4.0: шкала усталости, у всех включена
   if (typeof data.fzPopup !== 'boolean') data.fzPopup = true;       // v7.4.1: всплывающая шкала на главном экране
   if (typeof data.setTimer !== 'boolean') data.setTimer = false;   // v7.7.0: подходы и бег по таймеру
+  data.giftNy = Math.max(giftNyClean(data.giftNy), giftNyStored());   // v8.2.1: отметка подарка — и из отдельного ключа (импорт бэкапа его не трогает)
   data.penaltiesOff = data.penaltiesOff === true;   // v8.1.0: Длань — штрафы за пропуски выключены (по умолчанию — начисляются)
   if (data.runUnit !== 'km' && data.runUnit !== 'steps') data.runUnit = (data.setRun && data.setRun.steps && !data.setRun.steps.fin && data.setRun.steps.ph !== 'stop') ? 'steps' : 'km';   // v8.0.0: идёт таймер бега — режим шагов
   if (data.trackBg !== 'vec' && data.trackBg !== 'black') data.trackBg = 'black';
@@ -3334,6 +3353,7 @@
   };
   const RELIC_MAX = 1;
   const RELIC_ID = 'relic_rebirth';
+  function giftNyClean(v) { return Number.isInteger(v) && v >= 2000 && v <= 9999 ? v : 0; }   // v8.2.1: год начала сезона подарка
   function relicMissClean(v) { return Number.isFinite(v) ? Math.max(0, Math.min(30, Math.floor(v))) : 0; }
   // v7.7.6: отметка Летописи «Чаша испита» — { from: уровень до применения } или null
   function relicMarkClean(v) { return (v && typeof v === 'object' && Number.isFinite(v.from) && v.from >= 1) ? { from: Math.min(100000, Math.floor(v.from)) } : null; }
@@ -4090,6 +4110,8 @@
     "box_rank_s": { name: "Шкатулка ранга S", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "s" },
     "box_rank_national": { name: "Шкатулка ранга National Level", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "national" },
     "box_rank_sss": { name: "Шкатулка ранга SSS", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "sss" },
+    // v8.2.1: Подарочная Шкатулка — подарок Системы к Новому году (GIFT_*); не выпадает, в Магазине нет, ключ не нужен
+    "box_gift": { name: "Подарочная Шкатулка", icon: "🎁", desc: "Подарочная шкатулка. Содержит редкие и ценные предметы. Расходуется при открытии.", gift: true },
     "box_rank_monarch": { name: "Шкатулка ранга Shadow Monarch", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "monarch" }
   };
 
@@ -4127,7 +4149,7 @@
     box_rank_sss: { cr: 45000, items: { crystal_clarity: 3, rune_protection_absolute: 2, rune_limit_charged: 2, crystal_impulse: 2, rune_correction: 1, scroll_freeze: 1 } },
     box_rank_monarch: { cr: 60000, items: { crystal_clarity: 3, rune_protection_absolute: 3, rune_limit_charged: 3, crystal_impulse: 2, rune_correction: 2, rune_burden_release: 1, scroll_freeze: 1 } } };
   function getAvailableBoxTiers() {
-    return Object.keys(BOX_CATALOG).filter(id => id !== 'box_anomaly' && !BOX_CATALOG[id].rankBox && data.level >= (BOX_CATALOG[id].level || 1));
+    return Object.keys(BOX_CATALOG).filter(id => id !== 'box_anomaly' && !BOX_CATALOG[id].rankBox && !BOX_CATALOG[id].gift && data.level >= (BOX_CATALOG[id].level || 1));
   }
 
   function rollBoxTier() {
@@ -4579,6 +4601,7 @@
     "box_rank_s": { rank: "S", type: "Награда", usage: "Расходуется при открытии" },
     "box_rank_national": { rank: "NL", type: "Награда", usage: "Расходуется при открытии" },
     "box_rank_sss": { rank: "SSS", type: "Награда", usage: "Расходуется при открытии" },
+    "box_gift": { rank: "Без ранга", type: "Подарок", usage: "Расходуется при открытии" },   // v8.2.1
     "box_rank_monarch": { rank: "Monarch", type: "Награда", usage: "Расходуется при открытии" },   // v7.6.1: ранги NL, SSS, Monarch — только у шкатулок ранга
     "box_obsidian": { rank: "D", type: "Награда", usage: "Расходуется при открытии" },
     "box_dark_quartz": { rank: "C", type: "Награда", usage: "Расходуется при открытии" },
@@ -6826,7 +6849,7 @@
     const WIN_SEL = ':scope > .status-window, :scope > .item-preview-box, :scope > .stat-lore-box';
     const HDR_SEL = ':scope > .status-header, :scope > .item-preview-name, :scope > .stat-lore-header';
     // Значок «!» перед заголовком — только у запросов и уведомлений; правила — когда окно открыто как уведомление (первый вход).
-    const IC_ALWAYS = ['confirmOverlay', 'exerciseChoiceOverlay', 'nameOverlay', 'sysToolsAuthOverlay', 'exOv1', 'exOv3', 'exOv4', 'exOv5', 'exOv6', 'exOv7'];   // v7.6.1: окна испытания
+    const IC_ALWAYS = ['confirmOverlay', 'exerciseChoiceOverlay', 'nameOverlay', 'sysToolsAuthOverlay', 'exOv1', 'exOv3', 'exOv4', 'exOv5', 'exOv6', 'exOv7', 'giftOv'];   // v7.6.1: окна испытания
     const wins = [];
     let on = false, mainWin = null, mainTimer = 0;
     const anomaly = () => document.body.classList.contains('sys-anom');
@@ -8013,7 +8036,7 @@
     for (let id in KEY_CATALOG) CATALOG_ORDER[id] = idx++;
   })();
 
-  const RANK_ORDER = { E: 0, D: 1, C: 2, B: 3, A: 4, S: 5, NL: 6, SSS: 7, Monarch: 8 };   // v7.6.1: после S — шкатулки ранга
+  const RANK_ORDER = { 'Без ранга': -1, E: 0, D: 1, C: 2, B: 3, A: 4, S: 5, NL: 6, SSS: 7, Monarch: 8 };   // v7.6.1: после S — шкатулки ранга
   function sortByRank(ids) {
     return ids.slice().sort((a, b) => {
       const ra = ITEM_META[a] ? RANK_ORDER[ITEM_META[a].rank] : 99;
@@ -8037,6 +8060,7 @@
   // v7.6.5: свечение шкатулок ранга — ровное, без пульсации; у Shadow Monarch шире (картинка внутри сплошная — свет только по внешнему контуру)
   function rankGlowCls(id) { return id === 'box_rank_monarch' ? 'rank-glow rank-glow-m' : 'rank-glow'; }
   function glowAttrs(id) {
+    if (id === 'box_gift') return ' class="item-icon-img gift-glow"';   // v8.2.1: ровное слабое золотое свечение
     if (!GLOW_ITEMS[id]) return ' class="item-icon-img"';
     const color = GLOW_ITEMS[id];
     if (/^box_rank_/.test(id)) return ` class="item-icon-img ${rankGlowCls(id)}" style="--glow:${color};"`;   // v7.6.5: шкатулки ранга — ровное свечение без пульсации
@@ -8232,11 +8256,11 @@
   function previewRankGlow(iconId) {
     const img = document.getElementById('itemPreviewImg');
     let g = document.getElementById('itemPreviewGlow');
-    const col = /^box_rank_/.test(iconId) ? GLOW_ITEMS[iconId] : '';
+    const col = iconId === 'box_gift' ? 'gift' : /^box_rank_/.test(iconId) ? GLOW_ITEMS[iconId] : '';   // v8.2.1: и Подарочная Шкатулка
     if (!col) { if (g) g.style.display = 'none'; return; }
     if (!g) { g = document.createElement('img'); g.id = 'itemPreviewGlow'; g.alt = ''; g.setAttribute('aria-hidden', 'true'); }
     if (g.previousElementSibling !== img) img.after(g);
-    g.src = img.src; g.className = rankGlowCls(iconId); g.style.setProperty('--glow', col); g.style.display = 'block';
+    g.src = img.src; g.className = iconId === 'box_gift' ? 'gift-glow' : rankGlowCls(iconId); g.style.setProperty('--glow', col); g.style.display = 'block';
     const place = () => {
       const cs = getComputedStyle(img), px = v => parseFloat(v) || 0;
       const l = px(cs.borderLeftWidth) + px(cs.paddingLeft), t = px(cs.borderTopWidth) + px(cs.paddingTop);
@@ -8730,7 +8754,7 @@
     if (id === 'box_anomaly') { openAnomalyBox(); return; }
     const box = BOX_CATALOG[id];
     if (!box || !(data.boxes[id] > 0)) return;
-    if (box.rankBox) { showConfirm(`Открыть «${box.name}»?`, () => performOpenRankBox(id)); return; }   // v7.6.1
+    if (box.rankBox || box.gift) { showConfirm(`Открыть «${box.name}»?`, () => performOpenRankBox(id)); return; }   // v7.6.1; v8.2.1 — и подарок
     if (box.requiresKey && !(data.keys[box.requiresKey] > 0)) {
       const keyName = KEY_CATALOG[box.requiresKey] ? KEY_CATALOG[box.requiresKey].name : 'ключ';
       showNotice(`Нужен предмет: ${keyName}.`, 'warn', true);
@@ -10160,6 +10184,7 @@
       // v7.6.1: испытание ранга. Идущее испытание и галочка ускорителя в бэкап не переносятся.
       rankHoldDays: Math.max(0, Math.floor(sanitizeNumber(s.rankHoldDays, 0))),
       relicMiss: relicMissClean(s.relicMiss),   // v7.7.5
+      giftNy: giftNyClean(s.giftNy),   // v8.2.1 (при загрузке — больший из бэкапа и отдельного ключа)
       relicToday: relicMarkClean(s.relicToday),   // v7.7.6
       penaltiesOff: false,   // v8.1.0: тестовая настройка Длани с бэкапом не переезжает — штрафы включены
       runUnit: s.runUnit === 'steps' ? 'steps' : 'km', trackBg: s.trackBg === 'vec' ? 'vec' : 'black', trackView: s.trackView === 'head' ? 'head' : '3d',   // v8.0.0
@@ -10644,6 +10669,7 @@
     sysRbClear();   // v7.7.4
     sysTrackSync();   // v8.0.0
     sysPenaltiesSync();   // v8.1.0
+    giftSysSync();   // v8.2.1
     document.getElementById('sysToolsOverlay').style.display = 'flex';
   }
   // v8.0.0: бег по треку — заготовленный маршрут (только в памяти, у Игрока не сохраняется)
@@ -12303,15 +12329,77 @@
   function performOpenRankBox(id) {
     flashThenRun(`[data-box-id="${id}"]`, () => {
       playSound('boxOpen');
-      const L = RANK_BOX_LOOT[id];
+      const L = id === 'box_gift' ? GIFT_BOX_LOOT : RANK_BOX_LOOT[id];   // v8.2.1: подарок — без кредитов
       data.boxes[id]--; if (data.boxes[id] <= 0) delete data.boxes[id];
       const names = [];
       Object.keys(L.items).forEach(it => { const n = L.items[it]; data.consumables[it] = (data.consumables[it] || 0) + n; const info = getConsumableInfo(it); if (info) names.push(n > 1 ? `${info.name} ×${n}` : info.name); });
-      data.credits += L.cr; names.push(`Кредиты ${L.cr} ◈`);
+      if (L.cr) { data.credits += L.cr; names.push(`Кредиты ${L.cr} ◈`); }
       saveData(); render(); openInv();
       showNotice(`Получен предмет: ${names.join(', ')}`, 'info');
     });
   }
+
+  // ---------- v8.2.1: новогодний подарок ----------
+  // Период — 25 декабря … 14 января по календарю устройства; один раз за сезон (сезон — год 25 декабря). Условие — выполненный день
+  // в Летописи или уровень 2 и выше. Окно — когда ничего не открыто (как предложение испытания), не во время испытания и его итога.
+  // Отметка — data.giftNy и отдельный ключ GIFT_KEY (импорт бэкапа его не трогает); Перерождение и Чаша отметку не сбрасывают.
+  const GIFT_BOX_LOOT = { cr: 0, items: { crystal_clarity: 1, rune_protection_absolute: 1, rune_limit_charged: 1, crystal_restoration: 1, rune_burden_release: 1, scroll_freeze: 1, rune_correction: 1 } };
+  const GIFT_TEXTS = { title: 'ПОДАРОК СИСТЕМЫ', ny: 'С Новым годом, Игрок!', got: 'Получен предмет: Подарочная Шкатулка.' };
+  let giftForce = false, giftOpen = false, giftQuiet = 0;
+  const GIFT_T0 = Date.now();   // первые 5 с после запуска — окно штрафа и стартовое уведомление дня (через 3 с) идут раньше подарка
+  function giftSeason(d) {   // год начала сезона или 0 вне периода
+    d = d || new Date(); const m = d.getMonth(), day = d.getDate(), y = d.getFullYear();
+    if (m === 11 && day >= 25) return y;
+    if (m === 0 && day <= 14) return y - 1;
+    return 0;
+  }
+  function giftNyStored() { try { return giftNyClean(parseInt(localStorage.getItem('sl_gift_v8'), 10)); } catch (e) { return 0; } }
+  function giftNyGot() { return Math.max(giftNyClean(data.giftNy), giftNyStored()); }
+  function giftEligible() { return data.level >= 2 || Object.values(data.history || {}).some(e => e && e.status === 'success'); }
+  function giftDue() {
+    if (giftForce) return true;
+    const y = giftSeason(); return !!y && giftNyGot() < y && giftEligible();
+  }
+  function giftCanShow() {
+    if (!data.rulesAcknowledged || document.body.classList.contains('exm') || data.examPost) return false;
+    if (data.exam && data.exam.st !== 'offered') return false;
+    return examIdle();
+  }
+  function giftTick() {
+    if (giftOpen || !giftDue()) { giftQuiet = 0; return; }
+    if (Date.now() - GIFT_T0 < 5000 || !giftCanShow()) { giftQuiet = 0; return; }
+    giftQuiet += 1000; if (giftQuiet < 3000) return;
+    giftQuiet = 0; giftShow();
+  }
+  function giftShow() {
+    const ov = document.getElementById('giftOv'); if (!ov) return;
+    giftOpen = true;
+    document.getElementById('giftText').textContent = GIFT_TEXTS.ny;
+    ov.style.display = 'flex';
+    ov.querySelectorAll('.ex-hexin').forEach(h => { h.innerHTML = EX_HEX_SMALL; });
+    const fix = () => { const ic = ov.querySelector('.sn-ic'); if (ic) { ic.classList.add('ex-hex'); ic.innerHTML = EX_HEX_SMALL; } };   // «!» в шестиграннике, как в окне ранга
+    setTimeout(fix, 0); setTimeout(fix, 80);
+    try { exRankSound(); } catch (e) {}
+  }
+  function giftAccept() {
+    const ov = document.getElementById('giftOv'); if (!giftOpen || !ov) return;
+    giftOpen = false; ov.style.display = 'none';
+    data.boxes.box_gift = (data.boxes.box_gift || 0) + 1;
+    const y = giftSeason();
+    if (y) { data.giftNy = Math.max(giftNyGot(), y); try { localStorage.setItem('sl_gift_v8', String(data.giftNy)); } catch (e) {} }
+    giftForce = false;
+    saveData(); render();
+    setTimeout(() => showNotice(GIFT_TEXTS.got, 'info'), 2000);
+    giftSysSync();
+  }
+  // Длань: «Показать окно подарка сейчас» (без даты и условия; окно — когда Длань закрыта), «Сбросить отметку подарка»
+  function giftSysSync() {
+    const el = document.getElementById('sysGiftInfo'); if (!el) return;
+    const y = giftNyGot();
+    el.textContent = (y ? `Новогодний подарок: получен (сезон ${y}/${String(y + 1).slice(2)}).` : 'Новогодний подарок: не получен.') + (giftForce ? ' Окно подарка появится после закрытия Длани.' : '');
+  }
+  function sysGiftShow() { giftForce = true; giftSysSync(); }
+  function sysGiftReset() { data.giftNy = 0; try { localStorage.removeItem('sl_gift_v8'); } catch (e) {} saveData(); giftSysSync(); showNotice('Отметка подарка сброшена.', 'info'); }
 
   // ---------- нормализация и бэкап ----------
   function examNormalize() {
@@ -13480,7 +13568,7 @@
     window.addEventListener('resize', () => { if (Tech.ready && ov.style.display === 'flex') Tech.mod.resize(); });
   })();
 
-  rankSysNormalize(); rankSysMigrate(); examNormalize();   // v7.6.0; v7.6.1 — испытание ранга: ранг и ТН — после объявления всех констант (TDZ), до первой отрисовки
+  rankSysNormalize(); rankSysMigrate(); examNormalize(); setInterval(giftTick, 1000);   /* v8.2.1: новогодний подарок */   // v7.6.0; v7.6.1 — испытание ранга: ранг и ТН — после объявления всех констант (TDZ), до первой отрисовки
   SysTheme.init();   // v7.0.0: тема применяется до первой отрисовки
   AnimPause.init();  // v7.1.3: пауза анимаций под открытым окном
   ClassicFx.init();  // v7.2.8: проявление и уход окон в «Классике»
