@@ -16,7 +16,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v8-1-5';
+const CACHE_VERSION = 'v8-2-0';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -198,6 +198,17 @@ const ASSET_FILES = [
   './fonts/exo-2-latin-700-normal.woff2'
 ];
 
+// v8.2.0: техника выполнения — скрипты и модель (≈ 1,5 МБ). Это код Системы, а не иконки: лежит в кэше каркаса
+// (обновляется с каждым релизом), но не в установке — докачивается в фоне, как иконки, чтобы окно открывалось и без сети.
+const TECH_FILES = [
+  './tech/three.min.js',
+  './tech/model.js',
+  './tech/body.js',
+  './tech/pose.js',
+  './tech/view.js',
+  './tech/tech.js'
+];
+
 function isAssetPath(pathname) {
   return pathname.includes('/icons/items/') || pathname.includes('/icons/items-s/') || pathname.includes('/fonts/');   // v7.1.8: + маленькие копии
 }
@@ -286,6 +297,14 @@ function prefetchAssetsOnce() {
   if (assetsPrefetchStarted) return Promise.resolve();
   assetsPrefetchStarted = true;
   return (async () => {
+    const app = await caches.open(APP_CACHE);
+    for (const url of TECH_FILES) {
+      try {
+        if (await app.match(url)) continue;
+        const response = await fetch(url);
+        if (isCacheable(response)) await app.put(url, response);
+      } catch (err) { /* следующая попытка — при следующем запуске воркера */ }
+    }
     const cache = await caches.open(ASSETS_CACHE);
     for (const url of ASSET_FILES) {
       try {

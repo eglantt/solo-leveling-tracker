@@ -1,0 +1,285 @@
+// Система: техника выполнения (8.2.0) — позы пяти упражнений. Мир: метры, пол y = 0, вперёд +z, влево +x.
+// Значения — по сборке пользователя (демо 129–130): приседания — руки вперёд, до параллели; пресс — локти вперёд, лопатки ≈ 2 см над полом, верх 70°;
+// подтягивания — хват чуть шире плеч; бег — лёгкий, корпус с колебанием 2 см, поворот ±14°.
+(function () {
+'use strict';
+const NS = self.SLTech = self.SLTech || {};
+const THREE = self.THREE;
+const { D2R, data } = NS;
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const Q = (ax, deg) => new THREE.Quaternion().setFromAxisAngle(ax, deg * D2R);
+const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
+const ease = x => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
+const lerp = (a, b, t) => a + (b - a) * t;
+function smoothKeys(ks, vs, p) {   // плавная периодическая кривая (Катмулл–Ром) для бега
+  let i = 0; while (i < ks.length - 2 && p > ks[i + 1]) i++;
+  const t = (p - ks[i]) / (ks[i + 1] - ks[i]), n = vs.length - 1, g = j => vs[((j % n) + n) % n];
+  const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2), t2 = t * t, t3 = t2 * t;
+  return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+}
+function cyc(T, t) { const tot = T[0] + T[1] + T[2] + T[3]; let c = t % tot; if (c < T[0]) return ease(c / T[0]); if ((c -= T[0]) < T[1]) return 1; if ((c -= T[1]) < T[2]) return 1 - ease(c / T[2]); return 0; }
+const SPINE = ['spine05', 'spine04', 'spine03', 'spine02', 'spine01'], NECK = ['neck01', 'neck02', 'neck03', 'head'];
+function neckFlex(b, deg) { NECK.forEach((n, i) => { b.B(n).quaternion.copy(Q(X, deg * [0.3, 0.25, 0.2, 0.25][i])); }); b.upd(); }
+const sideOf = s => s === 'L' ? 1 : -1;
+const legIK = (b, s, A, pole) => b.limb(`upperleg01.${s}`, `upperleg02.${s}`, `lowerleg01.${s}`, `lowerleg02.${s}`, `foot.${s}`, A, pole);
+const armIK = (b, s, W, pole) => b.limb(`upperarm01.${s}`, `upperarm02.${s}`, `lowerarm01.${s}`, `lowerarm02.${s}`, `wrist.${s}`, W, pole);
+const legDirs = (b, s, d1, d2) => b.dirs(`upperleg01.${s}`, `upperleg02.${s}`, `lowerleg01.${s}`, `lowerleg02.${s}`, `foot.${s}`, d1, d2);
+const armDirs = (b, s, d1, d2) => b.dirs(`upperarm01.${s}`, `upperarm02.${s}`, `lowerarm01.${s}`, `lowerarm02.${s}`, `wrist.${s}`, d1, d2);
+function rootAt(b, q, pos) { const r = b.B('root'); r.quaternion.copy(q); r.position.copy(pos); b.upd(); }
+const fore = (b, s) => b.wp('wrist.' + s).sub(b.wp('lowerarm01.' + s)).normalize();
+const mid = (b, a, c) => b.wp(a).add(b.wp(c)).multiplyScalar(0.5);
+
+// ---------- 1. Отжимания ----------
+const PUSH = { T: [1.2, 0.2, 0.8, 0.3] };
+function pushBase(b, alpha) {
+  b.reset();
+  rootAt(b, Q(X, 90 - alpha), b.restPos[0].clone());
+  for (const s of ['L', 'R']) b.B('toes.' + s).quaternion.copy(Q(X, -(90 - alpha) + 8));
+  b.upd();
+  const ball = mid(b, 'toes.L', 'toes.R'); b.moveRoot(V(0, 0.022 - ball.y, -ball.z));
+}
+function pushPose(b, alpha) {
+  pushBase(b, alpha);
+  const S = { L: b.wp('upperarm01.L'), R: b.wp('upperarm01.R') };
+  for (const s of ['L', 'R']) {
+    const sg = sideOf(s), W = V(PUSH.wx * sg, 0.045, PUSH.wz);
+    // локти назад вдоль корпуса, отведение ≈ 15° (вид сверху)
+    let lo = 0, hi = 3, E; const fl = E => { const d = E.clone().sub(S[s]); d.y = 0; return d.length() < 1e-4 ? 0 : Math.acos(Math.max(-1, Math.min(1, d.normalize().dot(V(0, 0, -1))))) / D2R; };
+    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; E = armIK(b, s, W, V(sg * m, 1, -1).normalize()); fl(E) < 15 ? lo = m : hi = m; }
+    b.hand(s, V(sg * 0.05, -0.12, 1), V(sg, 0, 0)); b.curl(s, 8, 5);
+  }
+}
+function pushInit(b, trunkPts) {
+  const reach = (b.len.upper + b.len.fore) * 0.999;
+  let lo = 0, hi = 40;
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; pushBase(b, m); const S = b.wp('upperarm01.L'); const need = 0.045 + Math.sqrt(reach * reach - 0.03 * 0.03); S.y < need ? lo = m : hi = m; }
+  PUSH.aTop = (lo + hi) / 2; pushBase(b, PUSH.aTop);
+  const S = b.wp('upperarm01.L'); PUSH.wx = Math.abs(S.x) + 0.01; PUSH.wz = S.z - 0.03;
+  lo = 0; hi = PUSH.aTop;   // низ: грудь, шея, голова — 6 см над полом
+  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; pushBase(b, m); (trunkPts(b) < 0.06) ? lo = m : hi = m; }
+  PUSH.aBot = (lo + hi) / 2;
+}
+
+// ---------- 2. Приседания ----------
+const SQUAT = { T: [1.2, 0.2, 0.8, 0.3] };
+function squatPose(b, s) {
+  b.reset();
+  const lean = lerp(0, 38, s);
+  const hip0 = mid(b, 'upperleg01.L', 'upperleg01.R'), root0 = b.restPos[0].clone(), A = b.ankleY;
+  const hipT = V(0, lerp(hip0.y - 0.012, A + 0.38, s), lerp(hip0.z, -0.21, s));
+  rootAt(b, Q(X, lean), root0);
+  const h = mid(b, 'upperleg01.L', 'upperleg01.R'); b.moveRoot(hipT.clone().sub(h));
+  neckFlex(b, -lean * 0.75);
+  for (const sd of ['L', 'R']) {
+    const sg = sideOf(sd), out = V(Math.sin(15 * D2R) * sg, 0, Math.cos(15 * D2R));
+    legIK(b, sd, V(sg * 0.16, A, -0.02), out.clone().add(V(0, 0.2, 0)));
+    b.setWorldQuat('foot.' + sd, Q(Y, 15 * sg));
+  }
+  armsSquat(b);
+}
+function armsSquat(b) {   // руки вперёд, параллельно полу, локти чуть согнуты (≈ 12°), ладони вниз
+  for (const s of ['L', 'R']) {
+    const sg = sideOf(s);
+    armDirs(b, s, V(-sg * 0.04, -0.09, 1), V(-sg * 0.07, 0.13, 1)); b.hand(s, V(0, -0.05, 1), V(sg, 0, 0)); b.curl(s, 12, 8);
+  }
+}
+
+// ---------- 3. Пресс: внизу поясница прижата к полу (таз подкручен), грудной отдел скруглён — лопатки над полом;
+//            при подъёме сгиб спины только нарастает; верх — корпус ≈ 70° к полу ----------
+const PRESS = { T: [1.0, 0.25, 1.3, 0.3] };
+// зоны спины по положению в покое (стоя: спина — отрицательные z)
+const ZN = {
+  pB: (x, y, z) => y > 0.80 && y < 0.98 && z < -0.05 && Math.abs(x) < 0.16,   // ягодицы
+  pL: (x, y, z) => y > 1.00 && y < 1.12 && z < -0.03 && Math.abs(x) < 0.06,   // поясница
+  pS: (x, y, z) => y > 1.27 && y < 1.42 && z < -0.05 && Math.abs(x) > 0.03 && Math.abs(x) < 0.16,   // лопатки
+  pAll: (x, y, z) => y > 0.70 && y < 1.80 && z < 0.0 && Math.abs(x) < 0.2,
+};
+const zmin = (b, k) => b.zoneMinY(k, ZN[k]);
+function pressAt(b, P, fl, ft, fn) {
+  b.reset();
+  const q = Q(X, -90 + P), off = V(0, 0, 0.115 * Math.cos(P * D2R)).applyQuaternion(q);
+  rootAt(b, q, b.restPos[0].clone()); const h = b.wp('root'); b.moveRoot(off.clone().sub(h));
+  const w = [fl * 0.55, fl * 0.45, ft * 0.30, ft * 0.35, ft * 0.35];
+  SPINE.forEach((n, i) => b.B(n).quaternion.copy(Q(X, w[i]))); b.upd(); neckFlex(b, fn);
+  const legs = () => { for (const sd of ['L', 'R']) { const sg = sideOf(sd); legIK(b, sd, V(sg * 0.12, b.ankleY, 0.50), V(sg * 0.1, 1, 0.3)); b.setWorldQuat('foot.' + sd, new THREE.Quaternion()); } };
+  for (let i = 0; i < 2; i++) { legs(); b.moveRoot(V(0, -zmin(b, 'pAll'), 0)); }   // самая низкая точка спины / таза / головы — на полу
+  legs();
+}
+// числа подобраны заранее (демо 129b): таз подкручен на a°, поясница на полу, ягодицы едва над ним, лопатки ≈ 2 см над полом;
+// fl / ft / fn — сгиб поясницы / грудного отдела / шеи внизу (0) и вверху (1); Pt — наклон корпуса вверху (корпус 70° к полу)
+const PRESS_C = { a: 17.5, fl0: 10, ft0: 34.58, fn0: 10, fl1: 20, ft1: 49.58, fn1: 18, Pt: 22.74 };
+function pressPose(b, s) {
+  const c = PRESS_C, se = 1 - (1 - s) * (1 - s);   // грудной отдел сгибается с начала подъёма
+  pressAt(b, lerp(-c.a, c.Pt, s), lerp(c.fl0, c.fl1, s), lerp(c.ft0, c.ft1, se), lerp(c.fn0, c.fn1, se));
+  const qh = b.wq('head'), hm = b.B('head').matrixWorld, hf = Z.clone().applyQuaternion(qh), hu = Y.clone().applyQuaternion(qh);
+  for (const sd of ['L', 'R']) {
+    const sg = sideOf(sd), hs = X.clone().applyQuaternion(qh).multiplyScalar(sg), W = V(sg * 0.05, 0.075, -0.105).applyMatrix4(hm);
+    const pole = hf.clone().addScaledVector(hs, 0.5).addScaledVector(hu, 0.2);   // локти вперёд
+    armIK(b, sd, W, pole); b.handV(sd, hs.clone().negate().addScaledVector(hu, 0.2), b.wp('head').addScaledVector(hu, 0.08).sub(b.wp('wrist.' + sd))); b.curl(sd, 35, 15);
+  }
+}
+
+// ---------- 4. Подтягивания: перекладина в воздухе, прямой хват ----------
+const BAR = { y: 2.30, z: 0.03, r: 0.02, len: 1.25 };
+const PULL = { T: [1.0, 0.3, 1.4, 0.3], dz: 0, gz: 0.29 };   // gz — хват (кисть от середины), dz — кисть за перекладиной
+function pullPose(b, s) {
+  b.reset();
+  const gz = PULL.gz, Wy = BAR.y - 0.045, lb = lerp(2, 12, s);
+  rootAt(b, Q(X, -lb), b.restPos[0].clone());
+  for (const sd of ['L', 'R']) b.B('clavicle.' + sd).quaternion.copy(Q(Z, sideOf(sd) * lerp(16, 6, s)));
+  neckFlex(b, lerp(0, -12, s)); b.upd();
+  const reach = (b.len.upper + b.len.fore) * 0.995, Sm = mid(b, 'upperarm01.L', 'upperarm01.R'), sx = Math.abs(b.wp('upperarm01.L').x);
+  const shHang = Wy - Math.sqrt(Math.max(0.01, reach * reach - (gz - sx) * (gz - sx)));
+  const target = V(0, lerp(shHang, BAR.y - 0.12, s), lerp(-0.01, -0.13, s));
+  b.moveRoot(target.sub(Sm));
+  const legD = V(0, -Math.cos(8 * D2R), Math.sin(8 * D2R));
+  for (const sd of ['L', 'R']) {
+    const sg = sideOf(sd);
+    legDirs(b, sd, legD, legD); b.aim('foot.' + sd, V(0, -0.82, 0.57), b.footRest[sd]);
+    armIK(b, sd, V(sg * gz, Wy, BAR.z - 0.02 - PULL.dz), V(sg, -0.45, 0.2).normalize());
+    b.hand(sd, V(0, 1, 0.12), V(sg, 0, 0)); b.curl(sd, 100, 55);
+  }
+}
+
+
+// хват: кисть отодвинуть назад, пока варежка не перестанет пересекать перекладину (ладонь — у перекладины, пальцы — поверх)
+function barGap(b) {
+  const d = data().mit, m = b.skin(); let mn = 9;
+  for (let v = 0; v < d.pos.length / 3; v++) { const x = d.pos[v * 3], y = d.pos[v * 3 + 1], z = d.pos[v * 3 + 2]; let Y = 0, Zz = 0;
+    for (let j = 0; j < 4; j++) { const w = d.sw[v * 4 + j] / 255; if (!w) continue; const o = d.si[v * 4 + j] * 16; Y += w * (m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13]); Zz += w * (m[o + 2] * x + m[o + 6] * y + m[o + 10] * z + m[o + 14]); }
+    mn = Math.min(mn, Math.hypot(Y - BAR.y, Zz - BAR.z)); }
+  return mn;
+}
+function pullInit(b) {
+  let lo = 0, hi = 0.08;
+  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; PULL.dz = m; pullPose(b, 0); barGap(b) < BAR.r + 0.003 ? lo = m : hi = m; }
+  PULL.dz = hi;
+}
+
+// ---------- 5. Бег на месте: по раскадровкам пользователя, лёгкий (170 шагов в минуту) ----------
+const RP = [0, 0.15, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+const RUNM = {
+  light: { spm: 170, lean: 6, lift: 0.025, hip: [22, 12, 0, -14, -10, 8, 28, 42, 38, 22], knee: [18, 38, 35, 22, 55, 92, 100, 70, 30, 18], ank: [3, 15, 18, -22, -15, 0, 5, 6, 2, 3], arm: 34 },
+};
+const runT = m => 60 / RUNM[m].spm * 2;
+function runLeg(b, sd, p, M) {
+  const h = smoothKeys(RP, M.hip, p) * D2R, k = smoothKeys(RP, M.knee, p) * D2R, a = smoothKeys(RP, M.ank, p);
+  const d1 = V(0, -Math.cos(h), Math.sin(h)), as = h - k, d2 = V(0, -Math.cos(as), Math.sin(as));
+  legDirs(b, sd, d1, d2); b.setWorldQuat('foot.' + sd, Q(X, -(as / D2R) - a));
+}
+const RUN = {};
+function runBase(b, p, y, M, twk) {
+  b.reset();
+  // поворот корпуса: плечи — за выносимой вперёд рукой (±twk), таз — навстречу (вдвое меньше); голова смотрит вперёд
+  const hm = (Math.max(...M.hip) + Math.min(...M.hip)) / 2, hh = (Math.max(...M.hip) - Math.min(...M.hip)) / 2;
+  const aL = -(smoothKeys(RP, M.hip, p) - hm) / hh, k = twk === undefined ? 8 : twk, sh = -k * aL, pv = k * 0.5 * aL;
+  rootAt(b, Q(X, M.lean).multiply(Q(Y, pv)), V(b.restPos[0].x, y, b.restPos[0].z));
+  for (const n of ['spine03', 'spine02', 'spine01']) b.B(n).quaternion.copy(Q(Y, (sh - pv) / 3));
+  b.upd(); neckFlex(b, -M.lean * 0.9); b.B('neck01').quaternion.multiply(Q(Y, -sh)); b.upd();
+  runLeg(b, 'L', p, M); runLeg(b, 'R', (p + 0.5) % 1, M);
+}
+function runLow(b) { return Math.min(...['L', 'R'].map(s => Math.min(b.wp('toes.' + s).y - 0.022, b.wp('foot.' + s).y - b.ankleY))); }
+const RUN_IN = 0.8, RUN_TW = 14;   // предплечье к середине тела при выносе (кисть ≈ 5 см от средней линии); поворот плеч ±14°
+function runInit(b) {
+  for (const mode of ['light']) {
+    const M = RUNM[mode], N = 120, yc = [];
+    for (let i = 0; i <= N; i++) { runBase(b, i / N, 1, M); yc.push(1 - runLow(b)); }
+    const tbl = yc.slice();
+    for (let i = 0; i <= N; i++) { const p = i / N; if (p % 0.5 >= 0.4) { const a = Math.floor(p / 0.5) * 0.5 + 0.4, k = (p - a) / 0.1, ya = yc[Math.round(a * N)], yb = yc[Math.round(((a + 0.1) % 1) * N)]; tbl[i] = lerp(ya, yb, k) + M.lift * Math.sin(Math.PI * k); } }
+    runBase(b, 0, 1, M); const z0 = b.wp('foot.L').z; runBase(b, 0.4, 1, M); const z1 = b.wp('foot.L').z;
+    RUN[mode] = { tbl, v: (z0 - z1) / (0.4 * runT(mode)), base: Math.min(...tbl) + 0.008 };
+  }
+}
+function runPose(b, t) {
+  const mode = 'light', M = RUNM[mode], p = (t / runT(mode)) % 1;
+  // корпус с плавной волной ≈ 2 см (выше всего — в полёте); опорная нога подгибается, чтобы стопа не уходила в пол
+  const y = RUN[mode].base + 0.02 * (0.5 + 0.5 * Math.cos(4 * Math.PI * (p - 0.45)));
+  runBase(b, p, y, M, RUN_TW);
+  for (const sd of ['L', 'R']) {
+    const low = Math.min(b.wp('toes.' + sd).y - 0.022, b.wp('foot.' + sd).y - b.ankleY);
+    if (low < 0) {
+      const fq = b.wq('foot.' + sd), A = b.wp('foot.' + sd).add(V(0, -low, 0)), K = b.wp('lowerleg01.' + sd), H = b.wp('upperleg01.' + sd);
+      const pole = K.clone().sub(H.clone().add(A).multiplyScalar(0.5)).normalize();
+      legIK(b, sd, A, pole); b.setWorldQuat('foot.' + sd, fq);
+    }
+  }
+  for (const sd of ['L', 'R']) {
+    const sg = sideOf(sd), ph = sd === 'L' ? p : (p + 0.5) % 1, hmean = (Math.max(...M.hip) + Math.min(...M.hip)) / 2;
+    const a = -(smoothKeys(RP, M.hip, ph) - hmean) / ((Math.max(...M.hip) - Math.min(...M.hip)) / 2) * M.arm;   // рука — в противофазе с ногой
+    const ar = a * D2R, d1 = V(sg * 0.08, -Math.cos(ar), Math.sin(ar)).normalize();
+    const el = (90 + a * 0.33) * D2R, e = ar + el, fwd = Math.max(0, a) / M.arm;
+    const d2 = V(-sg * (0.15 + RUN_IN * fwd), -Math.cos(e), Math.sin(e)).normalize();
+    armDirs(b, sd, d1, d2);
+    b.hand(sd, d2.clone(), V(0, -1, 0).addScaledVector(V(sg, 0, 0), 0.2)); b.curl(sd, 100, 30);   // кулак: большой палец сверху, ладонь к телу
+  }
+}
+
+// ---------- упражнения ----------
+const EX = {
+  pushups: { name: 'Отжимания', cam: { c: [0, 0.28, 0.95], d: 3.95, el: 7 }, sh: [0, 0.75, 0.36, 1.05], fl: 0.95 },
+  squats: { name: 'Приседания', cam: { c: [0, 0.88, 0], d: 4.5, el: 6 }, sh: [0, 0.0, 0.38, 0.45], fl: 0 },
+  pullups: { name: 'Подтягивания', cam: { c: [0, 1.28, 0], d: 5.5, el: 4 }, sh: [0, 0, 0.3, 0.35], fl: 0 },
+  press: { name: 'Пресс', cam: { c: [0, 0.38, -0.2], d: 3.9, el: 8 }, sh: [0, -0.2, 0.36, 0.95], fl: -0.2 },
+  steps: { name: 'Бег', cam: { c: [0, 0.9, 0], d: 4.5, el: 6 }, sh: [0, 0, 0.38, 0.45], fl: 0, run: true },
+};
+function initPoses(b) { pushInit(b, x => x.trunkMinY()); runInit(b); pullInit(b); }
+function pose(b, ex, t) {
+  b.headS = 0.92;   // голова −8% (решение пользователя)
+  if (ex === 'pushups') return pushPose(b, lerp(PUSH.aTop, PUSH.aBot, cyc(PUSH.T, t)));
+  if (ex === 'squats') return squatPose(b, cyc(SQUAT.T, t));
+  if (ex === 'press') return pressPose(b, cyc(PRESS.T, t));
+  if (ex === 'pullups') return pullPose(b, cyc(PULL.T, t));
+  return runPose(b, t);
+}
+const floorShift = (ex, t) => ex === 'steps' ? -RUN.light.v * t : 0;   // бег на месте: пол едет назад
+// суставы для 2D-схемы
+// ---- точки поверхности фигуры за весь цикл (для автокадрирования) ----
+const FR = {};
+function cycleBox(b, ex) {   // каждая FIT_PT-я точка тела и FIT_MT-я варежки (≈ 500 точек на кадр цикла, 24 кадра)
+  const key = ex;
+  if (FR[key]) return FR[key];
+  const T = ex === 'steps' ? runT('light') : [PUSH, SQUAT, PRESS, PULL][['pushups', 'squats', 'press', 'pullups'].indexOf(ex)].T.reduce((a, c) => a + c, 0);
+  const D = data(), srcs = [[D.pt, FIT_PT], [D.pm, FIT_MT]], out = [];
+  for (let i = 0; i < 24; i++) {
+    pose(b, ex, T * i / 24); const m = b.skin();
+    for (const [d, st] of srcs) for (let k = 0; k < d.si.length / 4; k += st) {
+      const x = d.pos[k * 3], y = d.pos[k * 3 + 1], z = d.pos[k * 3 + 2]; let X = 0, Y = 0, Zz = 0;
+      for (let j = 0; j < 4; j++) { const w = d.sw[k * 4 + j] / 255; if (!w) continue; const q = d.si[k * 4 + j] * 16;
+        X += w * (m[q] * x + m[q + 4] * y + m[q + 8] * z + m[q + 12]); Y += w * (m[q + 1] * x + m[q + 5] * y + m[q + 9] * z + m[q + 13]); Zz += w * (m[q + 2] * x + m[q + 6] * y + m[q + 10] * z + m[q + 14]); }
+      out.push(X, Y, Zz);
+    }
+  }
+  if (ex === 'pullups') { const gz = PULL.gz + 0.14; for (const sx of [-gz, gz]) for (const dy of [-BAR.r, BAR.r]) out.push(sx, BAR.y + dy, BAR.z); }
+  else for (const sx of [-0.2, 0.2]) out.push(sx, 0, out[2]);   // пол — в кадре
+  const P = new Float32Array(out), mn = V(9, 9, 9), mx = V(-9, -9, -9);
+  for (let i = 0; i < P.length; i += 3) { mn.min(V(P[i], P[i + 1], P[i + 2])); mx.max(V(P[i], P[i + 1], P[i + 2])); }
+  if (ex !== 'pullups') mn.y = Math.min(mn.y, 0);
+  return (FR[key] = { P, mn, mx, c: mn.clone().add(mx).multiplyScalar(0.5), fit: {} });
+}
+const FIT_K = 0.065, FIT_PT = 45, FIT_MT = 12;   // поле кадра ≈ 6,5% с каждой стороны; прореживание точек (точность кадра ≈ мм)
+// вписать точки цикла в кадр камеры (направление az / el): центр и расстояние
+function fitView(bx, az, el, tanV, aspect) {
+  const kk = Math.round(az * 2) / 2 + '|' + Math.round(el * 2) / 2 + '|' + aspect.toFixed(3);
+  if (bx.fit[kk]) return bx.fit[kk];
+  const A = az * D2R, E = el * D2R, out = V(Math.sin(A) * Math.cos(E), Math.sin(E), Math.cos(A) * Math.cos(E)), f = out.clone().negate();
+  const r = new THREE.Vector3().crossVectors(f, Y).normalize(), u = new THREE.Vector3().crossVectors(r, f), P = bx.P;
+  let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9;
+  for (let i = 0; i < P.length; i += 3) { const a = P[i] * r.x + P[i + 1] * r.y + P[i + 2] * r.z, c = P[i] * u.x + P[i + 1] * u.y + P[i + 2] * u.z; if (a < r0) r0 = a; if (a > r1) r1 = a; if (c < u0) u0 = c; if (c > u1) u1 = c; }
+  const ce = bx.c.clone(), cf = ce.dot(f), C = r.clone().multiplyScalar((r0 + r1) / 2).addScaledVector(u, (u0 + u1) / 2).addScaledVector(f, cf);
+  const tv = tanV * (1 - 2 * FIT_K), th = tv * aspect; let dist = 0;
+  for (let it = 0; it < 2; it++) {   // перспектива: ближние точки крупнее — расстояние и центр по самым «выступающим»
+    let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; dist = 0;
+    for (let i = 0; i < P.length; i += 3) { const x = P[i] - C.x, y = P[i + 1] - C.y, z = P[i + 2] - C.z, pf = x * f.x + y * f.y + z * f.z, pr = x * r.x + y * r.y + z * r.z, pu = x * u.x + y * u.y + z * u.z;
+      dist = Math.max(dist, Math.abs(pr) / th - pf, Math.abs(pu) / tv - pf); }
+    for (let i = 0; i < P.length; i += 3) { const x = P[i] - C.x, y = P[i + 1] - C.y, z = P[i + 2] - C.z, pf = dist + x * f.x + y * f.y + z * f.z, pr = (x * r.x + y * r.y + z * r.z) / pf, pu = (x * u.x + y * u.y + z * u.z) / pf;
+      if (pr < a0) a0 = pr; if (pr > a1) a1 = pr; if (pu < b0) b0 = pu; if (pu > b1) b1 = pu; }
+    const dr = (a0 + a1) / 2 * dist, du = (b0 + b1) / 2 * dist; C.addScaledVector(r, dr).addScaledVector(u, du);
+  }
+  dist = 0;
+  for (let i = 0; i < P.length; i += 3) { const x = P[i] - C.x, y = P[i + 1] - C.y, z = P[i + 2] - C.z, pf = x * f.x + y * f.y + z * f.z;
+    dist = Math.max(dist, Math.abs(x * r.x + y * r.y + z * r.z) / th - pf, Math.abs(x * u.x + y * u.y + z * u.z) / tv - pf); }
+  return (bx.fit[kk] = { C, dist });
+}
+Object.assign(NS, { BAR, EX, initPoses, pose, floorShift, cycleBox, fitView });
+})();

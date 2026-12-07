@@ -51,7 +51,7 @@ const runPts = (w, n, from) => E(w, `(() => { const t0 = Date.now(); for (let i 
   // ---- поля данных ----
   { const w = await mk();
     check('TR1 новый Игрок: бег — расстояние, фон чёрный, вид 3D', E(w, "data.runUnit") === 'km' && E(w, "data.trackBg") === 'black' && E(w, "data.trackView") === '3d');
-    check('TR2 версия 8.1.5 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.1.5' && /v8\.1\.5/.test(w.document.title));
+    check('TR2 версия 8.2.0 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.0' && /v8\.2\.0/.test(w.document.title));
     check('TR3 модуль трека подключён', E(w, "!!(window.Track && Track.ready)"));
     const raw = JSON.parse(E(w, "localStorage.getItem('sl_daily_v5_5_0')"));
     delete raw.runUnit; delete raw.trackBg; delete raw.trackView;
@@ -164,9 +164,10 @@ const runPts = (w, n, from) => E(w, `(() => { const t0 = Date.now(); for (let i 
   { const w = await mk("data.veilActive = true;");
     E(w, "render()");
     const veil = E(w, "dayEffectHold()");
-    check('TR41 Пелена / Заморозка — кнопки трека нет', !veil || Q(w, STEPS + ' .gp-btn').style.display === 'none', veil);
+    check('TR41 Пелена / Заморозка — кнопка трека видна (с v8.2.0)', !veil || Q(w, STEPS + ' .gp-btn').style.display !== 'none', veil);
     E(w, "data.activeScroll = 'freeze'; render();");
-    check('TR42 Заморозка — кнопки трека нет', Q(w, STEPS + ' .gp-btn').style.display === 'none');
+    Q(w, STEPS + ' .gp-btn').click();
+    check('TR42 Заморозка — кнопка трека видна, но бег не начинается (с v8.2.0)', Q(w, STEPS + ' .gp-btn').style.display !== 'none' && !E(w, "Track.live()") && !E(w, "!!document.querySelector('#gpLayer.on')"));
   }
   // ---- шкала усталости под слоем ----
   { const w = await mk("data.fatigueOn = true; data.fzPopup = true;");

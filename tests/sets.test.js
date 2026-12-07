@@ -179,16 +179,16 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
     R.transfer = J(w, `({ fin: ${RUN('press')}.fin, scroll: data.activeScroll, tid: data.transferExerciseId })`);
     w.close();
     w = await mk("data.setTimer = true; data.activeScroll = 'freeze';");
-    R.freeze = J(w, "[...document.querySelectorAll('.sx-btn')].every(b => b.style.display === 'none')");
+    R.freeze = J(w, "(() => { const bs = [...document.querySelectorAll('.quest-item:not([data-id=steps]) .sx-btn')]; const vis = bs.length === 4 && bs.every(b => b.style.display !== 'none'); sxOpenView('pushups'); const l = document.getElementById('sxLayer'); return vis && !(l && l.classList.contains('on')); })()");
     w.close();
     w = await mk("data.setTimer = true; data.activeScroll = 'veil'; data.veilLifted = false;");
-    R.veil = J(w, "[...document.querySelectorAll('.sx-btn')].every(b => b.style.display === 'none')");
+    R.veil = J(w, "(() => { const bs = [...document.querySelectorAll('.quest-item:not([data-id=steps]) .sx-btn')]; const vis = bs.length === 4 && bs.every(b => b.style.display !== 'none'); sxOpenView('pushups'); const l = document.getElementById('sxLayer'); return vis && !(l && l.classList.contains('on')); })()");
     w.close();
     check('SX16 выключение настройки во время отсчёта — отсчёт остановлен, подходы дня остаются, кнопок нет', R.off.fin && R.off.sets.join() === '10' && !R.off.on && R.off.btn === 0, JSON.stringify(R.off));
     check('SX17 сброс дня — отсчёты и подходы обнулены, выбор времени остаётся', R.reset.run === 0 && R.reset.prefs, JSON.stringify(R.reset));
     check('SX18 старт испытания ранга — отсчёт остановлен, кнопок на экране нет', R.exam.fin && R.exam.hidden, JSON.stringify(R.exam));
     check('SX19 Свиток Переноса — отсчёт снятого упражнения остановлен', R.transfer.fin && R.transfer.scroll === 'transfer' && R.transfer.tid === 'press', JSON.stringify(R.transfer));
-    check('SX20 Заморозка и Пелена покоя — кнопок нет', R.freeze && R.veil, JSON.stringify(R));
+    check('SX20 Заморозка и Пелена покоя — кнопки видны (с v8.2.0), но таймер не открывается', R.freeze && R.veil, JSON.stringify(R));
   }
 
   // Предел, темп, цвета

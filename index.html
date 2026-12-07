@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   
-  <title>Solo Leveling — Тренировочный счётчик v8.1.5 (System Codex)</title>
+  <title>Solo Leveling — Тренировочный счётчик v8.2.0 (System Codex)</title>
   <style>
     @font-face {
       font-family: 'Orbitron';
@@ -1748,6 +1748,36 @@
     /* v8.1.2: отпечаток пальца в кольце удержания карманов (демо 127) — обе темы одинаково */
     :is(#gpPocket, #sxPocket, #exPocket) .hold .lk .fp { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; transform: none; overflow: visible; color: #6f7c8c; pointer-events: none; }
     :is(#gpPocket, #sxPocket, #exPocket) .hold .lk .fpc { opacity: 0; }
+    .quest-item .quest-name, .ex-card .quest-name { cursor: pointer; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-name { text-align: center; font-family: 'Exo 2 Text', sans-serif; font-size: 1.08rem; margin: 2px 0 10px; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage { position: relative; width: 100%; height: 0; padding-bottom: calc(100% + 42px); background: #03080f; border: 1px solid rgba(64,192,255,.28); border-radius: 6px; overflow: hidden; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0,0,0,.5) 100%); }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-snap { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 1; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage.tq-wait .tq-cv { visibility: hidden; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-load, :is(#techOverlay, [data-gid="techOverlay"]) .tq-msg { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; padding: 0 22px; text-align: center; font-family: 'Exo 2 Text', sans-serif; line-height: 1.45; pointer-events: none; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-load { opacity: .7; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage.tq-loading .tq-load { display: flex; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage.tq-err .tq-load { display: none; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage.tq-err .tq-msg { display: flex; color: #a8d8ff; }
+    /* точки «Загрузки» мигают прозрачностью — её браузер ведёт отдельно, и точки не замирают, пока строится сцена */
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-dots i { font-style: normal; opacity: 0; will-change: opacity; animation: tqDot 1.6s linear infinite; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-dots i:nth-child(2) { animation-delay: .4s; }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-dots i:nth-child(3) { animation-delay: .8s; }
+    @keyframes tqDot { 0%, 24% { opacity: 0; } 25%, 85% { opacity: 1; } 86%, 100% { opacity: 0; } }
+    body.tq-open :is(#techOverlay, [data-gid="techOverlay"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0,4,12,.82) !important; }
+    body.tq-open .system-container { visibility: hidden !important; }
+    /* цвет состояния: Бремя Аномалии — красный (как окно штрафа), экран испытания ранга — золото (как окна испытания) */
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage.tq-red { border-color: rgba(255,85,85,.35); }
+    :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage.tq-gold { border-color: rgba(255,211,77,.35); }
+    body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-red { border-color: #ff4444 !important; box-shadow: 0 0 40px rgba(255,68,68,.4) !important; }
+    body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-red .status-header { color: #ff5555 !important; text-shadow: 0 0 10px rgba(255,68,68,.6) !important; }
+    body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-red::before, body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-red::after { border-color: #ff4444 !important; }
+    body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-red .close-status { border-color: #ff4d5e !important; color: #ff7b88 !important; background: rgba(120,10,24,.35) !important; box-shadow: 0 0 10px rgba(255,40,60,.25) !important; }
+    body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-gold { border-color: #ffd34d !important; box-shadow: 0 0 34px rgba(255,205,60,.45) !important; }
+    body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-gold .status-header { color: #ffd34d !important; text-shadow: 0 0 10px rgba(255,205,60,.6) !important; }
+    body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-gold::before, body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-gold::after { border-color: #ffd34d !important; }
+    body:not(.theme-sys) :is(#techOverlay, [data-gid="techOverlay"]) .status-window.tq-gold .close-status { border-color: #ffd34d !important; color: #ffd34d !important; background: rgba(90,55,0,.35) !important; box-shadow: 0 0 10px rgba(255,205,60,.35) !important; }
     /* ===== v7.2.2: карточки предметов в «Классике» — раскладка как в «Системе» (Магазин, Инвентарь, каталог Длани):
        название во всю ширину → иконка 44 px (с v7.4.7 — в рамке 58 px) + описание → кнопки. Две кнопки — пополам (зазор 10 px),
        одна кнопка или цена — на месте второй. Строки через 4 px (до кнопок — 8 px, с v7.2.6); поля карточки, цвета и размер кнопок — прежние.
@@ -1773,6 +1803,8 @@
     body:not(.theme-sys) .status-overlay:not(:is(#leaderboardOverlay, [data-gid="leaderboardOverlay"])) .item-card .item-btn-stack, body:not(.theme-sys) .status-overlay:not(:is(#leaderboardOverlay, [data-gid="leaderboardOverlay"])) .item-card > button { margin-top: 4px; }   /* v7.2.6: от текста до кнопок — как от названия до текста */
     /* v7.2.8: «Классика» — лёд Заморозки с теми же отступами и скруглением, что у Пелены покоя */
     body:not(.theme-sys) .freeze-ice-overlay, body:not(.theme-sys) .freeze-tap-catcher { inset: 10px 12px; border-radius: 10px; overflow: hidden; }
+    /* v8.2.0: окно «ТЕХНИКА ВЫПОЛНЕНИЯ» (демо 128–130). Поле с фигурой — квадрат + высота ряда кнопок ракурса, которых нет (решение пользователя: «поле выше»);
+       пока окно открыто — под ним без размытия, главный экран скрыт (замер на Mi A1: с размытием ≈ 25 кадров, без — 60) */
     /* ===== v7.0.0: ТЕМА «СИСТЕМА» (демо 79–85). Действует, пока на <body> стоит класс theme-sys; в теме «Классика»
        класса нет, и ни одно правило ниже (кроме выбора оформления в Архиве) не применяется.
        Окно в теме «Система»: .sf-win.mwin > .sf-content > .sf-panel.mw, заголовок — табличка .mw-hdr > .mw-tt,
@@ -2204,6 +2236,10 @@
     body.theme-sys .sf-win.mwin button.gp-btn.gp-dis { opacity: .3 !important; }
     body.theme-sys .sf-win.mwin button.gp-btn.fin, body.theme-sys .sf-win.mwin button.gp-btn.fin:not(:disabled):hover, body.theme-sys .sf-win.mwin button.gp-btn.fin:not(:disabled):active { color: #40ffaa !important; }
     body.theme-sys.sx-red .sf-win.mwin button.gp-btn.fin, body.theme-sys.sx-red .sf-win.mwin button.gp-btn.fin:not(:disabled):hover, body.theme-sys.sx-red .sf-win.mwin button.gp-btn.fin:not(:disabled):active { color: #ff4455 !important; }
+    /* v8.2.0: окно техники — тема «Система»: поле выше на 43 px (высота ряда кнопок в теме), без размытия под окном, красное окно под Бременем */
+    body.theme-sys :is(#techOverlay, [data-gid="techOverlay"]) .tq-stage { padding-bottom: calc(100% + 43px); }
+    body.theme-sys.tq-open :is(#techOverlay, [data-gid="techOverlay"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0,4,12,.82) !important; }
+    body.theme-sys .tq-red { --sl: rgba(255,185,185,.92); --sl2: rgba(255,90,90,.38); --sg: 0 0 5px rgba(255,80,80,.45); --tx: #ffe8e8; --tx2: #f0a8a8; --acc: #ff5555; --accg: rgba(255,70,70,.75); --hg1: #ff5555; --hg2: #c42020; }
 </style>
 </head>
 <body>
@@ -2343,6 +2379,16 @@
   </div>
 </div>
 
+<div class="status-overlay" id="techOverlay">
+  <div class="status-window hud-frame">
+    <div class="status-header">ТЕХНИКА ВЫПОЛНЕНИЯ</div>
+    <div class="status-body">
+      <div class="tq-name" id="tqName"></div>
+      <div class="tq-stage" id="tqStage"><img class="tq-snap" alt=""><div class="tq-load">Загрузка<span class="tq-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></div><div class="tq-msg" id="tqMsg"></div></div>
+    </div>
+    <button class="close-status" onclick="closeTechnique()">ЗАКРЫТЬ</button>
+  </div>
+</div>
 <div class="status-overlay" id="progressOverlay">
   <div class="status-window hud-frame">
     <div class="status-header">ПРОГРЕСС</div>
@@ -2802,7 +2848,7 @@
 </div> 
 
 <script>
-  const APP_VERSION = '8.1.5';
+  const APP_VERSION = '8.2.0';
   // v8.1.2: кольцо удержания карманов (трек, таймер, испытание) — отпечаток пальца вместо замка (демо 127):
   // в покое серый, при удержании разгорается цветом кольца вместе с заполнением (2 с), отпустили раньше — гаснет 0,3 с
   const FP_PATH = 'M7800 1463c336,174 2186,228 3624,1771 826,887 1565,2129 1638,3795 103,2355 -1303,4099 -886,4330 379,210 520,-466 614,-708 413,-1067 772,-2129 771,-3316 -3,-2928 -1969,-5463 -4783,-6154 -379,-93 -1185,-366 -978,282z M6835 4022c-1195,177 -1998,840 -2443,1612 -375,652 -543,1769 -1212,2870 -301,495 -822,1034 -705,1260 184,355 500,-92 584,-197 1131,-1412 1138,-2377 1655,-3480 960,-2051 3948,-2143 5018,-108 123,235 171,545 271,738 233,448 1014,13 -249,-1594 -492,-626 -1659,-1287 -2919,-1101z M6844 3016c-518,55 -1894,433 -2003,786 -42,135 24,485 483,217 880,-514 1957,-692 3046,-365 1744,524 3147,2404 2557,4737l-447 1412c-43,340 324,413 466,144 96,-181 184,-512 249,-713 370,-1154 526,-2013 154,-3247 -509,-1689 -2263,-3212 -4505,-2971z M11334 4363c-247,230 89,436 383,1166 630,1562 298,2947 -248,4416 -481,1292 -1231,2640 -2083,3668 -64,77 -151,170 -200,239 -222,310 80,551 334,381 227,-151 1267,-1728 1470,-2088 858,-1524 1761,-3683 1520,-5521 -60,-456 -655,-2747 -1176,-2261z M6855 2010c-3493,273 -4815,3567 -4676,3930 101,266 379,188 480,-64 441,-1095 798,-1784 1838,-2509 1560,-1088 3642,-1196 5345,-131 172,107 339,273 480,356 303,176 1050,-169 -650,-1023 -797,-401 -1775,-641 -2817,-559z M6582 1131c-527,-252 -2112,496 -2528,739 -1687,990 -2365,2240 -2958,3981 -155,455 -311,797 -513,1198 -287,571 -701,888 -551,1122 405,636 1320,-1571 1419,-1835 377,-1009 497,-1605 1075,-2394 892,-1219 2170,-2088 3704,-2356 328,-57 457,-120 352,-455z M6586 5259c-555,-281 -1337,766 -1515,1273 -657,1867 -1117,3335 -2853,4565 -422,300 -899,468 -660,768 197,246 792,-247 941,-355 833,-600 1584,-1437 2083,-2396 356,-686 631,-1324 853,-2086 488,-1668 1350,-1066 1151,-1769z M7231 5420c442,199 1136,123 1593,985 372,702 238,1355 9,2090 -564,1810 -1045,2286 -1190,2682 -73,202 26,395 244,368 158,-20 235,-199 318,-343 464,-801 1344,-2687 1355,-3823 11,-1091 -645,-1972 -1584,-2279 -368,-120 -911,-241 -745,320z M10411 8034c-14,-9 -33,-31 -47,-38 -483,-252 -413,428 -881,1631 -640,1648 -1486,2868 -2676,4083 -117,119 -692,488 -474,761 217,272 532,-124 759,-343 123,-118 204,-215 321,-338 133,-140 225,-205 344,-358 495,-636 683,-815 1159,-1563 336,-526 661,-1145 913,-1766 159,-392 700,-1662 582,-2069z M4238 4245c-351,209 -850,1103 -1015,1534 -652,1695 -848,2698 -2403,3965 -601,490 -114,628 71,562 292,-103 1066,-931 1307,-1247 1182,-1551 1092,-2356 1640,-3453 329,-657 750,-956 762,-1129 15,-215 -189,-335 -362,-232z M8264 8567c289,-438 395,-1377 149,-1882 -230,-472 -907,-900 -1639,-603 -613,249 -735,669 -946,1382 -178,602 -385,1180 -663,1708 -263,496 132,639 333,424 353,-377 841,-2225 988,-2573 262,-620 1093,-748 1447,-166 440,725 -528,1820 331,1710z M11196 1324c-458,260 268,557 822,1097 717,698 1364,1686 1695,2695 289,880 245,1728 677,1476 288,-169 -124,-1421 -229,-1704 -477,-1294 -1223,-2375 -2259,-3230 -285,-236 -500,-452 -706,-334z M7642 9182c-134,106 -123,154 -199,336 -337,806 -918,1742 -1463,2357 -517,584 -1060,1127 -1693,1598 -363,271 -99,630 230,456 192,-102 962,-791 1156,-999 893,-957 1144,-1172 1887,-2505 99,-178 503,-945 447,-1139 -52,-181 -231,-210 -365,-104z M5037 11604c319,156 366,23 535,-181 156,-189 233,-294 383,-497 579,-787 1768,-3341 1465,-3774 -21,-30 -349,-322 -472,243 -280,1289 -842,2609 -1670,3603 -161,193 -334,283 -241,606z M10064 10859c-129,104 -490,821 -613,1020 -599,965 -799,1113 -1441,1893 -56,68 -384,415 -399,444 -133,259 123,459 367,318 414,-240 2180,-2637 2437,-3366 99,-280 -116,-498 -351,-309z M1662 2588c-340,348 -930,1396 -1094,1766 -171,384 -481,1313 -528,1761 -26,251 109,461 345,342 167,-84 288,-910 369,-1172 486,-1560 1265,-2257 1362,-2461 382,-381 751,-741 1204,-1073 273,-199 542,-353 851,-508 626,-316 1256,-539 2020,-660 1149,-182 2349,-67 3425,332 236,88 791,430 959,230 297,-353 -385,-531 -609,-625 -1037,-433 -2325,-607 -3454,-479 -814,93 -1435,254 -2121,544 -396,167 -1453,745 -1700,1014 -442,348 -875,786 -1029,989l0 0z M14179 7424c-168,131 -123,629 -212,1108 -69,371 -163,714 -278,1042 -115,326 -239,636 -393,925 -60,112 -211,334 -222,443 -21,213 185,363 393,216 563,-400 1671,-4482 712,-3734z M4798 9964c-186,65 -85,-5 -206,173 -65,95 -84,118 -148,202 -425,558 -507,621 -1029,1079 -350,306 -1178,789 -1228,880 -114,206 33,403 292,344 346,-80 1450,-986 1647,-1174 141,-136 886,-965 954,-1164 83,-243 -74,-411 -282,-340z M1834 6844c-202,130 -516,1211 -1420,2011 -96,85 -232,161 -199,360 32,194 224,244 390,142 426,-260 1658,-1981 1603,-2361 -25,-169 -196,-266 -374,-152z M7418 12026c-326,-128 -424,61 -681,386 -173,220 -376,431 -561,625 -551,576 -1275,950 -968,1245 202,193 473,-99 691,-294 228,-204 412,-375 607,-578l826 -929c153,-185 171,-217 86,-455z M3023 12981c-97,1099 1737,-726 1745,-748 89,-267 -166,-419 -381,-287 -111,68 -300,260 -432,361 -315,243 -595,416 -932,674z M11581 12194c-141,63 -616,832 -611,979 6,161 145,265 330,206 116,-37 627,-795 604,-993 -19,-167 -174,-259 -323,-192z M1934 10351c-333,-118 -422,71 -637,222 -130,92 -501,265 -278,520 188,214 504,-71 632,-166 248,-185 423,-212 283,-576z';
@@ -5418,6 +5464,7 @@
   function sxActive(s) { return !!(s && !s.fin && s.ph !== 'stop'); }
   function sxAnyActive() { return SX_IDS.some(id => sxActive(sxRun(id))); }
   function sxAvail() { return !!data.setTimer && !dayEffectHold() && !examOn(); }
+  function sxShown() { return !!data.setTimer && !examOn(); }   // v8.2.0: кнопка таймера видна и под Пеленой / Заморозкой, но не действует (sxAvail)
   function sxLen(s) {
     if (s.ph === 'prep') return 10;
     if (s.ph === 'work') return s.work;
@@ -5521,7 +5568,7 @@
       }
       if (!sm) { sm = document.createElement('span'); sm.className = 'sx-sum'; it.querySelector('.quest-name').after(sm); }
       const s = sxRun(id), live = sxActive(s);
-      const show = sxAvail() && !(id === 'steps' && data.runUnit === 'km') ? '' : 'none'; if (b.style.display !== show) b.style.display = show;   // v8.0.0: у бега в режиме расстояния — кнопка трека
+      const show = sxShown() && !(id === 'steps' && data.runUnit === 'km') ? '' : 'none'; if (b.style.display !== show) b.style.display = show;   // v8.0.0: у бега в режиме расстояния — кнопка трека
       const dis = sxDone(id) && !live; if (b.disabled !== dis) b.disabled = dis;
       if (b.classList.contains('live') !== live) b.classList.toggle('live', live);
       if (live) {
@@ -6783,7 +6830,7 @@
     const wins = [];
     let on = false, mainWin = null, mainTimer = 0;
     const anomaly = () => document.body.classList.contains('sys-anom');
-    const schemeOf = win => win.classList.contains('exgv') ? 'orange' : win === mainWin ? (anomaly() ? 'red' : 'blue') : (win.closest('#penaltyOverlay, #exPenOverlay') ? 'red' : 'blue');   // v7.6.1: испытание — золото (оранжевая рамка с поворотом оттенка)
+    const schemeOf = win => win.classList.contains('exgv') ? 'orange' : win.classList.contains('tq-red') ? 'red' : win === mainWin ? (anomaly() ? 'red' : 'blue') : (win.closest('#penaltyOverlay, #exPenOverlay') ? 'red' : 'blue');   // v7.6.1: испытание — золото (оранжевая рамка с поворотом оттенка)
     function skin(win) {
       if (win.dataset.sk) return;
       win.dataset.sk = '1';
@@ -9267,8 +9314,14 @@
     }, 'Нет', 'Да');
   }
 
+  // v8.2.0: заголовок дневного задания — под Пеленой покоя «ПЕЛЕНА ПОКОЯ», под Заморозкой «ЗАМОРОЗКА» (экраном испытания управляет испытание)
+  const QUEST_TITLES = { veil: 'ПЕЛЕНА ПОКОЯ', freeze: 'ЗАМОРОЗКА', day: 'ЕЖЕДНЕВНОЕ ЗАДАНИЕ' };
+  function questTitleSync() {
+    const t = document.querySelector('.quest-panel .title'); if (!t || document.body.classList.contains('exm')) return;
+    const txt = QUEST_TITLES[dayEffectHold() || 'day']; if (t.textContent !== txt) t.textContent = txt;
+  }
   function render() {
-    try { renderMain(); } finally { setsCards(); if (sxReady && sxView) sxDraw(); if (window.Track) Track.cards(); }   // v7.7.0: кнопки таймера — после каждой отрисовки; v8.0.0: карточка бега (режим, кнопка трека)
+    try { renderMain(); } finally { questTitleSync(); setsCards(); if (sxReady && sxView) sxDraw(); if (window.Track) Track.cards(); }   // v7.7.0: кнопки таймера — после каждой отрисовки; v8.0.0: карточка бега (режим, кнопка трека)
   }
   function renderMain() {
     try {
@@ -12601,13 +12654,13 @@
     function cardDraw() {
       const it = item(); if (!it) return;
       let b = it.querySelector('.gp-btn');
-      if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'gp-btn'; b.setAttribute('aria-label', 'Бег по треку'); b.onclick = () => { if (!live() && !doneSteps() && anyTimer()) { JL.ev('нажатие кнопки трека во время таймера'); if (Date.now() - lockT > 4000) { lockT = Date.now(); showNotice(TX.tmr, 'info'); } return; } cmpAsk(); open(); }; it.appendChild(b); }
+      if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'gp-btn'; b.setAttribute('aria-label', 'Бег по треку'); b.onclick = () => { if (!live() && dayEffectHold()) return;   /* v8.2.0: Пелена / Заморозка — кнопка видна, но не действует */ if (!live() && !doneSteps() && anyTimer()) { JL.ev('нажатие кнопки трека во время таймера'); if (Date.now() - lockT > 4000) { lockT = Date.now(); showNotice(TX.tmr, 'info'); } return; } cmpAsk(); open(); }; it.appendChild(b); }
       const r = run(), lv = live(), fin = !lv && doneSteps();   // 124i: задание по бегу выполнено — флажок, зелёный (под Бременем — красный); кнопка открывает итог
       const ic = fin ? 'flag' : O.icon; if (b.dataset.ic !== ic) { b.dataset.ic = ic; b.innerHTML = HEX_SVG + IC[ic] + '<span class="tm"></span>'; }
       if (b.classList.contains('fin') !== fin) b.classList.toggle('fin', fin);
       if (fin) { const pp = b.querySelector('.hx .p'); if (pp.getAttribute('stroke-dashoffset') !== '0') pp.setAttribute('stroke-dashoffset', '0'); }
       b.setAttribute('aria-label', fin ? 'Бег по треку: задание выполнено' : 'Бег по треку');
-      const avail = (lv || data.runUnit === 'km') && !dayEffectHold() && !examOn(); const dsp = avail ? '' : 'none'; if (b.style.display !== dsp) b.style.display = dsp;   // в режиме шагов — кнопка таймера
+      const avail = (lv || data.runUnit === 'km') && !examOn(); const dsp = avail ? '' : 'none'; if (b.style.display !== dsp) b.style.display = dsp;   // в режиме шагов — кнопка таймера; v8.2.0: под Пеленой и Заморозкой кнопка видна (касания перекрыты их слоем)
       b.disabled = false;
       b.classList.toggle('gp-dis', !lv && !fin && anyTimer());   // идёт таймер — трек не начать (нажатие — уведомление)
       lockSync();
@@ -13354,6 +13407,77 @@
     D.ready = true;
     window.Track = D;
     cardDraw();
+  })();
+
+  // ===== v8.2.0: техника выполнения (демо 128–130) — окно с объёмной фигурой по касанию названия упражнения =====
+  // Техника — отдельные файлы tech/ (three.js r182 обычным скриптом + свои скрипты + модель model.js), загружаются при первом касании.
+  // Пелена и Заморозка: касание до названия не доходит (слой поверх карточек). Цвет: экран испытания — золото, Бремя — красный.
+  const TECH_TEXTS = { nogl: 'Анимация техники недоступна на этом устройстве.', net: 'Не удалось загрузить анимацию техники. Проверьте подключение к сети.' };
+  const TECH_NAMES = { pushups: 'Отжимания', squats: 'Приседания', pullups: 'Подтягивания', press: 'Пресс', steps: 'Бег' };
+  const Tech = { mod: null, ready: false, busy: false };
+  function techTint() { return document.body.classList.contains('exm') ? 'gold' : (data.curseActiveToday ? 'red' : 'blue'); }
+  function techErr(code) {
+    const st = document.getElementById('tqStage'), m = document.getElementById('tqMsg');
+    if (m) m.textContent = TECH_TEXTS[code === 'nogl' ? 'nogl' : 'net'];
+    if (st) { st.classList.remove('tq-loading'); st.classList.add('tq-err'); }
+  }
+  // файлы техники — обычными скриптами по порядку (грузятся и при открытии из файла, file://; модули и fetch оттуда браузер не грузит);
+  // загруженные не повторяются, не загрузившийся снимается — при следующем касании пробуем снова
+  const TECH_SCRIPTS = ['three.min.js', 'model.js', 'body.js', 'pose.js', 'view.js', 'tech.js'];
+  function techLoad() {
+    Tech.got = Tech.got || {};
+    return TECH_SCRIPTS.reduce((p, f) => p.then(() => Tech.got[f] ? null : new Promise((ok, no) => {
+      const sc = document.createElement('script'); sc.src = './tech/' + f; sc.async = false;
+      sc.onload = () => { Tech.got[f] = true; ok(); };
+      sc.onerror = () => { sc.remove(); no(new Error('tech ' + f)); };
+      document.head.appendChild(sc);
+    })), Promise.resolve()).then(() => { const api = self.SLTech && self.SLTech.api; if (!api) throw new Error('tech api'); return api; });
+  }
+  function openTechnique(id, nameText) {
+    const ov = document.getElementById('techOverlay'); if (!ov || ov.style.display === 'flex' || !TECH_NAMES[id]) return;
+    const win = ov.querySelector('.status-window'), st = document.getElementById('tqStage'), tint = techTint();
+    document.getElementById('tqName').textContent = nameText || TECH_NAMES[id];
+    win.classList.toggle('exgv', tint === 'gold'); win.classList.toggle('tq-gold', tint === 'gold'); win.classList.toggle('tq-red', tint === 'red');
+    st.classList.toggle('tq-gold', tint === 'gold'); st.classList.toggle('tq-red', tint === 'red');
+    st.classList.remove('tq-err'); st.classList.add('tq-wait', 'tq-loading');
+    const im = st.querySelector('.tq-snap'); if (im) im.style.display = 'none';   // кадр прошлого упражнения не показывать
+    document.body.classList.add('tq-open');
+    ov.style.display = 'flex';
+    const go = () => {
+      if (ov.style.display !== 'flex') return;
+      const done = () => { st.classList.remove('tq-wait', 'tq-loading'); };
+      Tech.mod.start(id, tint, done);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => {   // «Загрузка...» успевает появиться до тяжёлой работы
+      if (ov.style.display !== 'flex') return;
+      if (Tech.ready) { go(); return; }
+      if (Tech.busy) return;
+      Tech.busy = true;
+      techLoad().then(m => { Tech.mod = m; return m.init(st); })
+        .then(() => { Tech.ready = true; Tech.busy = false; go(); })
+        .catch(e => { Tech.busy = false; Tech.mod = null; techErr(e && e.code); });
+    }));
+  }
+  function closeTechnique() {
+    const ov = document.getElementById('techOverlay'); if (!ov || ov.style.display !== 'flex') return;
+    const st = document.getElementById('tqStage'), im = st && st.querySelector('.tq-snap');
+    if (Tech.ready && im && !st.classList.contains('tq-wait')) { const u = Tech.mod.snapshot(); if (u) { im.src = u; im.style.display = 'block'; } }   // уходящая копия — с последним кадром
+    ov.style.display = 'none';
+  }
+  (function techInit() {
+    const ov = document.getElementById('techOverlay'); if (!ov) return;
+    // закрыли окно любым путём — сцена перестаёт рисоваться (но хранится), главный экран снова виден
+    new MutationObserver(() => { if (ov.style.display !== 'flex') { if (Tech.ready) Tech.mod.stop(); document.body.classList.remove('tq-open'); } }).observe(ov, { attributes: true, attributeFilter: ['style'] });
+    ov.addEventListener('click', e => { if (!e.target.closest('.status-window')) closeTechnique(); });   // касание мимо окна
+    document.addEventListener('click', e => {   // касание названия упражнения в карточке задания или испытания
+      const q = e.target.closest && e.target.closest('.quest-item .quest-name, .ex-card .quest-name'); if (!q) return;
+      const card = q.closest('.quest-item, .ex-card'); if (!card) return;
+      const id = card.classList.contains('ex-card') ? card.id.replace(/^exk_/, '') : card.dataset.id;
+      if (!TECH_NAMES[id]) return;
+      if (dayEffectHold() && !document.body.classList.contains('exm')) return;   // Пелена / Заморозка: задания нет
+      e.stopPropagation(); openTechnique(id, q.textContent.trim());
+    }, true);
+    window.addEventListener('resize', () => { if (Tech.ready && ov.style.display === 'flex') Tech.mod.resize(); });
   })();
 
   rankSysNormalize(); rankSysMigrate(); examNormalize();   // v7.6.0; v7.6.1 — испытание ранга: ранг и ТН — после объявления всех констант (TDZ), до первой отрисовки
