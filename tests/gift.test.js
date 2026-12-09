@@ -33,7 +33,7 @@ const ov = w => w.document.getElementById('giftOv');
 
 (async () => {
   { const w = boot();
-    check('G1 версия 8.2.1', E(w, 'APP_VERSION') === '8.2.1' && /v8\.2\.1/.test(w.document.title));
+    check('G1 версия 8.2.2', E(w, 'APP_VERSION') === '8.2.2' && /v8\.2\.2/.test(w.document.title));
     // G2 период
     const S = (y, m, d, h, mi) => E(w, `giftSeason(new Date(${y}, ${m}, ${d}, ${h || 0}, ${mi || 0}))`);
     check('G2 период: 24.12 — нет, 25.12 00:00 и 31.12 — сезон 2026, 01.01 и 14.01 23:59 — 2026, 15.01 — нет, июль — нет',
@@ -53,7 +53,8 @@ const ov = w => w.document.getElementById('giftOv');
     // G5 один раз за сезон
     check('G5 один раз за сезон: не получен — да; получен 2026 — нет; получен 2025 — да (новый сезон); вне периода — нет',
       E(w, "const g=giftSeason; giftSeason=()=>2026; data.giftNy=0; const a=giftDue(); data.giftNy=2026; const b=giftDue(); data.giftNy=2025; const c=giftDue(); giftSeason=()=>0; data.giftNy=0; const d=giftDue(); giftSeason=g; [a,b,c,d].join()") === 'true,false,true,false');
-    // G6 условия показа
+    // G6 условия показа (до этого — снять уведомления запуска: напоминание о задании зависит от часов, в которые идёт тест)
+    E(w, "document.querySelectorAll('.sys-notice, .system-popup').forEach(e => e.remove()); notificationQueue.length = 0; notificationActive = false; pendingStartupNoticeAfterPenalty = false;");
     check('G6 окно ждёт: во время испытания (экран, итог, принятое) и при открытом окне — нет; когда ничего не открыто — да',
       E(w, "const r=[]; r.push(giftCanShow()); document.body.classList.add('exm'); r.push(giftCanShow()); document.body.classList.remove('exm'); data.examPost={step:'win'}; r.push(giftCanShow()); data.examPost=null; data.exam={st:'accepted'}; r.push(giftCanShow()); data.exam=null; openInv(); r.push(giftCanShow()); document.getElementById('invOverlay') && (document.getElementById('invOverlay').style.display='none'); document.querySelectorAll('.status-overlay').forEach(o=>o.style.display='none'); r.push(giftCanShow()); r.join()") === 'true,false,false,false,false,true',
       E(w, "giftCanShow()"));
@@ -120,8 +121,8 @@ const ov = w => w.document.getElementById('giftOv');
   { const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
     const big = fs.readFileSync(path.join(ROOT, 'icons/items/box_gift.png')), small = fs.readFileSync(path.join(ROOT, 'icons/items-s/box_gift.png'));
     const dim = b => [b.readUInt32BE(16), b.readUInt32BE(20)].join('x');
-    check('G14 иконки 256 и 128 px; обе в ASSET_FILES; CACHE_VERSION v8-2-1', dim(big) === '256x256' && dim(small) === '128x128'
-      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v8-2-1'/.test(sw), [dim(big), dim(small)]); }
+    check('G14 иконки 256 и 128 px; обе в ASSET_FILES; CACHE_VERSION v8-2-2', dim(big) === '256x256' && dim(small) === '128x128'
+      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v8-2-2'/.test(sw), [dim(big), dim(small)]); }
 
   results.forEach(r => console.log(r));
   const f = results.filter(r => r.startsWith('FAIL')).length;

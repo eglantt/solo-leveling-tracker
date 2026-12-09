@@ -15,6 +15,7 @@ function makeEnv(opts) {
     constructor(m) { this.m = m; }
     async match(req, o = {}) { const k = abs(req); for (const [u, r] of this.m) if (u === k || (o.ignoreSearch && strip(u) === strip(k))) return r.clone(); return undefined; }
     async put(req, res) { this.m.set(abs(req), res.clone ? res.clone() : res); }
+    async delete(req) { return this.m.delete(abs(req)); }
     async addAll(reqs) { const rs = await Promise.all(reqs.map(async r => { const res = await env.fetch(r); if (!res.ok) throw new TypeError('addAll failed ' + abs(r)); return [r, res]; })); for (const [r, res] of rs) await this.put(r, res); }
   }
   const caches = {
@@ -74,7 +75,8 @@ function makeEnv(opts) {
   check('S3 запрос страницы с cache:no-cache', env.log[0].cacheMode === 'no-cache', env.log[0].cacheMode);
   // фоновая докачка: идёт, ошибка одной иконки не мешает, кэшированный шрифт не качается
   await Promise.all(ev.waits);
-  const assets = env.store.get(ASSETS_CACHE);
+  const assetsAll = env.store.get(ASSETS_CACHE);
+  const assets = new Map([...assetsAll].filter(([k]) => !k.includes('/__asset-refresh/')));   // v8.2.2: отметка замены иконок — не иконка
   const ASSET_COUNT = (code.match(/const ASSET_FILES = \[([\s\S]*?)\];/)[1].match(/'\.\//g) || []).length;
   check(`S3 фоновая докачка: ${ASSET_COUNT - 1} из ${ASSET_COUNT} (одна 404), шрифт не перекачивался`, assets.size === ASSET_COUNT - 1 && !env.log.some(l => l.url.endsWith('orbitron-latin-500-normal.woff2')), `в кэше ${assets.size}`);
   check('S3 страница легла в кэш', (await (await env.store.get(APP_NAME).get(BASE + 'index.html')).clone().text()) === 'body:./index.html:fresh');
@@ -102,6 +104,27 @@ function makeEnv(opts) {
   env = makeEnv({ missing: ['./index.html'] });
   res = await env.nav().responded;
   check('S6 404 и пустой кэш: отдан ответ сети (не ошибка)', res.status === 404);
+  // S8 (v8.2.2): замена отдельных иконок — из кэша удаляются только заменённые файлы, один раз; качаются мимо HTTP-кэша
+  { const REF = eval(code.match(/const ASSET_REFRESH = (\[[\s\S]*?\]);/)[1]);
+    env = makeEnv({});
+    const old = new Map(); const others = ['./icons/items/rune_protection.png', './icons/items-s/rune_protection.png', './fonts/orbitron-latin-500-normal.woff2'];
+    for (const u of [...REF, ...others]) old.set(new URL(u, BASE).href, new Response('old'));
+    env.store.set(ASSETS_CACHE, old);
+    await env.fire('activate').all();
+    const a = env.store.get(ASSETS_CACHE);
+    check('S8 замена иконок: 6 файлов рун в списке, все существуют', REF.length === 6 && REF.every(u => fs.existsSync(path.join(__dirname, '..', u))) && ['rune_protection_absolute', 'rune_burden_release', 'rune_return'].every(n => REF.includes(`./icons/items/${n}.png`) && REF.includes(`./icons/items-s/${n}.png`)), JSON.stringify(REF));
+    check('S8 activate: заменённые удалены из кэша иконок, остальные остались, кэш иконок прежний', REF.every(u => !a.has(new URL(u, BASE).href)) && others.every(u => a.has(new URL(u, BASE).href)) && env.store.has(ASSETS_CACHE), [...a.keys()].map(k => k.replace(BASE, '')).join(', '));
+    env.log.length = 0;
+    let res = await env.get(REF[0]).responded;
+    check('S8 заменённая иконка качается заново и мимо HTTP-кэша (reload), ложится в кэш', res.ok && (await res.text()) === 'body:' + REF[0] + ':new' && env.log.length === 1 && env.log[0].cacheMode === 'reload' && a.has(new URL(REF[0], BASE).href), JSON.stringify(env.log));
+    env.log.length = 0; res = await env.get(others[0]).responded;
+    check('S8 незаменённая иконка — из кэша, без сети', (await res.text()) === 'old' && env.log.length === 0);
+    a.set(new URL(REF[1], BASE).href, new Response('again'));
+    await env.fire('activate').all();
+    check('S8 повторная активация (та же замена): ничего не удаляется', a.has(new URL(REF[1], BASE).href));
+    env.log.length = 0; await env.nav().all(); await sleep(50);
+    check('S8 фоновая докачка заменённых — мимо HTTP-кэша', env.log.filter(l => REF.some(u => l.url.endsWith(u.slice(1)))).every(l => l.cacheMode === 'reload') && env.log.some(l => l.url.endsWith(REF[2].slice(1))), env.log.filter(l => l.url.includes('rune_')).map(l => l.url.replace(BASE, '') + ':' + l.cacheMode).join(', '));
+  }
   // S7: провал каркаса — install падает (старый воркер остаётся, повтор при следующей проверке)
   env = makeEnv({ missing: ['./manifest.json'] });
   let failed = false; try { await env.fire('install').all(); } catch (e) { failed = true; }
