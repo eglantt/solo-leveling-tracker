@@ -33,7 +33,7 @@ const ov = w => w.document.getElementById('giftOv');
 
 (async () => {
   { const w = boot();
-    check('G1 версия 8.2.3', E(w, 'APP_VERSION') === '8.2.3' && /v8\.2\.3/.test(w.document.title));
+    check('G1 версия 8.2.4', E(w, 'APP_VERSION') === '8.2.4' && /v8\.2\.4/.test(w.document.title));
     // G2 период
     const S = (y, m, d, h, mi) => E(w, `giftSeason(new Date(${y}, ${m}, ${d}, ${h || 0}, ${mi || 0}))`);
     check('G2 период: 24.12 — нет, 25.12 00:00 и 31.12 — сезон 2026, 01.01 и 14.01 23:59 — 2026, 15.01 — нет, июль — нет',
@@ -122,7 +122,7 @@ const ov = w => w.document.getElementById('giftOv');
     const big = fs.readFileSync(path.join(ROOT, 'icons/items/box_gift.png')), small = fs.readFileSync(path.join(ROOT, 'icons/items-s/box_gift.png'));
     const dim = b => [b.readUInt32BE(16), b.readUInt32BE(20)].join('x');
     check('G14 иконки 256 и 128 px; обе в ASSET_FILES; CACHE_VERSION v8-2-3', dim(big) === '256x256' && dim(small) === '128x128'
-      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v8-2-3'/.test(sw), [dim(big), dim(small)]); }
+      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v8-2-4'/.test(sw), [dim(big), dim(small)]); }
 
   results.forEach(r => console.log(r));
   const f = results.filter(r => r.startsWith('FAIL')).length;

@@ -109,32 +109,38 @@ function makeEnv(opts) {
     const ALL = [].concat(...LOG.map(r => r.files));
     const A = u => new URL(u, BASE).href;
     const others = ['./icons/items/rune_protection.png', './icons/items-s/rune_protection.png', './fonts/orbitron-latin-500-normal.woff2'];
-    check('S8 журнал замен: 8.2.2 — три руны, 8.2.3 — Руна Исправления и Сфера Роста; у каждой большая и маленькая; все файлы существуют',
-      LOG.map(r => r.id).join() === 'v8-2-2,v8-2-3'
+    check('S8 журнал замен: 8.2.2 — три руны, 8.2.3 — Руна Исправления и Сфера Роста, 8.2.4 — Ониксовая Шкатулка и Шкатулка Тёмного Кварца; у каждой большая и маленькая; все файлы существуют',
+      LOG.map(r => r.id).join() === 'v8-2-2,v8-2-3,v8-2-4'
       && ['rune_protection_absolute', 'rune_burden_release', 'rune_return'].every(n => LOG[0].files.includes(`./icons/items/${n}.png`) && LOG[0].files.includes(`./icons/items-s/${n}.png`)) && LOG[0].files.length === 6
       && ['rune_correction', 'sphere_growth'].every(n => LOG[1].files.includes(`./icons/items/${n}.png`) && LOG[1].files.includes(`./icons/items-s/${n}.png`)) && LOG[1].files.length === 4
+      && ['box_onyx', 'box_dark_quartz'].every(n => LOG[2].files.includes(`./icons/items/${n}.png`) && LOG[2].files.includes(`./icons/items-s/${n}.png`)) && LOG[2].files.length === 4
       && ALL.every(u => fs.existsSync(path.join(__dirname, '..', u))), JSON.stringify(LOG));
     // путь 8.2.1 → 8.2.3: замен ещё не было — уходят все 10 файлов
     env = makeEnv({});
     let a = new Map(); for (const u of [...ALL, ...others]) a.set(A(u), new Response('old')); env.store.set(ASSETS_CACHE, a);
     await env.fire('activate').all();
-    check('S8 с 8.2.1: удалены все 10 заменённых, остальные на месте, отметки обеих замен', ALL.every(u => !a.has(A(u))) && others.every(u => a.has(A(u))) && LOG.every(r => a.has(A('./__asset-refresh/' + r.id))), [...a.keys()].map(k => k.replace(BASE, '')).join(', '));
-    // путь 8.2.2 → 8.2.3: отметка 8.2.2 уже есть — уходят только 4 файла 8.2.3
+    check('S8 с 8.2.1: удалены все 14 заменённых, остальные на месте, отметки обеих замен', ALL.every(u => !a.has(A(u))) && others.every(u => a.has(A(u))) && LOG.every(r => a.has(A('./__asset-refresh/' + r.id))), [...a.keys()].map(k => k.replace(BASE, '')).join(', '));
+    // путь 8.2.2 → 8.2.4: отметка 8.2.2 уже есть — уходят 8 файлов 8.2.3 и 8.2.4
     env = makeEnv({});
     a = new Map(); for (const u of [...ALL, ...others]) a.set(A(u), new Response('old')); a.set(A('./__asset-refresh/v8-2-2'), new Response('1')); env.store.set(ASSETS_CACHE, a);
     await env.fire('activate').all();
-    check('S8 с 8.2.2: удалены только 4 файла 8.2.3, руны 8.2.2 не тронуты', LOG[1].files.every(u => !a.has(A(u))) && LOG[0].files.every(u => a.has(A(u))) && others.every(u => a.has(A(u))) && a.has(A('./__asset-refresh/v8-2-3')));
+    check('S8 с 8.2.2: удалены 8 файлов 8.2.3 и 8.2.4, руны 8.2.2 не тронуты', [...LOG[1].files, ...LOG[2].files].every(u => !a.has(A(u))) && LOG[0].files.every(u => a.has(A(u))) && others.every(u => a.has(A(u))) && a.has(A('./__asset-refresh/v8-2-4')));
+    // путь 8.2.3 → 8.2.4: отметки 8.2.2 и 8.2.3 есть — уходят только 4 файла шкатулок
+    env = makeEnv({});
+    a = new Map(); for (const u of [...ALL, ...others]) a.set(A(u), new Response('old')); a.set(A('./__asset-refresh/v8-2-2'), new Response('1')); a.set(A('./__asset-refresh/v8-2-3'), new Response('1')); env.store.set(ASSETS_CACHE, a);
+    await env.fire('activate').all();
+    check('S8 с 8.2.3: удалены только 4 файла шкатулок 8.2.4', LOG[2].files.every(u => !a.has(A(u))) && [...LOG[0].files, ...LOG[1].files].every(u => a.has(A(u))) && others.every(u => a.has(A(u))) && a.has(A('./__asset-refresh/v8-2-4')));
     env.log.length = 0;
-    let res = await env.get(LOG[1].files[1]).responded;
-    check('S8 заменённая иконка качается заново и мимо HTTP-кэша (reload), ложится в кэш', res.ok && (await res.text()) === 'body:' + LOG[1].files[1] + ':new' && env.log.length === 1 && env.log[0].cacheMode === 'reload' && a.has(A(LOG[1].files[1])), JSON.stringify(env.log));
+    let res = await env.get(LOG[2].files[1]).responded;
+    check('S8 заменённая иконка качается заново и мимо HTTP-кэша (reload), ложится в кэш', res.ok && (await res.text()) === 'body:' + LOG[2].files[1] + ':new' && env.log.length === 1 && env.log[0].cacheMode === 'reload' && a.has(A(LOG[2].files[1])), JSON.stringify(env.log));
     env.log.length = 0; res = await env.get(others[0]).responded;
     check('S8 незаменённая иконка — из кэша, без сети', (await res.text()) === 'old' && env.log.length === 0);
-    a.set(A(LOG[1].files[0]), new Response('again'));
+    a.set(A(LOG[2].files[0]), new Response('again'));
     await env.fire('activate').all();
-    check('S8 повторная активация: ничего не удаляется', a.has(A(LOG[1].files[0])) && a.has(A(LOG[0].files[0])));
-    a.delete(A(LOG[1].files[2]));
+    check('S8 повторная активация: ничего не удаляется', a.has(A(LOG[2].files[0])) && a.has(A(LOG[0].files[0])));
+    a.delete(A(LOG[2].files[2]));
     env.log.length = 0; await env.nav().all(); await sleep(50);
-    check('S8 фоновая докачка заменённых — мимо HTTP-кэша', env.log.some(l => l.url.endsWith(LOG[1].files[2].slice(1))) && env.log.filter(l => ALL.some(u => l.url.endsWith(u.slice(1)))).every(l => l.cacheMode === 'reload'), env.log.filter(l => /rune_|sphere_/.test(l.url)).map(l => l.url.replace(BASE, '') + ':' + l.cacheMode).join(', '));
+    check('S8 фоновая докачка заменённых — мимо HTTP-кэша', env.log.some(l => l.url.endsWith(LOG[2].files[2].slice(1))) && env.log.filter(l => ALL.some(u => l.url.endsWith(u.slice(1)))).every(l => l.cacheMode === 'reload'), env.log.filter(l => /rune_|sphere_/.test(l.url)).map(l => l.url.replace(BASE, '') + ':' + l.cacheMode).join(', '));
   }
   // S7: провал каркаса — install падает (старый воркер остаётся, повтор при следующей проверке)
   env = makeEnv({ missing: ['./manifest.json'] });
