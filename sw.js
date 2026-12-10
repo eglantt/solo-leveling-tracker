@@ -16,7 +16,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v8-2-4';
+const CACHE_VERSION = 'v8-2-5';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -47,6 +47,12 @@ const ASSET_REFRESHES = [
     './icons/items/box_dark_quartz.png',
     './icons/items-s/box_onyx.png',
     './icons/items-s/box_dark_quartz.png'
+  ] },
+  { id: 'v8-2-5', files: [
+    './icons/items/rune_protection_absolute.png',
+    './icons/items/sphere_growth.png',
+    './icons/items-s/rune_protection_absolute.png',
+    './icons/items-s/sphere_growth.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
