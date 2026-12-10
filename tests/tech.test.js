@@ -38,7 +38,7 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
 (async () => {
   // TQ1 версия
   { const w = fresh();
-    check('TQ1 версия 8.2.5 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.5' && /v8\.2\.5/.test(w.document.title));
+    check('TQ1 версия 8.2.6 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.6' && /v8\.2\.6/.test(w.document.title));
     // TQ2 разметка окна
     const o = ov(w), hd = o && o.querySelector('.status-header'), cl = o && o.querySelector('.close-status');
     check('TQ2 окно: заголовок «ТЕХНИКА ВЫПОЛНЕНИЯ», поле, «Загрузка...», кнопка «ЗАКРЫТЬ»; кнопок ракурса нет',
@@ -118,8 +118,8 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
     const list = (sw.match(/const TECH_FILES = \[([\s\S]*?)\];/) || [])[1] || '', files = [...list.matchAll(/'\.\/(tech\/[^']+)'/g)].map(m => m[1]);
     const core = (sw.match(/const CORE_FILES = \[([\s\S]*?)\];/) || [])[1] || '';
     const need = ['tech/three.min.js', 'tech/model.js', 'tech/body.js', 'tech/pose.js', 'tech/view.js', 'tech/tech.js'];
-    check('TQ13 sw.js: TECH_FILES — все файлы модуля, существуют, не в установке (CORE_FILES); CACHE_VERSION v8-2-5',
-      need.every(f => files.includes(f) && fs.existsSync(path.join(ROOT, f))) && files.length === need.length && !/tech\//.test(core) && /CACHE_VERSION = 'v8-2-5'/.test(sw), JSON.stringify(files));
+    check('TQ13 sw.js: TECH_FILES — все файлы модуля, существуют, не в установке (CORE_FILES); CACHE_VERSION v8-2-6',
+      need.every(f => files.includes(f) && fs.existsSync(path.join(ROOT, f))) && files.length === need.length && !/tech\//.test(core) && /CACHE_VERSION = 'v8-2-6'/.test(sw), JSON.stringify(files));
     check('TQ13a лицензия three.js (MIT) рядом с файлом; three.min.js — r182 с пометкой @license', /MIT License/.test(fs.readFileSync(path.join(ROOT, 'tech/LICENSE-three.txt'), 'utf-8')) && /@license[\s\S]{0,200}MIT/.test(fs.readFileSync(path.join(ROOT, 'tech/three.min.js'), 'utf-8').slice(0, 400)));
     const mj = fs.readFileSync(path.join(ROOT, 'tech/model.js'), 'utf-8'), bin = Buffer.from((mj.match(/self\.SL_BODY = "([A-Za-z0-9+\/=]+)";/) || [])[1] || '', 'base64');
     // TQ13c: из файла (file://) модули и fetch не грузятся — техника подключается только обычными скриптами

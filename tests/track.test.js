@@ -51,7 +51,7 @@ const runPts = (w, n, from) => E(w, `(() => { const t0 = Date.now(); for (let i 
   // ---- поля данных ----
   { const w = await mk();
     check('TR1 новый Игрок: бег — расстояние, фон чёрный, вид 3D', E(w, "data.runUnit") === 'km' && E(w, "data.trackBg") === 'black' && E(w, "data.trackView") === '3d');
-    check('TR2 версия 8.2.5 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.5' && /v8\.2\.5/.test(w.document.title));
+    check('TR2 версия 8.2.6 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.6' && /v8\.2\.6/.test(w.document.title));
     check('TR3 модуль трека подключён', E(w, "!!(window.Track && Track.ready)"));
     const raw = JSON.parse(E(w, "localStorage.getItem('sl_daily_v5_5_0')"));
     delete raw.runUnit; delete raw.trackBg; delete raw.trackView;
