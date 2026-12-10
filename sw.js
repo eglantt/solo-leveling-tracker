@@ -16,27 +16,34 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v8-2-2';
+const CACHE_VERSION = 'v8-2-3';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
 const NAV_TIMEOUT_MS = 3500;
 
-// Замена отдельных иконок (с v8.2.2): файл заменяется под тем же именем, а воркер один раз
-// (отметка ASSET_REFRESH_ID в кэше иконок) удаляет из кэша только эти файлы — телефон качает
-// их заново, мимо HTTP-кэша браузера; остальной кэш иконок (~14 МБ) не трогается.
-// Новая замена — новый ASSET_REFRESH_ID и новый список.
-const ASSET_REFRESH_ID = 'v8-2-2';
-const ASSET_REFRESH = [
-  './icons/items/rune_protection_absolute.png',
-  './icons/items/rune_burden_release.png',
-  './icons/items/rune_return.png',
-  './icons/items-s/rune_protection_absolute.png',
-  './icons/items-s/rune_burden_release.png',
-  './icons/items-s/rune_return.png'
+// Замена отдельных иконок (с v8.2.2; журнал — с v8.2.3): файл заменяется под тем же именем, а воркер
+// для каждой записи журнала один раз (отметка ./__asset-refresh/<id> в кэше иконок) удаляет из кэша
+// только её файлы — телефон качает их заново, мимо HTTP-кэша браузера; остальной кэш иконок (~14 МБ)
+// не трогается. Журнал только дополняется: Игрок, пропустивший версию, получит все замены по порядку,
+// уже сделанные замены не повторяются. Новая замена — новая запись (id — версия).
+const ASSET_REFRESHES = [
+  { id: 'v8-2-2', files: [
+    './icons/items/rune_protection_absolute.png',
+    './icons/items/rune_burden_release.png',
+    './icons/items/rune_return.png',
+    './icons/items-s/rune_protection_absolute.png',
+    './icons/items-s/rune_burden_release.png',
+    './icons/items-s/rune_return.png'
+  ] },
+  { id: 'v8-2-3', files: [
+    './icons/items/rune_correction.png',
+    './icons/items/sphere_growth.png',
+    './icons/items-s/rune_correction.png',
+    './icons/items-s/sphere_growth.png'
+  ] }
 ];
-const ASSET_REFRESH_MARK = './__asset-refresh/' + ASSET_REFRESH_ID;
-const ASSET_REFRESH_PATHS = ASSET_REFRESH.map((u) => new URL(u, self.location.href).pathname);
+const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
 
 // Каркас: без него нет первого кадра. Всё обязательное и маленькое.
 const CORE_FILES = [
@@ -257,13 +264,16 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Один раз за замену: убрать из кэша иконок заменённые файлы (см. ASSET_REFRESH).
+// Журнал замен иконок: каждая запись — один раз (см. ASSET_REFRESHES).
 async function refreshAssetsOnce() {
   try {
     const cache = await caches.open(ASSETS_CACHE);
-    if (await cache.match(ASSET_REFRESH_MARK)) return;
-    await Promise.all(ASSET_REFRESH.map((u) => cache.delete(u)));
-    await cache.put(ASSET_REFRESH_MARK, new Response('1'));
+    for (const r of ASSET_REFRESHES) {
+      const mark = './__asset-refresh/' + r.id;
+      if (await cache.match(mark)) continue;
+      await Promise.all(r.files.map((u) => cache.delete(u)));
+      await cache.put(mark, new Response('1'));
+    }
   } catch (err) { /* не удалось — повторится при следующей активации */ }
 }
 

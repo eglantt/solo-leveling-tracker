@@ -104,26 +104,37 @@ function makeEnv(opts) {
   env = makeEnv({ missing: ['./index.html'] });
   res = await env.nav().responded;
   check('S6 404 и пустой кэш: отдан ответ сети (не ошибка)', res.status === 404);
-  // S8 (v8.2.2): замена отдельных иконок — из кэша удаляются только заменённые файлы, один раз; качаются мимо HTTP-кэша
-  { const REF = eval(code.match(/const ASSET_REFRESH = (\[[\s\S]*?\]);/)[1]);
+  // S8 (v8.2.2; журнал — v8.2.3): замена отдельных иконок — из кэша удаляются только заменённые файлы, каждая запись журнала один раз; качаются мимо HTTP-кэша
+  { const LOG = vm.runInNewContext('(' + code.match(/const ASSET_REFRESHES = (\[[\s\S]*?\n\]);/)[1] + ')');
+    const ALL = [].concat(...LOG.map(r => r.files));
+    const A = u => new URL(u, BASE).href;
+    const others = ['./icons/items/rune_protection.png', './icons/items-s/rune_protection.png', './fonts/orbitron-latin-500-normal.woff2'];
+    check('S8 журнал замен: 8.2.2 — три руны, 8.2.3 — Руна Исправления и Сфера Роста; у каждой большая и маленькая; все файлы существуют',
+      LOG.map(r => r.id).join() === 'v8-2-2,v8-2-3'
+      && ['rune_protection_absolute', 'rune_burden_release', 'rune_return'].every(n => LOG[0].files.includes(`./icons/items/${n}.png`) && LOG[0].files.includes(`./icons/items-s/${n}.png`)) && LOG[0].files.length === 6
+      && ['rune_correction', 'sphere_growth'].every(n => LOG[1].files.includes(`./icons/items/${n}.png`) && LOG[1].files.includes(`./icons/items-s/${n}.png`)) && LOG[1].files.length === 4
+      && ALL.every(u => fs.existsSync(path.join(__dirname, '..', u))), JSON.stringify(LOG));
+    // путь 8.2.1 → 8.2.3: замен ещё не было — уходят все 10 файлов
     env = makeEnv({});
-    const old = new Map(); const others = ['./icons/items/rune_protection.png', './icons/items-s/rune_protection.png', './fonts/orbitron-latin-500-normal.woff2'];
-    for (const u of [...REF, ...others]) old.set(new URL(u, BASE).href, new Response('old'));
-    env.store.set(ASSETS_CACHE, old);
+    let a = new Map(); for (const u of [...ALL, ...others]) a.set(A(u), new Response('old')); env.store.set(ASSETS_CACHE, a);
     await env.fire('activate').all();
-    const a = env.store.get(ASSETS_CACHE);
-    check('S8 замена иконок: 6 файлов рун в списке, все существуют', REF.length === 6 && REF.every(u => fs.existsSync(path.join(__dirname, '..', u))) && ['rune_protection_absolute', 'rune_burden_release', 'rune_return'].every(n => REF.includes(`./icons/items/${n}.png`) && REF.includes(`./icons/items-s/${n}.png`)), JSON.stringify(REF));
-    check('S8 activate: заменённые удалены из кэша иконок, остальные остались, кэш иконок прежний', REF.every(u => !a.has(new URL(u, BASE).href)) && others.every(u => a.has(new URL(u, BASE).href)) && env.store.has(ASSETS_CACHE), [...a.keys()].map(k => k.replace(BASE, '')).join(', '));
+    check('S8 с 8.2.1: удалены все 10 заменённых, остальные на месте, отметки обеих замен', ALL.every(u => !a.has(A(u))) && others.every(u => a.has(A(u))) && LOG.every(r => a.has(A('./__asset-refresh/' + r.id))), [...a.keys()].map(k => k.replace(BASE, '')).join(', '));
+    // путь 8.2.2 → 8.2.3: отметка 8.2.2 уже есть — уходят только 4 файла 8.2.3
+    env = makeEnv({});
+    a = new Map(); for (const u of [...ALL, ...others]) a.set(A(u), new Response('old')); a.set(A('./__asset-refresh/v8-2-2'), new Response('1')); env.store.set(ASSETS_CACHE, a);
+    await env.fire('activate').all();
+    check('S8 с 8.2.2: удалены только 4 файла 8.2.3, руны 8.2.2 не тронуты', LOG[1].files.every(u => !a.has(A(u))) && LOG[0].files.every(u => a.has(A(u))) && others.every(u => a.has(A(u))) && a.has(A('./__asset-refresh/v8-2-3')));
     env.log.length = 0;
-    let res = await env.get(REF[0]).responded;
-    check('S8 заменённая иконка качается заново и мимо HTTP-кэша (reload), ложится в кэш', res.ok && (await res.text()) === 'body:' + REF[0] + ':new' && env.log.length === 1 && env.log[0].cacheMode === 'reload' && a.has(new URL(REF[0], BASE).href), JSON.stringify(env.log));
+    let res = await env.get(LOG[1].files[1]).responded;
+    check('S8 заменённая иконка качается заново и мимо HTTP-кэша (reload), ложится в кэш', res.ok && (await res.text()) === 'body:' + LOG[1].files[1] + ':new' && env.log.length === 1 && env.log[0].cacheMode === 'reload' && a.has(A(LOG[1].files[1])), JSON.stringify(env.log));
     env.log.length = 0; res = await env.get(others[0]).responded;
     check('S8 незаменённая иконка — из кэша, без сети', (await res.text()) === 'old' && env.log.length === 0);
-    a.set(new URL(REF[1], BASE).href, new Response('again'));
+    a.set(A(LOG[1].files[0]), new Response('again'));
     await env.fire('activate').all();
-    check('S8 повторная активация (та же замена): ничего не удаляется', a.has(new URL(REF[1], BASE).href));
+    check('S8 повторная активация: ничего не удаляется', a.has(A(LOG[1].files[0])) && a.has(A(LOG[0].files[0])));
+    a.delete(A(LOG[1].files[2]));
     env.log.length = 0; await env.nav().all(); await sleep(50);
-    check('S8 фоновая докачка заменённых — мимо HTTP-кэша', env.log.filter(l => REF.some(u => l.url.endsWith(u.slice(1)))).every(l => l.cacheMode === 'reload') && env.log.some(l => l.url.endsWith(REF[2].slice(1))), env.log.filter(l => l.url.includes('rune_')).map(l => l.url.replace(BASE, '') + ':' + l.cacheMode).join(', '));
+    check('S8 фоновая докачка заменённых — мимо HTTP-кэша', env.log.some(l => l.url.endsWith(LOG[1].files[2].slice(1))) && env.log.filter(l => ALL.some(u => l.url.endsWith(u.slice(1)))).every(l => l.cacheMode === 'reload'), env.log.filter(l => /rune_|sphere_/.test(l.url)).map(l => l.url.replace(BASE, '') + ':' + l.cacheMode).join(', '));
   }
   // S7: провал каркаса — install падает (старый воркер остаётся, повтор при следующей проверке)
   env = makeEnv({ missing: ['./manifest.json'] });
