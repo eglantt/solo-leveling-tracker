@@ -16,7 +16,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v8-2-6';
+const CACHE_VERSION = 'v8-2-7';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -79,6 +79,7 @@ const CORE_FILES = [
 // Файл, забытый в этом списке, всё равно попадёт в кэш при первом показе.
 const ASSET_FILES = [
   './icons/items/bone_bead.png',
+  './icons/items/stone_reckoning.png',
   './icons/items/title_novice.png',
   './icons/items/title_awakened.png',
   './icons/items/title_determined.png',
@@ -157,6 +158,7 @@ const ASSET_FILES = [
   './icons/items-s/amulet_continuity.png',
   './icons/items-s/amulet_will.png',
   './icons/items-s/bone_bead.png',
+  './icons/items-s/stone_reckoning.png',
   './icons/items-s/box_anomaly.png',
   './icons/items-s/box_rank.png',
   './icons/items-s/box_gift.png',
