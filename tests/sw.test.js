@@ -110,16 +110,17 @@ function makeEnv(opts) {
     const A = u => new URL(u, BASE).href;
     const both = (r, n) => r.files.includes(`./icons/items/${n}.png`) && r.files.includes(`./icons/items-s/${n}.png`);
     const others = ['./icons/items/rune_protection.png', './icons/items-s/rune_protection.png', './fonts/orbitron-latin-500-normal.woff2'];
-    check('S8 журнал замен: 8.2.2 — три руны, 8.2.3 — Руна Исправления и Сфера Роста, 8.2.4 — две шкатулки, 8.2.5 — снова Руна Абсолютной Защиты и Сфера Роста, 8.2.6 — Руна Искупления; у каждой большая и маленькая; все файлы существуют',
-      LOG.map(r => r.id).join() === 'v8-2-2,v8-2-3,v8-2-4,v8-2-5,v8-2-6'
+    check('S8 журнал замен: 8.2.2 — три руны, 8.2.3 — Руна Исправления и Сфера Роста, 8.2.4 — две шкатулки, 8.2.5 — снова Руна Абсолютной Защиты и Сфера Роста, 8.2.6 — Руна Искупления, 8.2.9 — иконка титула «Целеустремлённый»; у каждой большая и маленькая; все файлы существуют',
+      LOG.map(r => r.id).join() === 'v8-2-2,v8-2-3,v8-2-4,v8-2-5,v8-2-6,v8-2-9'
       && ['rune_protection_absolute', 'rune_burden_release', 'rune_return'].every(n => both(LOG[0], n)) && LOG[0].files.length === 6
       && ['rune_correction', 'sphere_growth'].every(n => both(LOG[1], n)) && LOG[1].files.length === 4
       && ['box_onyx', 'box_dark_quartz'].every(n => both(LOG[2], n)) && LOG[2].files.length === 4
       && ['rune_protection_absolute', 'sphere_growth'].every(n => both(LOG[3], n)) && LOG[3].files.length === 4
       && both(LOG[4], 'rune_redemption') && LOG[4].files.length === 2
-      && ALL.length === 16 && ALL.every(u => fs.existsSync(path.join(__dirname, '..', u))), JSON.stringify(LOG));
+      && both(LOG[5], 'title_determined') && LOG[5].files.length === 2
+      && ALL.length === 18 && ALL.every(u => fs.existsSync(path.join(__dirname, '..', u))), JSON.stringify(LOG));
     // обновление с каждой прежней версии: отметки сделанных записей уже есть — удаляются только файлы остальных
-    for (const [from, done] of [['8.2.1', 0], ['8.2.2', 1], ['8.2.3', 2], ['8.2.4', 3], ['8.2.5', 4]]) {
+    for (const [from, done] of [['8.2.1', 0], ['8.2.2', 1], ['8.2.3', 2], ['8.2.4', 3], ['8.2.5', 4], ['8.2.8', 5]]) {
       env = makeEnv({});
       const a = new Map(); for (const u of [...ALL, ...others]) a.set(A(u), new Response('old'));
       LOG.slice(0, done).forEach(r => a.set(A('./__asset-refresh/' + r.id), new Response('1')));
