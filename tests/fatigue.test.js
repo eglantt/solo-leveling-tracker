@@ -73,7 +73,7 @@ function scen(w, n, rest, mult) {
   const r = [10, 110, 210, 310, 410, 610].map(t);
   check('S1 (v8.1.3) цели: +0,05% за очко — 110 → +5%, 210 → +10%, 310 → +15%, 410 и выше → +20%', JSON.stringify(r) === '[100,105,110,115,120,120]', JSON.stringify(r));
   const tr = E(w, `data.dailyTargetSta=410; data.activeScroll='renunciation'; getDynamicTarget(100, 10, 'pushups')`);
-  check('S2 Отречение отключает рост целей', tr === 100, tr);
+  check('S2 (v8.2.8) Отречение рост целей не отключает (Выносливость 410 → 120)', tr === 120, tr);
   const cb = E(w, `data.activeScroll=null; data.dailyTargetSta=410; data.targetDiscountToday=true; data.targetDiscountRate=0.45; getDynamicTarget(100, 10, 'pushups')`);
   check('S3 (v8.1.3) руна 45% — с повышенной цели: 120 × 0,55 = 66', cb === 66, cb);
   E(w, 'data.targetDiscountToday=false; data.dailyTargetSta=10');

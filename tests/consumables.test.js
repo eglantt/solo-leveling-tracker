@@ -559,9 +559,10 @@ const CQ = 'Свиток вступит в силу со следующим ци
     check('AN6 резонанс: в момент броска — Бремя записано и сохранено, звук проклятия и вибрация 200 · 80 · 300, уведомления ещё нет',
       E(w, 'data.pendingCurse') === true && JSON.parse(E(w, "localStorage.getItem('sl_daily_v5_5_0')")).pendingCurse === true && E(w, "data.boxes.box_anomaly") === 1
       && J(w, 'window.__S') === '["anomalyCurse"]' && J(w, 'window.__V') === '["[200,80,300]"]' && E(w, 'window.__N.length') === 0, J(w, '[window.__S, window.__V, window.__N]'));
-    await sleep(3500);
-    check('AN7 во время эффекта (≈5,4 с) уведомления нет, нажатия закрыты', E(w, 'window.__N.length') === 0 && !!E(w, "document.querySelector('.anom-block')"));
-    await sleep(1400);
+    await sleep(1500);   // v8.2.8: середина эффекта (≈3,4 с из ≈6,3), а не за 0,9 с до конца — таймеры jsdom под нагрузкой запаздывают
+    check('AN7 во время эффекта (≈3,4 с) уведомления нет, нажатия закрыты', E(w, 'window.__N.length') === 0 && !!E(w, "document.querySelector('.anom-block')"));
+    for (let i = 0; i < 100 && E(w, 'anomBusy'); i++) await sleep(100);   // v8.2.8: ждать конца эффекта (до 10 с), а не фиксированные 1,4 с — таймеры jsdom под нагрузкой запаздывают
+    await sleep(100);
     const n = E(w, 'window.__N.join(" / ")');
     check('AN8 после эффекта и паузы 1 с — уведомление о Бремени (текст прежний), звук проклятия один раз, глава Кодекса',
       /Шкатулка Аномалии открыта\. Возникший резонанс исказил расчёты Системы\./.test(n) && J(w, 'window.__S.filter(x => x === "anomalyCurse")') === '["anomalyCurse"]' && E(w, "data.codexUnlocked.includes('anomaly_burden')"), n);

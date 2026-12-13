@@ -58,7 +58,7 @@ const results = []; const check = (n, c, i) => results.push((c ? 'OK  ' : 'FAIL'
   check('S4 Предел: цель 100, множитель награды 1, опыт 80 × (1,45 + 8) = 756', t === 100 && k === 1 && e === 756, [t, k, e]); w.close(); }
 // S5 Отречение
 { const w = fresh('data.stats.sta=410; data.dailyTargetSta=410; data.activeScroll="renunciation"');
-  check('S5 Отречение: цель 100, опыт без Выносливости (116)', T(w, 'pushups') === 100 && E(w, 'getDynamicExp(80, 10, "pushups")') === 116, [T(w, 'pushups'), E(w, 'getDynamicExp(80, 10, "pushups")')]); w.close(); }
+  check('S5 Отречение (v8.2.8): цель с ростом от Выносливости (120) — как без свитка, опыт без прибавки Выносливости (116)', T(w, 'pushups') === 120 && E(w, 'getDynamicExp(80, 10, "pushups")') === 116, [T(w, 'pushups'), E(w, 'getDynamicExp(80, 10, "pushups")')]); w.close(); }
 // S6 Бремя, Договор, руна облегчения
 { const w = fresh('data.dailyTargetSta=410'); const c = E(w, 'data.curseActiveToday=true; ' + `getDynamicTarget(100, 10, 'pushups')`);
   const k = E(w, `data.curseActiveToday=false; data.activeScroll='contract'; getDynamicTarget(100, 10, 'pushups')`);
@@ -97,6 +97,48 @@ const results = []; const check = (n, c, i) => results.push((c ? 'OK  ' : 'FAIL'
     E(w, 'STAT_LORE.sta.text').includes('С ростом Выносливости растут и цели дневного задания, но каждое выполненное упражнение приносит больше опыта и кредитов.')
     && E(w, 'CODEX_CHAPTERS.stats.content').includes('Выносливость повышает цели дневного задания и увеличивает опыт и кредиты за выполненные упражнения')
     && !/снижает повседневную нагрузку/.test(E(w, 'STAT_LORE.sta.text') + E(w, 'CODEX_CHAPTERS.stats.content'))); w.close(); }
+
+// D — v8.2.8: день под Отречением не «развыполняется»; страховка итога дня (data.dayDone)
+function doneAll(w) {
+  E(w, `document.querySelectorAll('.quest-item').forEach(item => { if (item.style.display==='none') return;
+      const id=item.dataset.id; data.completed[id] = getDynamicTarget(parseInt(item.dataset.target), data.dailyTargetLevel, id) - 1; });`);
+  const ids = E(w, `Array.from(document.querySelectorAll('.quest-item')).filter(i=>i.style.display!=='none').map(i=>i.dataset.id)`);
+  for (const id of ids) E(w, `document.querySelector('.quest-item[data-id="${id}"] .add').click()`);
+}
+const dayKey = w => E(w, 'dateKeyFromTimestamp(data.lastReset - 86400000)');
+{ const w = fresh('data.stats.sta=410; data.dailyTargetSta=410; data.activeScroll="renunciation"; data.penaltyStreak=2; data.totalPenalties=0; data.consecutiveDays=3');
+  const t0 = T(w, 'pushups'); doneAll(w); const t1 = T(w, 'pushups');
+  check('D1 Отречение, Выносливость 410: цель 120 и до, и после выполнения; свиток снят, задание выполнено, отметка цикла поставлена',
+    t0 === 120 && t1 === 120 && E(w, 'data.activeScroll') === null && E(w, 'allQuestsDone()') === true && E(w, 'data.dayDone === data.lastReset'), [t0, t1, E(w, 'allQuestsDone()'), E(w, 'data.dayDone'), E(w, 'data.lastReset')]);
+  E(w, 'forceFullResetAction()'); const k = dayKey(w);
+  check('D1a сброс: день зелёный, штрафа нет, тяжесть −1,0 (2 → 0), серия +1', E(w, `data.history['${k}'] && data.history['${k}'].status`) === 'success'
+    && E(w, 'data.totalPenalties') === 0 && E(w, 'data.penaltyStreak') === 0 && E(w, 'data.consecutiveDays') === 4, E(w, `JSON.stringify([data.history['${k}'], data.totalPenalties, data.penaltyStreak, data.consecutiveDays])`));
+  check('D1b новый цикл — без отметки (поле обнулено)', E(w, 'dayDoneNow()') === false && E(w, 'data.dayDone') === 0);
+  E(w, 'data.completed = {}; data.totalPenalties = 0; render(); forceFullResetAction()');
+  check('D1c второй принудительный сброс без выполнения — штраф (старая отметка не «попадает» в сдвинутый цикл)', E(w, 'data.totalPenalties') === 1, E(w, 'data.totalPenalties')); w.close(); }
+{ const w = fresh('data.totalPenalties=0'); doneAll(w);
+  E(w, 'data.dailyTargetLevel = 60; render()');
+  check('D2 страховка: цели выросли после выполнения — счётчики ниже целей, но итог дня — выполнен', E(w, 'allQuestsDone()') === false && E(w, 'dayDoneNow()') === true);
+  E(w, 'forceFullResetAction()'); const k = dayKey(w);
+  check('D2a сброс: день зелёный, штрафа нет', E(w, `data.history['${k}'].status`) === 'success' && E(w, 'data.totalPenalties') === 0, E(w, `JSON.stringify(data.history['${k}'])`)); w.close(); }
+{ const w = fresh(); doneAll(w);
+  E(w, 'data.limitBreakRoundPending = true; data.isGoalMet = true; data.completed = {}; render()');
+  check('D3 раунд Предела отметку не читает: после запуска не засчитан', E(w, 'allQuestsDone()') === false && E(w, 'data.limitBreakRoundPending') === true);
+  E(w, 'resetDailyProgressAction()');
+  check('D4 «Сбросить прогресс дня» снимает отметку', E(w, 'data.dayDone') === 0); w.close(); }
+{ const w = fresh(); doneAll(w); E(w, 'rebirthApply({})');
+  check('D4a Перерождение (и Чаша) снимает отметку', E(w, 'data.dayDone') === 0); w.close(); }
+{ const w = fresh('data.totalPenalties=0'); E(w, 'data.completed = {pushups: 3}; render()'); E(w, 'forceFullResetAction()');
+  check('D5 без выполнения отметки нет — обычный штраф', E(w, 'data.totalPenalties') === 1); w.close(); }
+{ const base = JSON.parse(SEED); delete base.dayDone;
+  const w1 = boot(JSON.stringify(Object.assign({}, base, { dailyNotices: { morning: true, complete: true } })));
+  const w2 = boot(JSON.stringify(Object.assign({}, base, { dailyNotices: { morning: true, complete: true }, activeScroll: 'freeze', freezeEndTimestamp: Date.now() + 3 * 86400000 })));
+  const w3 = boot(JSON.stringify(Object.assign({}, base, { dailyNotices: { morning: true, complete: false } })));
+  check('D6 перенос с 8.2.7: день уже выполнен («задание выполнено» было) — отметка ставится; в Заморозку и без выполнения — нет',
+    E(w1, 'data.dayDone === data.lastReset') && E(w2, 'data.dayDone') === 0 && E(w3, 'data.dayDone') === 0, [E(w1, 'data.dayDone'), E(w2, 'data.dayDone'), E(w3, 'data.dayDone')]);
+  const im = E(w1, `(() => { const a = sanitizeImportedData({ state: Object.assign({}, data, { dayDone: 12345 }), total: {} }); const b = sanitizeImportedData({ state: Object.assign({}, data, { dayDone: -5 }), total: {} }); return [a.state.dayDone, b.state.dayDone]; })()`);
+  check('D7 бэкап: отметка переносится, кривая — 0', im[0] === 12345 && im[1] === 0, im);
+  [w1, w2, w3].forEach(x => x.close()); }
 
 results.forEach(r => console.log(r));
 const fails = results.filter(r => r.startsWith('FAIL')).length;
