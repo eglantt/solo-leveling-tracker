@@ -1,6 +1,6 @@
 # Solo Leveling: Daily Training
 
-**Текущая версия: v8.2.9**
+**Текущая версия: v8.2.10**
 
 ![Экраны приложения](screenshots/sldt_screenshots.png)
 
