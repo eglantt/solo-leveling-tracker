@@ -916,7 +916,7 @@ async function equipmentTests() {
     const descs = JSON.parse(E(w, `JSON.stringify(Object.values(ARTEFACTS).map(a => a.desc))`));
     check('E35 описания артефактов: «При размещении в контуре снаряжения:», без «Постоянный эффект»', descs.every(d => d.startsWith('При размещении в контуре снаряжения: ')) && !descs.some(d => d.includes('Постоянный эффект')));
     check('E36 главы Сферы Роста и Амулета Непрерывности обновлены',
-      E(w, `CODEX_CHAPTERS.artifact_sphere_growth.content`).includes('если оба артефакта размещены в контуре снаряжения') && E(w, `CODEX_CHAPTERS.artifact_amulet_continuity.content`).includes('пока амулет размещён в контуре снаряжения и активен титул')); }
+      E(w, `CODEX_CHAPTERS.artifact_sphere_growth.content`).includes('если оба артефакта размещены в контуре снаряжения') && E(w, `CODEX_CHAPTERS.artifact_amulet_continuity.content`).includes('Пока размещён в контуре снаряжения и активен титул')); }
 }
 
 // ===== v6.6.12: бегущий разряд по работающим рунам =====

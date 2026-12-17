@@ -33,7 +33,7 @@ const ov = w => w.document.getElementById('giftOv');
 
 (async () => {
   { const w = boot();
-    check('G1 версия 8.2.10', E(w, 'APP_VERSION') === '8.2.10' && /v8\.2\.10/.test(w.document.title));
+    check('G1 версия 8.2.11', E(w, 'APP_VERSION') === '8.2.11' && /v8\.2\.11/.test(w.document.title));
     // G2 период
     const S = (y, m, d, h, mi) => E(w, `giftSeason(new Date(${y}, ${m}, ${d}, ${h || 0}, ${mi || 0}))`);
     check('G2 период: 24.12 — нет, 25.12 00:00 и 31.12 — сезон 2026, 01.01 и 14.01 23:59 — 2026, 15.01 — нет, июль — нет',
@@ -46,7 +46,7 @@ const ov = w => w.document.getElementById('giftOv');
       && m.rank === 'Без ранга' && m.type === 'Подарок' && m.usage === 'Расходуется при открытии' && E(w, "data.level=200; const r=!getAvailableBoxTiers().includes('box_gift'); data.level=3; r"));
     check('G3a окно предмета: «Ранг: Без ранга», «Тип: Подарок», «Применение: Расходуется при открытии», описание последней строкой',
       E(w, "itemPreviewText('box_gift')") === 'Ранг: Без ранга\nТип: Подарок\nПрименение: Расходуется при открытии\nПодарочная шкатулка. Содержит редкие и ценные предметы. Расходуется при открытии.', E(w, "itemPreviewText('box_gift')"));
-    check('G3b состав: A без кредитов + Руна Исправления + Камень Расплаты (8.2.10)', JSON.stringify(E(w, 'GIFT_BOX_LOOT')) === JSON.stringify({ cr: 0, items: { crystal_clarity: 1, rune_protection_absolute: 1, rune_limit_charged: 1, crystal_restoration: 1, rune_burden_release: 1, scroll_freeze: 1, rune_correction: 1, stone_reckoning: 1 } }));   // v8.2.10: + Камень Расплаты
+    check('G3b состав: A без кредитов + Руна Исправления + Камень Расплаты (8.2.11)', JSON.stringify(E(w, 'GIFT_BOX_LOOT')) === JSON.stringify({ cr: 0, items: { crystal_clarity: 1, rune_protection_absolute: 1, rune_limit_charged: 1, crystal_restoration: 1, rune_burden_release: 1, scroll_freeze: 1, rune_correction: 1, stone_reckoning: 1 } }));   // v8.2.11: + Камень Расплаты
     // G4 условие
     check('G4 условие: уровень 1 без выполненного дня — нет; уровень 2 — да; уровень 1 с выполненным днём — да',
       E(w, "data.level=1; data.history={}; const a=giftEligible(); data.level=2; const b=giftEligible(); data.level=1; data.history={'2026-12-01':{status:'success'}}; const c=giftEligible(); data.level=3; [a,b,c].join()") === 'false,true,true');
@@ -122,7 +122,7 @@ const ov = w => w.document.getElementById('giftOv');
     const big = fs.readFileSync(path.join(ROOT, 'icons/items/box_gift.png')), small = fs.readFileSync(path.join(ROOT, 'icons/items-s/box_gift.png'));
     const dim = b => [b.readUInt32BE(16), b.readUInt32BE(20)].join('x');
     check('G14 иконки 256 и 128 px; обе в ASSET_FILES; CACHE_VERSION v8-2-3', dim(big) === '256x256' && dim(small) === '128x128'
-      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v8-2-10'/.test(sw), [dim(big), dim(small)]); }
+      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v8-2-11'/.test(sw), [dim(big), dim(small)]); }
 
   results.forEach(r => console.log(r));
   const f = results.filter(r => r.startsWith('FAIL')).length;

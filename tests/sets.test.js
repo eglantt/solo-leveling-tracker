@@ -44,19 +44,20 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
     inp: [...document.querySelectorAll('#sxLayer [data-add]')].map(b => !b.disabled), go: g('sxGo') ? !g('sxGo').disabled : null, again: g('sxAgain') ? !g('sxAgain').disabled : null, list: t(g('sxList')) }; })()`);
   const tgt = (w, id) => E(w, `sxTarget('${id}')`);
 
-  // настройка
+  // настройка (с v8.2.11 — всегда включена, строки в Архиве нет)
   {
     const w = await mk();
-    const off = J(w, "({ btn: document.querySelectorAll('.sx-btn').length, cls: document.body.classList.contains('sx-on'), def: data.setTimer })");
+    const on = J(w, "({ btn: document.querySelectorAll('.sx-btn').length, cls: document.body.classList.contains('sx-on'), def: data.setTimer, fn: typeof window.toggleSetTimer })");
     E(w, "openBackupModal()");
-    const row0 = E(w, "document.getElementById('setTimerRow') && document.getElementById('setTimerRow').textContent.replace('✓', '').trim()");
-    E(w, "toggleSetTimer()");
-    const row1 = E(w, "document.getElementById('setTimerRow').textContent.replace('✓', '').trim()");
-    const on = J(w, "({ btn: document.querySelectorAll('.sx-btn').length, cls: document.body.classList.contains('sx-on'), set: data.setTimer })");
-    const order = E(w, "(() => { const r = document.getElementById('setTimerRow'); return (r.previousElementSibling && r.previousElementSibling.id === 'fzPopupRow') + '|' + r.nextElementSibling.classList.contains('theme-row'); })()");
-    check('SX1 по умолчанию выключено: кнопок нет; строка Архива «Кнопка таймера упражнений: выключена.» после шкалы усталости, перед темой; включение — 5 кнопок, «…: включена.»',
-      off.btn === 0 && !off.cls && off.def === false && row0 === 'Кнопка таймера упражнений: выключена.' && row1 === 'Кнопка таймера упражнений: включена.' && on.btn === 5 && on.cls && on.set === true && order === 'true|true', JSON.stringify({ off, row0, row1, on, order }));
-    w.close();
+    const row = J(w, "({ row: !!document.getElementById('setTimerRow'), txt: /Кнопка таймера/.test(document.getElementById('backupOverlay') ? document.getElementById('backupOverlay').textContent : document.body.textContent), theme: !!document.querySelector('.theme-row') })");
+    E(w, "data.setTimer = false; saveData();");
+    const seed = w.localStorage.getItem('sl_daily_v5_5_0'); w.close();
+    const w2 = boot(seed); await sleep(300); E(w2, base(''));
+    const fix = J(w2, "({ t: data.setTimer, btn: document.querySelectorAll('.sx-btn').length, cls: document.body.classList.contains('sx-on') })");
+    const imp = J(w2, "(() => { const d = JSON.parse(JSON.stringify(data)); d.setTimer = false; const c = sanitizeImportedData({ state: d, total: JSON.parse(JSON.stringify(totalStats)) }); return c.state.setTimer; })()");
+    check('SX1 (v8.2.11) кнопка таймера всегда включена: 5 кнопок, sx-on; в Архиве строки «Кнопка таймера упражнений» нет, переключателя нет; старое сохранение и бэкап с «выключено» — включено',
+      on.btn === 5 && on.cls && on.def === true && on.fn === 'undefined' && !row.row && !row.txt && row.theme && fix.t === true && fix.btn === 5 && fix.cls && imp === true, JSON.stringify({ on, row, fix, imp }));
+    w2.close();
   }
 
   // подходы: выбор, фазы, ввод
@@ -162,9 +163,6 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
     let w = await mk('data.setTimer = true;');
     E(w, "document.querySelector('.quest-item[data-id=press] .sx-btn').click(); document.getElementById('sxStart').click()"); at(w, 'press', 11);
     E(w, "document.querySelector('.quest-item[data-id=press] .add[data-value=\"10\"]').click()");
-    E(w, "toggleSetTimer()");
-    R.off = J(w, `({ fin: ${RUN('press')}.fin, sets: ${RUN('press')}.sets, on: sxLayer.classList.contains('on'), btn: document.querySelectorAll('.sx-btn').length })`);
-    E(w, "toggleSetTimer()");
     E(w, "forceFullResetAction()"); E(w, HIDE);
     R.reset = J(w, "({ run: Object.keys(data.setRun).length, prefs: !!data.setPrefs })");
     w.close();
@@ -184,7 +182,7 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
     w = await mk("data.setTimer = true; data.activeScroll = 'veil'; data.veilLifted = false;");
     R.veil = J(w, "(() => { const bs = [...document.querySelectorAll('.quest-item:not([data-id=steps]) .sx-btn')]; const vis = bs.length === 4 && bs.every(b => b.style.display !== 'none'); sxOpenView('pushups'); const l = document.getElementById('sxLayer'); return vis && !(l && l.classList.contains('on')); })()");
     w.close();
-    check('SX16 выключение настройки во время отсчёта — отсчёт остановлен, подходы дня остаются, кнопок нет', R.off.fin && R.off.sets.join() === '10' && !R.off.on && R.off.btn === 0, JSON.stringify(R.off));
+    // SX16 (выключение настройки во время отсчёта) — убрана в v8.2.11: настройки больше нет
     check('SX17 сброс дня — отсчёты и подходы обнулены, выбор времени остаётся', R.reset.run === 0 && R.reset.prefs, JSON.stringify(R.reset));
     check('SX18 старт испытания ранга — отсчёт остановлен, кнопок на экране нет', R.exam.fin && R.exam.hidden, JSON.stringify(R.exam));
     check('SX19 Свиток Переноса — отсчёт снятого упражнения остановлен', R.transfer.fin && R.transfer.scroll === 'transfer' && R.transfer.tid === 'press', JSON.stringify(R.transfer));
@@ -231,7 +229,7 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
     const seed2 = w2.localStorage.getItem('sl_daily_v5_5_0'); w2.close();
     const w3 = boot(seed2); await sleep(300);
     const bad = J(w3, "({ r: Object.keys(data.setRun), steps: data.setRun.steps && data.setRun.steps.sets, p: data.setPrefs })");
-    check('SX25 сохранение без новых полей — по умолчанию (выключено, пусто); кривые записи отбрасываются при загрузке', old.t === false && JSON.stringify(old.p) === '{}' && JSON.stringify(old.r) === '{}' && bad.r.join() === 'steps' && bad.steps.join() === '3' && JSON.stringify(bad.p) === '{"pushups":{"rest":240}}', JSON.stringify({ old, bad }));
+    check('SX25 сохранение без новых полей — по умолчанию (таймер включён — с v8.2.11, пусто); кривые записи отбрасываются при загрузке', old.t === true && JSON.stringify(old.p) === '{}' && JSON.stringify(old.r) === '{}' && bad.r.join() === 'steps' && bad.steps.join() === '3' && JSON.stringify(bad.p) === '{"pushups":{"rest":240}}', JSON.stringify({ old, bad }));
     w3.close();
   }
 
