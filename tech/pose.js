@@ -160,7 +160,7 @@ function pullInit(b) {
 // ---------- 5. Бег на месте: по раскадровкам пользователя, лёгкий (170 шагов в минуту) ----------
 const RP = [0, 0.15, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 const RUNM = {
-  light: { spm: 170, lean: 6, lift: 0.025, hip: [22, 12, 0, -14, -10, 8, 28, 42, 38, 22], knee: [18, 38, 35, 22, 55, 92, 100, 70, 30, 18], ank: [3, 15, 18, -22, -15, 0, 5, 6, 2, 3], arm: 34 },
+  light: { spm: 170, lean: 6, lift: 0.025, hip: [22, 12, 0, -14, -10, 8, 28, 42, 38, 22], knee: [18, 38, 35, 22, 55, 92, 100, 70, 30, 18], ank: [3, 15, 18, -22, -15, 0, 5, 6, 2, 3] },
 };
 const runT = m => 60 / RUNM[m].spm * 2;
 function runLeg(b, sd, p, M) {
@@ -173,14 +173,48 @@ function runBase(b, p, y, M, twk) {
   b.reset();
   // поворот корпуса: плечи — за выносимой вперёд рукой (±twk), таз — навстречу (вдвое меньше); голова смотрит вперёд
   const hm = (Math.max(...M.hip) + Math.min(...M.hip)) / 2, hh = (Math.max(...M.hip) - Math.min(...M.hip)) / 2;
-  const aL = -(smoothKeys(RP, M.hip, p) - hm) / hh, k = twk === undefined ? 8 : twk, sh = -k * aL, pv = k * 0.5 * aL;
+  const aL = -(smoothKeys(RP, M.hip, p) - hm) / hh, k = twk === undefined ? 8 : twk, sh = -k * aL, pv = (twk === undefined ? k * 0.5 : 7) * aL;   // таз: ±7° при беге (как до 8.2.12)
   rootAt(b, Q(X, M.lean).multiply(Q(Y, pv)), V(b.restPos[0].x, y, b.restPos[0].z));
   for (const n of ['spine03', 'spine02', 'spine01']) b.B(n).quaternion.copy(Q(Y, (sh - pv) / 3));
   b.upd(); neckFlex(b, -M.lean * 0.9); b.B('neck01').quaternion.multiply(Q(Y, -sh)); b.upd();
   runLeg(b, 'L', p, M); runLeg(b, 'R', (p + 0.5) % 1, M);
 }
 function runLow(b) { return Math.min(...['L', 'R'].map(s => Math.min(b.wp('toes.' + s).y - 0.022, b.wp('foot.' + s).y - b.ankleY))); }
-const RUN_IN = 0.8, RUN_TW = 14;   // предплечье к середине тела при выносе (кисть ≈ 5 см от средней линии); поворот плеч ±14°
+const RUN_TW = 18;   // поворот плечевого пояса ±18° (8.2.12; было ±14°)
+// руки при беге (8.2.12, сборка пользователя в демо 131d): четыре ключевых положения левой руки по фазе цикла,
+// между ними — плавная замкнутая кривая; правая — зеркально, со сдвигом на полцикла. Углы — в осях плечевого пояса:
+// sf — плечо вперёд (+) / назад (−), sa — от корпуса в сторону, el — угол в локте, fr — предплечье внутрь (+)
+const ARM_KP = [0.15, 0.4, 0.65, 0.9];   // середина вперёд, впереди, середина назад, сзади
+const ARM_KEYS = [
+  { sf: -10, sa: 11, el: 72, fr: 29 },
+  { sf: 25, sa: 32, el: 67, fr: 58 },
+  { sf: -12, sa: 8, el: 85, fr: 14 },
+  { sf: -40, sa: 10, el: 72, fr: 16 },
+];
+function crPer(ks, vs, p) {   // замкнутая кривая Катмулла–Рома по ключам ks (возрастают, в [0, 1))
+  const n = ks.length; let i = n - 1; for (let j = 0; j < n; j++) if (p >= ks[j]) i = j;
+  const k0 = ks[i], k1 = i + 1 < n ? ks[i + 1] : ks[0] + 1, u = ((p < k0 ? p + 1 : p) - k0) / (k1 - k0);
+  const P0 = vs[(i - 1 + n) % n], P1 = vs[i], P2 = vs[(i + 1) % n], P3 = vs[(i + 2) % n];
+  return 0.5 * (2 * P1 + (-P0 + P2) * u + (2 * P0 - 5 * P1 + 4 * P2 - P3) * u * u + (-P0 + 3 * P1 - 3 * P2 + P3) * u * u * u);
+}
+function girdle(b) {   // оси плечевого пояса: X — к левому плечу, Y — к шее, Z — вперёд
+  const L = b.wp('upperarm01.L'), R = b.wp('upperarm01.R'), N = b.wp('neck01'), o = L.clone().add(R).multiplyScalar(0.5);
+  const gx = L.clone().sub(R).normalize(), gy = N.clone().sub(o); gy.addScaledVector(gx, -gy.dot(gx)).normalize();
+  return { X: gx, Y: gy, Z: gx.clone().cross(gy) };
+}
+function runArm(b, sd, ph, F) {
+  const sg = sideOf(sd), k = {};
+  for (const n of ['sf', 'sa', 'el', 'fr']) k[n] = crPer(ARM_KP, ARM_KEYS.map(a => a[n]), ph);
+  const sf = k.sf * D2R, sa = k.sa * D2R;
+  const u1 = V(sg * Math.sin(sa), -Math.cos(sa) * Math.cos(sf), Math.cos(sa) * Math.sin(sf)).normalize();
+  let f0 = V(0, 0, 1).addScaledVector(u1, -u1.z); if (f0.lengthSq() < 1e-6) f0 = V(0, 1, 0).addScaledVector(u1, -u1.y); f0.normalize();
+  const f1 = f0.applyAxisAngle(u1, sg * k.fr * D2R), bb = (180 - k.el) * D2R;
+  const u2 = u1.clone().multiplyScalar(Math.cos(bb)).addScaledVector(f1, Math.sin(bb)).normalize();
+  const w = v => V(0, 0, 0).addScaledVector(F.X, v.x).addScaledVector(F.Y, v.y).addScaledVector(F.Z, v.z).normalize();
+  const d1 = w(u1), d2 = w(u2);
+  armDirs(b, sd, d1, d2);
+  b.hand(sd, d2.clone(), V(0, -1, 0).addScaledVector(V(sg, 0, 0), 0.2)); b.curl(sd, 100, 30);   // кулак: большой палец сверху, ладонь к телу
+}
 function runInit(b) {
   for (const mode of ['light']) {
     const M = RUNM[mode], N = 120, yc = [];
@@ -204,15 +238,8 @@ function runPose(b, t) {
       legIK(b, sd, A, pole); b.setWorldQuat('foot.' + sd, fq);
     }
   }
-  for (const sd of ['L', 'R']) {
-    const sg = sideOf(sd), ph = sd === 'L' ? p : (p + 0.5) % 1, hmean = (Math.max(...M.hip) + Math.min(...M.hip)) / 2;
-    const a = -(smoothKeys(RP, M.hip, ph) - hmean) / ((Math.max(...M.hip) - Math.min(...M.hip)) / 2) * M.arm;   // рука — в противофазе с ногой
-    const ar = a * D2R, d1 = V(sg * 0.08, -Math.cos(ar), Math.sin(ar)).normalize();
-    const el = (90 + a * 0.33) * D2R, e = ar + el, fwd = Math.max(0, a) / M.arm;
-    const d2 = V(-sg * (0.15 + RUN_IN * fwd), -Math.cos(e), Math.sin(e)).normalize();
-    armDirs(b, sd, d1, d2);
-    b.hand(sd, d2.clone(), V(0, -1, 0).addScaledVector(V(sg, 0, 0), 0.2)); b.curl(sd, 100, 30);   // кулак: большой палец сверху, ладонь к телу
-  }
+  const F = girdle(b);
+  for (const sd of ['L', 'R']) runArm(b, sd, sd === 'L' ? p : (p + 0.5) % 1, F);
 }
 
 // ---------- упражнения ----------
