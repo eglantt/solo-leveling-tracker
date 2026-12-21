@@ -340,6 +340,40 @@ const CQ = 'Свиток вступит в силу со следующим ци
   E(w9, `window.__N=[]; performSellItem('rune_protection')`);
   const sold = E(w9, 'window.__N[0]');
   check('J18 уведомление о продаже (метка → значок при выводе)', /^Продано: Руна Защиты\. \+\d+ ◈\.$/.test(sold) && E(w9, `creditsHtml(window.__N[0]).includes('cr-ic')`), sold);
+  // v8.2.13: цена продажи — 25%, с «Торговцем Врат» — 40%
+  {
+    const ws = fresh(`data.consumables={rune_protection:3, rune_cleansing:2}; data.credits=0;`);
+    const r1 = E(ws, `(()=>{ const c0=data.credits; performSellItem('rune_cleansing'); return data.credits-c0; })()`);
+    E(ws, `data.titlesUnlocked.push('Торговец Врат'); data.activeTitle='Торговец Врат'; document.querySelectorAll('[data-consumable-id]').forEach(e => e.remove())`);   // Инвентарь после первой продажи — без вспышки-задержки
+    const r2 = E(ws, `(()=>{ const c0=data.credits; performSellItem('rune_protection'); return data.credits-c0; })()`);
+    E(ws, `sellItem('rune_protection')`);
+    const cf = ws.document.querySelector('#confirmContent .danger-text').textContent.trim();
+    const allInt = E(ws, `Object.values(SHOP_CATALOG).every(it => Number.isInteger(it.price*0.25) && Number.isInteger(it.price*0.4))`);
+    check('SL1 (v8.2.13) продажа: 25% цены Магазина (Руна Очищения 2200 → 550), с титулом «Торговец Врат» — 40% (Руна Защиты 5000 → 2000), подтверждение с той же суммой, суммы целые у всех товаров',
+      r1 === 550 && r2 === 2000 && /^Продать «Руна Защиты» за 2000 \?$/.test(cf) && allInt, JSON.stringify({ r1, r2, cf, allInt }));
+    check('SL2 (v8.2.13) описание «Торговца Врат» — 40%', E(ws, 'TITLES_DB["Торговец Врат"].desc') === 'Пятьдесят проданных предметов — излишки обращены в выгоду. Выручка от продажи расходников увеличена до 40% от их стоимости в Магазине.');
+    ws.close();
+  }
+  // v8.2.13: Базальтовая, Ониксовая, Обсидиановая, Тёмного Кварца — без повторов за открытие; Теней — как прежде (повторы возможны)
+  {
+    const wb = fresh(`data.level=60; data.stats.per=200;`);
+    E(wb, `window.openInv = () => {}; window.render = () => {}; window.showNotice = () => {};`);
+    const run = (box, n) => E(wb, `(()=>{ let dup=0, multi=0, items=0, key=${box==='box_shadow'?"'key_shadow'":'null'};
+      for (let i=0;i<${n};i++){ data.consumables={}; data.keys={}; if (key) data.keys[key]=1; data.boxes={'${box}':1};
+        performOpenBox('${box}'); const v=Object.entries(data.consumables).filter(([k])=>k!=='tablet_of_reassessment').map(([,c])=>c);
+        items+=v.reduce((a,b)=>a+b,0); if (v.some(c=>c>1)) dup++; if (v.length>1) multi++; }
+      return {dup, multi, items}; })()`);
+    const R = {};
+    for (const b of ['box_basalt','box_onyx','box_obsidian','box_dark_quartz']) R[b] = run(b, 400);
+    const sh = run('box_shadow', 200);
+    check('BU1 (v8.2.13) Базальтовая, Ониксовая, Обсидиановая, Тёмного Кварца: 400 открытий каждой (Восприятие 200) — ни одного повтора предмета за открытие, по нескольку предметов выпадает',
+      Object.values(R).every(r => r.dup === 0 && r.multi > 50), JSON.stringify(R));
+    check('BU2 (v8.2.13) Шкатулка Теней не менялась: повторы за открытие по-прежнему возможны', sh.dup > 0, JSON.stringify(sh));
+    const cnt = E(wb, `(()=>{ let bad=0; for (let i=0;i<300;i++){ data.consumables={}; data.keys={}; data.boxes={box_dark_quartz:1}; performOpenBox('box_dark_quartz');
+      const n=Object.entries(data.consumables).filter(([k])=>k!=='tablet_of_reassessment').reduce((a,[,c])=>a+c,0)+Object.keys(data.keys).length; if (n<2||n>5) bad++; } return bad; })()`);
+    check('BU3 (v8.2.13) Тёмного Кварца — число предметов и ключей по-прежнему 2–5', cnt === 0, String(cnt));
+    wb.close();
+  }
   // сводка сохранения в Архиве
   E(w9, `data.credits=8420; data.consecutiveDays=12; backupModalStep='main'; renderBackupModal()`);
   const sum = [...w9.document.querySelectorAll('.backup-summary')].find(e => e.textContent.startsWith('Уровень'));
