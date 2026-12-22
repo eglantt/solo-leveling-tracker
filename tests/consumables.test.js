@@ -599,9 +599,15 @@ const CQ = 'Свиток вступит в силу со следующим ци
     await sleep(100);
     const n = E(w, 'window.__N.join(" / ")');
     check('AN8 после эффекта и паузы 1 с — уведомление о Бремени (текст прежний), звук проклятия один раз, глава Кодекса',
-      /Шкатулка Аномалии открыта\. Возникший резонанс исказил расчёты Системы\./.test(n) && J(w, 'window.__S.filter(x => x === "anomalyCurse")') === '["anomalyCurse"]' && E(w, "data.codexUnlocked.includes('anomaly_burden')"), n);
+      /Шкатулка Аномалии открыта\. Возникший резонанс исказил расчёты Системы\. Действует эффект «Бремя Аномалии»: задание следующего цикла/.test(n) && J(w, 'window.__S.filter(x => x === "anomalyCurse")') === '["anomalyCurse"]' && E(w, "data.codexUnlocked.includes('anomaly_burden')"), n);
     check('AN9 после резонанса — слоёв эффекта нет, нажатия и очередь свободны', E(w, "document.querySelectorAll('.anom-fx').length") === 0 && !E(w, "document.querySelector('.anom-block')") && E(w, 'sealBusyUntil') === 0);
     E(w, 'window.__N = []; openAnomalyBox();');
+    { E(w, 'data.pendingScroll = "contract"; render();');   // v8.2.16: искры ожидающего Бремени — красные, у свитка — голубые
+      const rings = J(w, `[...document.querySelectorAll('#effectsRow .effect-icon-btn')].map(b => { const r = b.querySelector('.spark-ring-wrap'); const img = b.querySelector('img'); return r ? (/anomaly_burden/.test(img.getAttribute('src')) ? 'curse:' : 'other:') + (r.classList.contains('spark-red') ? 'red' : 'blue') : null; }).filter(Boolean)`);
+      const css = [...w.document.querySelectorAll('style')].map(x => x.textContent).join('\n');
+      check('SR1 ожидающее Бремя — красные искры (класс spark-red и правило #ff5555), ожидающий свиток — голубые', /"curse:red"/.test(rings) && /"other:blue"/.test(rings) && !/"other:red"/.test(rings)
+        && /\.spark-ring-wrap\.spark-red \.head \{[^}]*background: #ff5555/.test(css) && /\.spark-ring-wrap\.spark-red \.trail \{[^}]*#ff5555/.test(css), rings);
+      E(w, 'data.pendingScroll = null; render();'); }
     check('AN10 под ожидающим Бременем открыть нельзя — прежний отказ', /Открытие Шкатулки Аномалии заблокировано/.test(E(w, 'window.__N.join(" / ")')) && !E(w, "document.querySelector('.anom-block')"));
   }
 }
