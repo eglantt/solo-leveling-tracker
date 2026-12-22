@@ -16,7 +16,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v8-2-16';
+const CACHE_VERSION = 'v8-2-17';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -61,6 +61,10 @@ const ASSET_REFRESHES = [
   { id: 'v8-2-9', files: [
     './icons/items/title_determined.png',
     './icons/items-s/title_determined.png'
+  ] },
+  { id: 'v8-2-17', files: [
+    './icons/items/effect_limit_break.png',
+    './icons/items-s/effect_limit_break.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
