@@ -20,8 +20,8 @@ WT = json.load(open(SRC + '/default_weights.mhw'))['weights']
 M = json.load(open(CUR)); BI = {b['n']: i for i, b in enumerate(M['bones'])}
 HAND = ['wrist'] + [f'metacarpal{i}' for i in range(1, 5)] + [f'finger{f}-{k}' for f in range(1, 6) for k in range(1, 4)]
 KEEP = {'wrist', 'lowerarm02', 'lowerarm01'}   # кости, которые уже есть в модели
-CUT = -0.022
-HAND_LEN = 0.108 * 1.73   # ≈ 0,187 м   # кисть начинается чуть раньше запястья — заходит внутрь предплечья (как варежка)
+CUT = 0.012   # кисть начинается сразу за концом предплечья тела (его кольцо — 0…9 мм за запястьем): шов без складки назад
+HAND_LEN = 0.108 * 1.73   # ≈ 0,187 м
 nb = len(M['bones']); HSIDE = []; newb = []; tris = []; pos = []; skin = []; pts = []
 def norm(a): return a / np.linalg.norm(a)
 for s in ['L', 'R']:
@@ -96,27 +96,36 @@ for t in tri:
     for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])): hand_edges[(min(a, b), max(a, b))] += 1
 hbnd = [e for e, c in hand_edges.items() if c == 1]
 bridges = []
+def loop_walk(dir_edges, pts):
+    # упорядоченное кольцо по направленным рёбрам края (обход как в треугольниках сетки)
+    nxt = {}
+    for u, v in dir_edges: nxt[u] = v
+    st = min(nxt, key=lambda u: u); L = [st]
+    while nxt[L[-1]] != st and len(L) <= len(nxt): L.append(nxt[L[-1]])
+    assert len(L) == len(nxt), ('кольцо не замкнуто', len(L), len(nxt))
+    return L
+bdir = [(t[i], t[(i + 1) % 3]) for t in hidx for i in range(3) if ec[(min(t[i], t[(i + 1) % 3]), max(t[i], t[(i + 1) % 3]))] == 1]
+hdir = [(t[i], t[(i + 1) % 3]) for t in tri for i in range(3) if hand_edges[(min(t[i], t[(i + 1) % 3]), max(t[i], t[(i + 1) % 3]))] == 1]
 for s, W1, d1, l1, v1, hv in HSIDE:
     near = lambda p: np.linalg.norm(p - W1) < 0.06 and (p - W1) @ d1 > -0.03
-    lo = sorted(set(i for e in bnd for i in e if near(hp[i])))
-    hs = set(hv); li = sorted(set(i for e in hbnd for i in e if i in hs and (P[i] - W1) @ d1 < CUT + 0.012))
+    hs = set(hv)
+    A = loop_walk([(u, v) for u, v in bdir if near(hp[u]) and near(hp[v])], hp)[::-1]          # тело — против его обхода
+    Hh = loop_walk([(u, v) for u, v in hdir if u in hs and v in hs and (P[u] - W1) @ d1 < CUT + 0.012], P)   # кисть — по её обходу
     ang = lambda p: np.arctan2((p - W1) @ v1, (p - W1) @ l1)
-    A = sorted(lo, key=lambda i: ang(hp[i])); B = sorted(li, key=lambda i: ang(P[i]))
-    print(s, 'loop body', len(A), 'loop hand', len(B), file=sys.stderr)
-    ta = [ang(hp[i]) for i in A]; tb = [ang(P[i]) for i in B]
-    i = j = 0; na, nb_ = len(A), len(B); out = []
-    # «молния» по углу: идём по обоим кольцам, на каждом шаге — треугольник к тому, чей следующий угол меньше
-    ua = lambda k: ta[k % na] + 2 * np.pi * (k // na); ub = lambda k: tb[k % nb_] + 2 * np.pi * (k // nb_)
-    j0 = int(np.argmin([abs(((x - ta[0] + np.pi) % (2 * np.pi)) - np.pi) for x in tb])); 
-    ub0 = lambda k: ub(k + j0) - (2 * np.pi if tb[j0] - ta[0] > np.pi else 0) + (2 * np.pi if ta[0] - tb[j0] > np.pi else 0)
-    while i < na or j < nb_:
-        a0, a1 = A[i % na], A[(i + 1) % na]; b0, b1 = nh + B[(j + j0) % nb_], nh + B[(j + j0 + 1) % nb_]
-        if j >= nb_ or (i < na and ua(i + 1) < ub0(j + 1)): out.append([a0, a1, b0]); i += 1
-        else: out.append([a0, b1, b0]); j += 1
-    # ориентация — наружу (нормаль треугольника от оси предплечья)
-    allp = np.vstack([hp, P])
-    t0 = out[len(out) // 2]; n = np.cross(allp[t0[1]] - allp[t0[0]], allp[t0[2]] - allp[t0[0]]); c = allp[t0].mean(0) - W1; c = c - d1 * (c @ d1)
-    if n @ c < 0: out = [[t[0], t[2], t[1]] for t in out]
+    def unwrap(L, pts):
+        a = np.unwrap([ang(pts[i]) for i in L]); return a if a[-1] > a[0] else -a
+    ta = unwrap(A, hp); sgn = 1 if np.unwrap([ang(hp[i]) for i in A])[-1] > np.unwrap([ang(hp[i]) for i in A])[0] else -1
+    tbh = np.unwrap([ang(P[i]) for i in Hh]) * sgn
+    assert tbh[-1] > tbh[0], 'кольца идут в разные стороны'
+    j0 = int(np.argmin([abs(((x - ta[0] + np.pi) % (2 * np.pi)) - np.pi) for x in tbh])); Hh = Hh[j0:] + Hh[:j0]
+    tb = np.unwrap([ang(P[i]) for i in Hh]) * sgn; tb = tb - tb[0] + ta[0] + (((tb[0] - ta[0]) + np.pi) % (2 * np.pi) - np.pi)
+    na, nh2 = len(A), len(Hh); ua = lambda k: ta[k % na] + 2 * np.pi * (k // na); ub = lambda k: tb[k % nh2] + 2 * np.pi * (k // nh2)
+    i = j = 0; out = []
+    while i < na or j < nh2:
+        a0, a1 = A[i % na], A[(i + 1) % na]; h0, h1 = nh + Hh[j % nh2], nh + Hh[(j + 1) % nh2]
+        if j >= nh2 or (i < na and ua(i + 1) < ub(j + 1)): out.append([a0, a1, h0]); i += 1
+        else: out.append([h1, h0, a1 if False else A[i % na]]); j += 1
+    print(s, 'loop body', na, 'loop hand', nh2, 'bridge', len(out), file=sys.stderr)
     bridges += out
 hiF_idx = [int(x) for x in hidx.ravel()] + [int(nh + i) for t in tri for i in t] + [int(i) for t in bridges for i in t]
 hiF = {'pos': [float(x) for x in hp.ravel()] + [float(x) for x in P.ravel()], 'idx': hiF_idx, 'si': M['hi']['si'] + si, 'sw': [w / 255 for w in M['hi']['sw']] + sw}

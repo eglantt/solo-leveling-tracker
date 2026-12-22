@@ -12,10 +12,12 @@
 - `makehuman/` — исходные данные MakeHuman 1.x: базовая сетка `base.obj`, скелет `default.mhskel`, веса `default_weights.mhw` и лицензия (`LICENSE.md`: ассеты MakeHuman — **CC0**).
 - `scripts/` — сборка:
   - `dump_model.js` — распаковать `model.js` приложения в JSON: `node dump_model.js tech/model.js cur_model.json`;
-  - `gen_hands.py` — кисти из MakeHuman под текущую модель: перенос в систему кисти (запястье, направление пальцев, поперёк ладони, из ладони), масштаб по длине кисти (10,8% роста, рост фигуры 1,73 м → 18,7 см), у запястья — плавный переход к размерам предплечья, сшивка с концом предплечья полосой треугольников: `python3 gen_hands.py ../makehuman cur_model.json hands.json` (пишет `hands.json` и `hands_body.json`);
+  - `gen_hands.py` — кисти из MakeHuman под текущую модель: перенос в систему кисти (запястье, направление пальцев, поперёк ладони, из ладони), масштаб по длине кисти (10,8% роста, рост фигуры 1,73 м → 18,7 см), у запястья — плавный переход к размерам предплечья, кисть начинается сразу за концом предплечья тела (без захода внутрь), сшивка с концом предплечья полосой треугольников по упорядоченным кольцам края (сетка замкнута, без открытых рёбер): `python3 gen_hands.py ../makehuman cur_model.json hands.json` (пишет `hands.json` и `hands_body.json`);
   - `smooth_face.py` — сгладить лицевую часть головы (сглаживание Таубина только в зоне лица, к краю — на нет; мастер-модель собрана после 90 проходов): `python3 smooth_face.py hands_body.json cur_model.json hands_body.json 90`;
   - `pack_hands.py` — упаковать кисти для демо (`hands.js`);
   - `widen_head.py` — голова шире только по ширине (после `smooth_face.py`): `python3 widen_head.py in.json cur_model.json out.json 1.12` (в мастере и демо 132a — +12%).
+  - `smooth_seam.py` — срастить кисть с предплечьем (после `widen_head.py`): сглаживание формы и плавный переход весов костей в полосе ±3,5 см у запястья: `python3 smooth_seam.py in.json cur_model.json hands_body.json`.
+  - Порядок сборки сетки: `gen_hands.py` → `smooth_face.py` (90) → `widen_head.py` (1.12) → `smooth_seam.py` → `pack_hands.py` / `export_master.py`.
   - `export_master.py` — собрать мастер-модель: `python3 export_master.py cur_model.json hands.json hands_body.json ../master`.
 - `demo-132/` — исходник демо 132 (редактор позы кисти): `app.js` и сборщик `build.py` (пути к файлам внутри сборщика — рабочие, поправить под свою папку). Готовое демо — `demo/demo_132_hands.html`.
 

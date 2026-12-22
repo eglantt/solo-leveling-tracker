@@ -43,7 +43,7 @@ const mk = (o) => Object.assign(P0(), o);
 const DEF = {
   pushups: { link: true, keys: [{ p: 0, L: mk({ hy: 10, wf: 10, wd: -12, f1: -15, f2: 2, f3: 12, fs: 0, ta: 9, to: -30, t1: 0, t2: 5, t3: 5 }) }] },
   squats: { link: true, keys: [{ p: 0, L: mk({ wf: -10, f1: 0, f2: 4, f3: 4, fs: -8, ta: 5, to: 15, t1: 5, t2: 10, t3: 10 }) }] },
-  pullups: { link: true, keys: [{ p: 0, L: mk({ gy: 5, gz: 0, f1: 50, f2: 55, f3: 20, fs: -8, ki: 70, kp: 55, ta: 30, to: 90, tr: 0, t1: 40, t2: 20, t3: 20 }) }] },
+  pullups: { link: true, keys: [{ p: 0, L: mk({ gy: 5, gz: 0, f1: 50, f2: 55, f3: 20, fs: -8, ki: 70, kp: 55, ta: 57, to: 58, tr: -24, t1: -4, t2: 60, t3: 80 }) }] },
   press: { link: false, keys: [{ p: 0, L: mk({ f1: 4, f2: 4, f3: 4, fs: -8, ta: 0, to: 10, t1: 0, t2: 5, t3: 5 }), R: mk({ f1: 6, f2: 6, f3: 6, fs: -8, ta: 0, to: 10, t1: 0, t2: 5, t3: 5 }) }] },
   steps: { link: true, keys: [{ p: 0, L: mk({ f1: 70, f2: 85, f3: 45, fs: -8, ta: 0, to: 35, t1: 20, t2: 30, t3: 25 }) }] },
 };
@@ -71,12 +71,21 @@ function rigPrep(B) {
     const ax = n => new THREE.Vector3().crossVectors(bd(n), vol).normalize();
     const R = { vol, dir, cAx: r.cAx.clone(), f: [], t: {} };
     for (let f = 2; f <= 5; f++) R.f.push([1, 2, 3].map(k => ({ n: `h.finger${f}-${k}.${s}`, ax: ax(`h.finger${f}-${k}.${s}`) })));
-    for (const k of [1, 2, 3]) R.t[k] = { n: `h.finger1-${k}.${s}`, ax: ax(`h.finger1-${k}.${s}`), d: bd(`h.finger1-${k}.${s}`) };
+    // большой палец: ось сгиба своя — палец повёрнут к остальным; угол подбирается так, чтобы при сгибе
+    // кончик шёл через ладонь к основанию мизинца (как у настоящего пальца), а не в сторону тыла / вбок
+    const tH = B.H(`h.finger1-2.${s}`), tT = B.T(`h.finger1-3.${s}`), m5 = B.H(`h.finger5-1.${s}`), d2 = bd(`h.finger1-2.${s}`);
+    let best = -2, phi = 0;
+    for (let a = -180; a < 180; a += 1) {
+      const axr = ax(`h.finger1-2.${s}`).applyAxisAngle(d2, a * Math.PI / 180);
+      const v = tT.clone().sub(tH), w = v.clone().applyAxisAngle(axr, 60 * Math.PI / 180), mv = w.clone().sub(v).normalize();
+      const c = mv.dot(m5.clone().sub(tT).normalize()); if (c > best) { best = c; phi = a; }
+    }
+    R.tphi = phi;
+    for (const k of [1, 2, 3]) R.t[k] = { n: `h.finger1-${k}.${s}`, ax: ax(`h.finger1-${k}.${s}`).applyAxisAngle(bd(`h.finger1-${k}.${s}`), phi * Math.PI / 180), d: bd(`h.finger1-${k}.${s}`) };
     RIG[s] = R;
   }
 }
 const SPREAD = [1.5, 0.5, -0.5, -1.5];
-const KF = [1, 1, 1, 1];   // сгиб в среднем суставе и кончике по пальцам (указательный … мизинец)   // указательный … мизинец (положительный развод — от середины)
 function oldHandRest(B) { for (const s of SIDES) { for (const k of [1, 2, 3]) { B.B(`fing${k}.${s}`).quaternion.identity(); B.B(`finger1-${k}.${s}`).quaternion.identity(); } B.B('wrist.' + s).updateMatrixWorld(true); } }
 function applyFingers(B, s, P) {
   // правая система кисти — зеркальная (у неё «из ладони» = −(поперёк × к пальцам)): повороты вокруг vol и dir — с обратным знаком,
@@ -427,7 +436,7 @@ function pstr(P, withPos, e) {
   return s;
 }
 function buildStr() {
-  return 'Сборка 132a — ' + Object.keys(EXN).map(e => {
+  return 'Сборка 132b — ' + Object.keys(EXN).map(e => {
     const S = ST[e]; return EXN[e] + ': ' + S.keys.map(kk => (S.keys.length === 1 ? '[всё упражнение] ' : `[${Math.round(kk.p * 100)}%] `) + (S.link ? 'обе — ' + pstr(kk.L, e === 'press', e) : `левая — ${pstr(kk.L, e === 'press', e)}; правая — ${pstr(kk.R || kk.L, e === 'press', e)}`)).join(' | ');
   }).join(' || ');
 }
@@ -444,7 +453,7 @@ function dbgBar(s) {
     const g = Math.hypot(Y - bar.y, Z - bar.z) - bar.r, n = names[m.si[v * 4]]; out[n] = Math.min(out[n] ?? 9, Math.round(g * 1000)); if (!out._w || g < out._w[0]) out._w = [g, v, Math.round((Y - bar.y) * 1000), Math.round((Z - bar.z) * 1000), [0, 1, 2, 3].map(k => names[m.si[v * 4 + k]] + ':' + m.sw[v * 4 + k]).join(',')]; }
   return { dz: PULL_DZ, out };
 }
-self.D132 = { pdbg: () => { poseNow(); const B = V.body, bar = NS.BAR; return { wd: PULL_WD, dz: PULL_DZ, kn: [2, 3, 4, 5].map(f => Math.round((B.wp(`h.finger${f}-1.L`).y - bar.y) * 1000)) }; }, regions: (s_) => { poseNow(); const D = NS.data(), m = D.hf, B = V.body, M = B.skin(), names = {}; for (const n in B.idx) names[B.idx[n]] = n; const out = {};
+self.D132 = { tax: () => { poseNow(); const B = V.body; return RIG.L.t[2].ax.clone().applyQuaternion(B.wq('h.finger1-1.L')).toArray().map(v => +v.toFixed(2)); }, tphi: () => [RIG.L.tphi, RIG.R.tphi], pdbg: () => { poseNow(); const B = V.body, bar = NS.BAR; return { wd: PULL_WD, dz: PULL_DZ, kn: [2, 3, 4, 5].map(f => Math.round((B.wp(`h.finger${f}-1.L`).y - bar.y) * 1000)) }; }, regions: (s_) => { poseNow(); const D = NS.data(), m = D.hf, B = V.body, M = B.skin(), names = {}; for (const n in B.idx) names[B.idx[n]] = n; const out = {};
     for (let v = 0; v < m.pos.length / 3; v++) { const x = m.pos[v * 3], y = m.pos[v * 3 + 1], z = m.pos[v * 3 + 2]; if ((x > 0) !== (s_ === 'L')) continue; let Y = 0;
       for (let k = 0; k < 4; k++) { const w = m.sw[v * 4 + k] / 255; if (!w) continue; const o = m.si[v * 4 + k] * 16; Y += w * (M[o + 1] * x + M[o + 5] * y + M[o + 9] * z + M[o + 13]); }
       let n = names[m.si[v * 4]] || ''; n = /metacarpal|wrist/.test(n) ? 'palm' : n.replace(/^h\./, '').replace(/\.[LR]$/, ''); out[n] = Math.min(out[n] ?? 9999, Math.round(Y * 1000)); }
