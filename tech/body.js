@@ -1,6 +1,7 @@
 // Система: техника выполнения (8.2.0) — тело фигуры.
-// Модель — на основе MakeHuman (CC0): мужская атлетичная, рост 1,73 м; голова без черт, кисти «варежкой»;
-// уже заложено: предплечье −10%, ягодицы сглажены (решения пользователя по демо 129). Голова −8% — масштабом кости.
+// Модель — на основе MakeHuman (CC0): мужская атлетичная, рост 1,73 м; голова без черт (лицо — гладкая маска), кисти с пальцами (8.2.18);
+// уже заложено: предплечье −10%, ягодицы сглажены (демо 129), голова шире на 12%, шов кисти и предплечья сращён (демо 132b).
+// Голова −8% — масштабом кости. Эталон фигуры — мастер-модель в репозитории (model-src/master).
 // Кости, позирование (направление, ориентация кисти, IK), высота кожи над полом — на процессоре.
 (function () {
 'use strict';
@@ -9,7 +10,7 @@ const THREE = self.THREE;
 
 let D = null;
 // модель — tech/model.js (self.SL_BODY, base64 — обычный скрипт грузится и из файла, file://): внутри «SLTB», длина заголовка,
-// заголовок JSON (кости, система кистей, массивы), затем массивы
+// заголовок JSON (кости, система кистей, номер первой вершины кистей handFrom, массивы), затем массивы
 async function loadModel() {
   if (D) return D;
   const b64 = self.SL_BODY; if (typeof b64 !== 'string') throw new Error('model.js не загружен');
@@ -24,7 +25,7 @@ async function loadModel() {
   const pos = k => Float32Array.from(arr(k), v => v / 10000);   // положения хранятся в десятых долях миллиметра
   const mesh = k => ({ pos: pos(k + '.pos'), idx: arr(k + '.idx'), si: arr(k + '.si'), sw: arr(k + '.sw') });
   const pts = k => ({ pos: pos(k + '.pos'), si: arr(k + '.si'), sw: arr(k + '.sw') });
-  D = { hi: mesh('hi'), mit: mesh('mitB'), pt: pts('pt'), pm: pts('ptB'), bones: H.bones, hands: H.hands };
+  D = { hi: mesh('hi'), pt: pts('pt'), bones: H.bones, hands: H.hands, handFrom: H.handFrom };
   return D;
 }
 function data() { return D; }
@@ -45,13 +46,23 @@ class Body {
     const L = (a, b) => this.H(a).distanceTo(this.H(b));
     this.len = { thigh: L('upperleg01.L', 'lowerleg01.L'), shank: L('lowerleg01.L', 'foot.L'), upper: L('upperarm01.L', 'lowerarm01.L'), fore: L('lowerarm01.L', 'wrist.L') };
     this.handRest = {};
-    // система кисти покоя — из генератора (та же, по которой построена варежка): dir — к кончикам пальцев, lat — от стороны большого пальца к мизинцу, vol — из ладони
+    // система кисти покоя — из генератора: dir — к кончикам пальцев, lat — от стороны большого пальца к мизинцу, vol — из ладони
+    // (у правой кисти система зеркальная). Оси суставов пальцев — по костям покоя (как в демо 132b):
+    // четыре пальца сгибаются к ладони; большой палец — своя ось сгиба, повёрнутая так, чтобы при сгибе кончик шёл через ладонь к основанию мизинца
     for (const s of ['L', 'R']) {
       const h = d.hands[s], dir = V3(h.dir).normalize(), lat = V3(h.lat).normalize(), vol = V3(h.vol).normalize();
-      const td = this.T('finger1-3.' + s).sub(this.H('finger1-1.' + s)).normalize();
-      const tAx = new THREE.Vector3().crossVectors(td, vol).normalize();   // сгиб большого пальца — к ладони
-      const oAx = vol.clone().multiplyScalar(new THREE.Vector3().crossVectors(vol, td).dot(lat) > 0 ? 1 : -1);   // приведение — поперёк ладони к мизинцу
-      this.handRest[s] = { dir, lat, vol, cAx: new THREE.Vector3().crossVectors(dir, vol).normalize(), tAx, oAx };
+      const bd = n => this.T(n).sub(this.H(n)).normalize(), ax = n => new THREE.Vector3().crossVectors(bd(n), vol).normalize();
+      const R = { dir, lat, vol, cAx: new THREE.Vector3().crossVectors(dir, vol).normalize(), f: [], t: {} };
+      for (let f = 2; f <= 5; f++) R.f.push([1, 2, 3].map(k => ({ n: `finger${f}-${k}.${s}`, ax: ax(`finger${f}-${k}.${s}`) })));
+      const tH = this.H('finger1-2.' + s), tT = this.T('finger1-3.' + s), m5 = this.H('finger5-1.' + s), d2 = bd('finger1-2.' + s);
+      let best = -2, phi = 0;
+      for (let a = -180; a < 180; a += 1) {
+        const axr = ax('finger1-2.' + s).applyAxisAngle(d2, a * D2R);
+        const v = tT.clone().sub(tH), mv = v.clone().applyAxisAngle(axr, 60 * D2R).sub(v).normalize();
+        const c = mv.dot(m5.clone().sub(tT).normalize()); if (c > best) { best = c; phi = a; }
+      }
+      for (const k of [1, 2, 3]) { const n = `finger1-${k}.${s}`; R.t[k] = { n, ax: ax(n).applyAxisAngle(bd(n), phi * D2R), d: bd(n) }; }
+      this.handRest[s] = R;
     }
     this.footRest = {}; for (const s of ['L', 'R']) this.footRest[s] = this.H('toes.' + s).sub(this.H('foot.' + s)).normalize();
     this.ankleY = this.H('foot.L').y; this.ballY = this.H('toes.L').y;
@@ -93,12 +104,31 @@ class Body {
     const d = dir.clone().normalize(), v = vol.clone().projectOnPlane(d).normalize();
     this.hand(s, d, s === 'L' ? new THREE.Vector3().crossVectors(d, v) : new THREE.Vector3().crossVectors(v, d));
   }
-  curl(s, deg, thumb) {   // пальцы (варежка) сгибаются к ладони; большой палец — к ладони и поперёк неё
-    const r = this.handRest[s];
-    for (const k of [1, 2, 3]) this.B(`fing${k}.${s}`).quaternion.setFromAxisAngle(r.cAx, deg * D2R * [0, 0.9, 0.7, 0.2][k]);
-    const t = thumb || 0;
-    this.B(`finger1-1.${s}`).quaternion.setFromAxisAngle(r.oAx, t * 0.5 * D2R);
-    for (const k of [2, 3]) this.B(`finger1-${k}.${s}`).quaternion.setFromAxisAngle(r.tAx, t * 0.7 * D2R);
+  // запястье после постановки кисти (сборка 132b): wt — поворот предплечья, wf — сгиб к ладони (+), wd — отклонение к мизинцу (+)
+  wrist(s, P) {
+    const sg = s === 'L' ? 1 : -1;
+    if (P.wt) {   // вокруг оси предплечья, поровну на две кости
+      const axF = this.wp('wrist.' + s).sub(this.wp('lowerarm01.' + s)).normalize();
+      for (const n of ['lowerarm01.', 'lowerarm02.']) { const bn = this.B(n + s), pq = new THREE.Quaternion(); bn.parent.getWorldQuaternion(pq); const la = axF.clone().applyQuaternion(pq.clone().invert()); bn.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(la, P.wt * sg / 2 * D2R)); bn.updateMatrixWorld(true); }
+    }
+    const R = this.handRest[s], w = this.B('wrist.' + s);
+    w.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(R.cAx, (P.wf || 0) * D2R)).multiply(new THREE.Quaternion().setFromAxisAngle(R.vol, (P.wd || 0) * -sg * D2R));
+    w.updateMatrixWorld(true);
+  }
+  // пальцы (сборка 132b): четыре пальца — вместе (f1 / f2 / f3 — основание, средний сустав, кончик; fs — развод;
+  // ki / kp — доля сгиба двух дальних суставов у указательного и мизинца, %); большой палец — ta отведение, to к ладони, tr поворот,
+  // t1 / t2 / t3 — сгиб. Правая система кисти зеркальная — повороты вокруг vol и dir с обратным знаком (кисти зеркальны)
+  fingers(s, P) {
+    const R = this.handRest[s], sg = s === 'L' ? 1 : -1, Qa = (a, deg) => new THREE.Quaternion().setFromAxisAngle(a, deg * D2R);
+    const KF = [P.ki / 100, 1, 1, P.kp / 100], SPREAD = [1.5, 0.5, -0.5, -1.5];
+    R.f.forEach((ch, i) => {
+      this.B(ch[0].n).quaternion.copy(Qa(R.vol, sg * P.fs * SPREAD[i] * 0.5)).multiply(Qa(ch[0].ax, P.f1));
+      this.B(ch[1].n).quaternion.copy(Qa(ch[1].ax, P.f2 * KF[i]));
+      this.B(ch[2].n).quaternion.copy(Qa(ch[2].ax, P.f3 * KF[i]));
+    });
+    this.B(R.t[1].n).quaternion.copy(Qa(R.dir, sg * P.to)).multiply(Qa(R.vol, sg * P.ta)).multiply(Qa(R.t[1].ax, P.t1)).multiply(Qa(R.t[1].d, sg * P.tr));
+    this.B(R.t[2].n).quaternion.copy(Qa(R.t[2].ax, P.t2));
+    this.B(R.t[3].n).quaternion.copy(Qa(R.t[3].ax, P.t3));
     this.B('wrist.' + s).updateMatrixWorld(true);
   }
   // две кости (бедро+голень, плечо+предплечье): a1/a2 — «скрутки» той же кости

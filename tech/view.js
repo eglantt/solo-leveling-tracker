@@ -72,7 +72,7 @@ class View {
     this.body = new Body(); this.scene.add(this.body.obj);
     if (!View.inited) { initPoses(this.body); View.inited = true; }
     this.dark = darkMat();
-    for (const m of [D.hi, D.mit]) { const o = new THREE.SkinnedMesh(geoOf(m), this.dark); o.bind(this.body.skel, new THREE.Matrix4()); o.frustumCulled = false; this.scene.add(o); }
+    { const o = new THREE.SkinnedMesh(geoOf(D.hi), this.dark); o.bind(this.body.skel, new THREE.Matrix4()); o.frustumCulled = false; this.scene.add(o); }   // тело с кистями — одной сеткой
     this.bar = new THREE.Mesh(new THREE.CylinderGeometry(BAR.r, BAR.r, BAR.len, 20, 1).rotateZ(Math.PI / 2), this.dark); this.bar.position.set(0, BAR.y, BAR.z); this.scene.add(this.bar);
     this.bindDrag(); this.resize(); this.set(this.ex, this.tint); this.tScene = performance.now() - T1;
   }

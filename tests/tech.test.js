@@ -38,7 +38,7 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
 (async () => {
   // TQ1 версия
   { const w = fresh();
-    check('TQ1 версия 8.2.17 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.17' && /v8\.2\.17/.test(w.document.title));
+    check('TQ1 версия 8.2.18 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.18' && /v8\.2\.18/.test(w.document.title));
     // TQ2 разметка окна
     const o = ov(w), hd = o && o.querySelector('.status-header'), cl = o && o.querySelector('.close-status');
     check('TQ2 окно: заголовок «ТЕХНИКА ВЫПОЛНЕНИЯ», поле, «Загрузка...», кнопка «ЗАКРЫТЬ»; кнопок ракурса нет',
@@ -118,14 +118,16 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
     const list = (sw.match(/const TECH_FILES = \[([\s\S]*?)\];/) || [])[1] || '', files = [...list.matchAll(/'\.\/(tech\/[^']+)'/g)].map(m => m[1]);
     const core = (sw.match(/const CORE_FILES = \[([\s\S]*?)\];/) || [])[1] || '';
     const need = ['tech/three.min.js', 'tech/model.js', 'tech/body.js', 'tech/pose.js', 'tech/view.js', 'tech/tech.js'];
-    check('TQ13 sw.js: TECH_FILES — все файлы модуля, существуют, не в установке (CORE_FILES); CACHE_VERSION v8-2-17',
-      need.every(f => files.includes(f) && fs.existsSync(path.join(ROOT, f))) && files.length === need.length && !/tech\//.test(core) && /CACHE_VERSION = 'v8-2-17'/.test(sw), JSON.stringify(files));
+    check('TQ13 sw.js: TECH_FILES — все файлы модуля, существуют, не в установке (CORE_FILES); CACHE_VERSION v8-2-18',
+      need.every(f => files.includes(f) && fs.existsSync(path.join(ROOT, f))) && files.length === need.length && !/tech\//.test(core) && /CACHE_VERSION = 'v8-2-18'/.test(sw), JSON.stringify(files));
     check('TQ13a лицензия three.js (MIT) рядом с файлом; three.min.js — r182 с пометкой @license', /MIT License/.test(fs.readFileSync(path.join(ROOT, 'tech/LICENSE-three.txt'), 'utf-8')) && /@license[\s\S]{0,200}MIT/.test(fs.readFileSync(path.join(ROOT, 'tech/three.min.js'), 'utf-8').slice(0, 400)));
     const mj = fs.readFileSync(path.join(ROOT, 'tech/model.js'), 'utf-8'), bin = Buffer.from((mj.match(/self\.SL_BODY = "([A-Za-z0-9+\/=]+)";/) || [])[1] || '', 'base64');
     // TQ13c: из файла (file://) модули и fetch не грузятся — техника подключается только обычными скриптами
     const all = ['index.html', 'tech/body.js', 'tech/pose.js', 'tech/view.js', 'tech/tech.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf-8')).join('\n');
     check('TQ13c без модулей и fetch: нет import / export / import.meta / fetch в файлах техники, загрузка — techLoad по порядку', !/^\s*(import|export)\s/m.test(all.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n').replace(/<script[\s\S]*?<\/script>/g, m => /tech/.test(m) ? m : '')) && !/import\(|import\.meta|fetch\(/.test(['tech/body.js', 'tech/pose.js', 'tech/view.js', 'tech/tech.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf-8')).join('\n')) && /TECH_SCRIPTS = \['three\.min\.js', 'model\.js', 'body\.js', 'pose\.js', 'view\.js', 'tech\.js'\]/.test(all));
-    check('TQ13b модель model.js: подпись «SLTB», заголовок с костями и системой кистей', bin.slice(0, 4).toString() === 'SLTB' && (() => { const n = bin.readUInt32LE(4), h = JSON.parse(bin.slice(8, 8 + n).toString()); return h.bones.length === 50 && !!h.hands.L && !!h.arrays['hi.pos']; })()); }
+    check('TQ13b модель model.js: подпись «SLTB», заголовок с костями и системой кистей; кисти с пальцами (8.2.18): 76 костей, пять пальцев по три кости и пястные, без костей варежки и её сетки, вершины кистей — с handFrom', bin.slice(0, 4).toString() === 'SLTB' && (() => { const n = bin.readUInt32LE(4), h = JSON.parse(bin.slice(8, 8 + n).toString()), names = new Set(h.bones.map(x => x.n));
+      const fing = ['L', 'R'].every(s => [1, 2, 3, 4, 5].every(f => [1, 2, 3].every(k => names.has(`finger${f}-${k}.${s}`))) && [1, 2, 3, 4].every(k => names.has(`metacarpal${k}.${s}`)));
+      return h.bones.length === 76 && fing && !h.bones.some(x => /^fing\d/.test(x.n)) && !!h.hands.L && !!h.arrays['hi.pos'] && !h.arrays['mitB.pos'] && h.handFrom > 0 && h.handFrom < h.arrays['hi.pos'][2] / 3; })()); }
 
   results.forEach(r => console.log(r));
   const f = results.filter(r => r.startsWith('FAIL')).length;
