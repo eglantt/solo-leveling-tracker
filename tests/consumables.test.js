@@ -65,7 +65,7 @@ for (const a of P) for (const b of [null, ...P]) {
     const st = failDayStatus(w);
     check(label + ': провал полностью защищён', st === 'protected', st);
   } else {
-    const exp = T[a] < T[b] ? `Действует более сильная защита: ${NAME[b]}.` : (a === 'rune_protection_absolute' ? 'Обе защиты уже активны.' : 'Защита уже активирована.');
+    const exp = T[a] < T[b] ? `Действует более сильная защита: ${NAME[b]}.` : (a === 'rune_protection_absolute' ? 'Использование Руны Абсолютной Защиты невозможно: защита от штрафа и защита серии дней уже действуют.' : `Использование ${a === 'rune_protection_charged' ? 'Руны Надёжной Защиты' : 'Руны Защиты'} невозможно: защита от штрафа уже действует.`);
     check(label + ': отказ, не тратится', !u.spent && u.notice === exp && E(w,'data.insuranceSourceId') === b, u.notice);
   }
 }
@@ -85,7 +85,7 @@ for (const a of P) for (const b of [null, ...P]) {
 
 // ===== B. Усиленная: возврат при невозможной защите (3.4) =====
 const B_CASES = [
-  ['задание выполнено', '', 'задание уже выполнено', 'Задание уже выполнено — защита не нужна.'],
+  ['задание выполнено', '', 'задание уже выполнено', 'Использование Руны Надёжной Защиты невозможно: дневное задание выполнено.'],
   ['Бремя', 'data.curseActiveToday=true;', 'действует Бремя Аномалии', 'Обычная защита бессильна против Бремени Аномалии.'],
   ['Договор', "data.activeScroll='contract';", 'активен Свиток Договора', 'Активен Свиток Договора. Его условия не допускают обычной защиты от штрафа до следующего цикла.'],
   ['Перенос', "data.activeScroll='transfer'; data.transferExerciseId='steps'; data.transferStreakDays=1;", 'активен Свиток Переноса', 'Активен Свиток Переноса. Его условия не допускают обычной защиты от штрафа до следующего цикла.']];
@@ -121,8 +121,8 @@ for (const a of X) for (const b of X) {
   if (a === 'rune_return') {
     // без штрафа — отказ; со штрафом — только возврат
     let w = fresh(setBoost(b)); const u = use(w, a);
-    const exp = b === 'rune_return' ? 'Возвращать нечего. Увеличение получаемого опыта уже действует: активен эффект Руны Возврата.'
-                                    : `Возвращать нечего. Действует более высокое увеличение получаемого опыта: активен эффект ${GEN[b]}.`;
+    const exp = b === 'rune_return' ? 'Использование Руны Возврата невозможно: потерь опыта нет. Увеличение получаемого опыта уже действует: активен эффект Руны Возврата.'
+                                    : `Использование Руны Возврата невозможно: потерь опыта нет. Действует более высокое увеличение получаемого опыта: активен эффект ${GEN[b]}.`;
     check(label + ', штрафа нет: отказ', !u.spent && u.notice === exp, u.notice);
     w = fresh(setBoost(b) + ` data.penaltyStack=[{day:'2026-09-01',loss:300,returned:0,fixedBy:null,brokeStreak:true,streakBefore:0,streakHandled:false,chainBroken:false}];`); const wr = warn(w, a); const u2 = use(w, a);
     const head = b === 'rune_return' ? 'Увеличение получаемого опыта уже действует' : 'Действует более высокое увеличение получаемого опыта';
@@ -231,14 +231,14 @@ const tw = (extra) => { const w = fresh(extra); clock(w); return w; };
 { const w = tw(); nextDay(w,'fail'); nextDay(w,'fail'); use(w,'potion_restoration_full');
   const p = use(w,'potion_restoration');
   check('I7 Зелье, когда последний штраф уже возвращён: отказ, не тратится, старый не тронут',
-    !p.spent && p.notice === 'Зелье Восстановления действует только на последний штраф — по нему опыт уже возвращён.' && stack(w)[0].returned === 0, p.notice); }
+    !p.spent && p.notice === 'Использование Зелья Восстановления невозможно: опыт за последний штраф уже возвращён, на более ранние штрафы зелье не действует.' && stack(w)[0].returned === 0, p.notice); }
 { const w = tw(); nextDay(w,'fail'); nextDay(w,'fail'); use(w,'potion_restoration');
   const st = stack(w);
   check('I8 Зелье работает только с последним штрафом', st[1].returned === Math.floor(st[1].loss*0.5) && st[0].returned === 0); }
 { const w = tw(); nextDay(w,'fail'); const loss = lastRec(w).loss; use(w,'potion_restoration'); const f = use(w,'rune_fate_cleansing');
   check('I9 Очищение Судьбы после Зелья доводит до 300%', lastRec(w).returned === loss*3 && f.notice.includes(`восстановлено ${loss*3 - Math.floor(loss*0.5)} EXP`), f.notice); }
 { const w = tw(); const p = use(w,'potion_restoration');
-  check('I10 Штрафов нет: «Восстанавливать нечего»', !p.spent && p.notice === 'Восстанавливать нечего: потерь опыта нет.', p.notice); }
+  check('I10 Штрафов нет: «Восстанавливать нечего»', !p.spent && p.notice === 'Использование Зелья Восстановления невозможно: потерь опыта нет.', p.notice); }
 
 // --- Руна Искупления ---
 { const w = tw(`data.totalPenalties=0;`); nextDay(w,'fail'); const key = lastRec(w).day; const cnt = E(w,'data.totalPenalties');
@@ -248,12 +248,12 @@ const tw = (extra) => { const w = fresh(extra); clock(w); return w; };
   check('I12 Летопись после Искупления: своя строка, без «Снято штрафом», день засчитан',
     d.includes('Задание не выполнено, штраф отменён (Руна Искупления).') && !d.includes('Снято штрафом') && E(w,`data.history['${key}'].status`) === 'success', d);
   const r2 = use(w,'rune_redemption');
-  check('I13 Повторное Искупление: отказ, не тратится', !r2.spent && r2.notice === 'Исправлять нечего: последний штраф уже исправлен.', r2.notice); }
+  check('I13 Повторное Искупление: отказ, не тратится', !r2.spent && r2.notice === 'Использование Руны Искупления невозможно: последний штраф уже исправлен.', r2.notice); }
 { const w = tw(); nextDay(w,'fail'); use(w,'rune_cleansing_full'); const cnt = E(w,'data.totalPenalties');
   const r = use(w,'rune_redemption');
   check('I14 Искупление после Руны Полного Очищения (счётчик 0) работает', cnt === 0 && r.spent && lastRec(w).fixedBy === 'redemption' && E(w,'data.totalPenalties') === 0, r.notice); }
 { const w = tw(); const r = use(w,'rune_redemption');
-  check('I15 Искупление без штрафов: «штрафов нет»', !r.spent && r.notice === 'Исправлять нечего: штрафов нет.', r.notice); }
+  check('I15 Искупление без штрафов: «штрафов нет»', !r.spent && r.notice === 'Использование Руны Искупления невозможно: штрафов нет.', r.notice); }
 
 // --- Руна Исправления ---
 { const w = tw(`data.consecutiveDays=20; data.bestStreak=20;`); nextDay(w,'fail'); const key = lastRec(w).day; const cnt = E(w,'data.totalPenalties');
@@ -264,7 +264,7 @@ const tw = (extra) => { const w = fresh(extra); clock(w); return w; };
   const d = detail(w, key);
   check('I17 Летопись после Исправления: «засчитано Руной Исправления», без «Снято штрафом»', d.includes('Задание засчитано Руной Исправления.') && !d.includes('Снято штрафом'), d);
   const c2 = use(w,'rune_correction');
-  check('I18 Повторное Исправление: отказ, не тратится', !c2.spent && c2.notice === 'Исправлять нечего: последний штраф уже исправлен.', c2.notice); }
+  check('I18 Повторное Исправление: отказ, не тратится', !c2.spent && c2.notice === 'Использование Руны Исправления невозможно: последний штраф уже исправлен.', c2.notice); }
 { const w = tw(`data.consecutiveDays=20; data.bestStreak=20;`);
   nextDay(w,'fail'); for (let i=0;i<3;i++) nextDay(w,'success'); nextDay(w,'fail'); for (let i=0;i<5;i++) nextDay(w,'success');
   use(w,'rune_correction'); const s1 = E(w,'data.consecutiveDays'); use(w,'rune_correction'); const s2 = E(w,'data.consecutiveDays');
@@ -278,13 +278,13 @@ const tw = (extra) => { const w = fresh(extra); clock(w); return w; };
   const c = use(w,'rune_correction');
   check('I21 Заморозка после штрафа: серия не склеивается, возврат и Летопись — да',
     E(w,'data.activeScroll') === null && stack(w).length === 1 && E(w,'data.consecutiveDays') === sBefore && stack(w)[0].returned === loss && stack(w)[0].fixedBy === 'correction'
-    && c.notice.endsWith('Серию восстановить нельзя: её прервала Заморозка.'), c.notice); }
+    && c.notice.endsWith('Восстановление серии дней невозможно: её прервала Заморозка.'), c.notice); }
 { const w = tw(`data.consecutiveDays=20; data.bestStreak=20;`); nextDay(w,'fail'); for (let i=0;i<2;i++) nextDay(w,'success');
   const cnt = E(w,'data.totalPenalties'); use(w,'rune_redemption'); const c = use(w,'rune_correction'); const r = lastRec(w);
   check('I22 Искупление → Исправление: 100%, серия, счётчик уменьшен один раз',
     c.spent && r.returned === r.loss && r.fixedBy === 'correction' && E(w,'data.totalPenalties') === cnt - 1 && E(w,'data.consecutiveDays') === 23, c.notice + ' | ' + J(w,'{s:data.consecutiveDays,p:data.totalPenalties}')); }
 { const w = tw(); nextDay(w,'fail'); use(w,'rune_correction'); const r = use(w,'rune_redemption');
-  check('I23 Исправление → Искупление: отказ, не тратится', !r.spent && r.notice === 'Исправлять нечего: последний штраф уже исправлен.', r.notice); }
+  check('I23 Исправление → Искупление: отказ, не тратится', !r.spent && r.notice === 'Использование Руны Искупления невозможно: последний штраф уже исправлен.', r.notice); }
 
 // --- Договор при Бремени ---
 const CW = 'Действует эффект «Бремя Аномалии»: нагрузка и штраф будут выше обычного.';   // v7.2.3
@@ -475,11 +475,11 @@ const CQ = 'Свиток вступит в силу со следующим ци
     check('F21 Предел начат — в очередь', E(w, `data.pendingScroll==='focus'`), r.notice); }
   // отказы
   { const w = fresh("data.activeScroll='contract';"); const r = useF(w, 'press');
-    check('F22 при другом свитке — отказ, не тратится, окна нет', !r.win && !r.spent && r.notice === 'Другой свиток уже активен или ожидает.', r.notice); }
+    check('F22 при другом свитке — отказ, не тратится, окна нет', !r.win && !r.spent && r.notice === 'Использование Свитка Сосредоточения невозможно: действует эффект Свитка Договора.', r.notice); }
   { const w = fresh("data.activeScroll='freeze'; data.freezeEndTimestamp=Date.now()+86400000;"); const r = useF(w, 'press');
-    check('F23 при Заморозке — отказ', !r.spent && r.notice === 'Другой свиток уже активен или ожидает.', r.notice); }
+    check('F23 при Заморозке — отказ', !r.spent && r.notice === 'Использование Свитка Сосредоточения невозможно: действует эффект Свитка Заморозки.', r.notice); }
   { const w = fresh("data.pendingScroll='veil'; data.completed.pushups=9999;"); const r = useF(w, 'press');
-    check('F24 ждёт Пелена, свиток ушёл бы в очередь — отказ', !r.spent && r.notice === E(w,'VEIL_TEXTS.scrollBlocked'), r.notice); }
+    check('F24 ждёт Пелена, свиток ушёл бы в очередь — отказ', !r.spent && r.notice === E(w,"VEIL_TEXTS.scrollBlocked('Свитка Сосредоточения')"), r.notice); }
   { const w = fresh("data.pendingScroll='veil';"); const r = useF(w, 'press');
     check('F25 ждёт Пелена, день не начат — включается сразу', r.spent && E(w, `data.activeScroll==='focus' && data.pendingScroll==='veil'`)); }
   // доплата
@@ -515,7 +515,7 @@ const CQ = 'Свиток вступит в силу со следующим ци
     const e = use(w, 'rune_protection_absolute'); check('F38 Руна Абсолютной Защиты — действует', e.spent && E(w, `data.insuranceSourceId==='rune_protection_absolute'`), e.notice);
     complete(w);
     use(w, 'rune_freedom'); await sleep(700);   // карточка руны в Инвентаре — действие после вспышки (0,6 с)
-    const fN = E(w, 'window.__N.join(" / ")');
+    const fN = E(w, 'window.__N.filter(m => !/^Записано в Кодекс/.test(m)).join(" / ")');   // v8.2.15: запись Кодекса о титуле (серия 20 → «Целеустремлённый») — не про руну
     check('F39 после выполнения дня руна нагрузки доступна', fN === 'Руна Освобождения использована. Нагрузка на сегодня снижена.' && E(w, `data.targetDiscountSourceId==='rune_freedom'`), fN);
   }
   { const w = fresh(); use(w, 'rune_burden_release'); useF(w, 'pullups');

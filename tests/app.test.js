@@ -402,10 +402,10 @@ async function v690Tests() {
   const tr = async (setup) => { const w3 = boot(); await sleep(250); E(w3, `window.__N = []; showNotice = (m) => window.__N.push(m); data.consumables = { scroll_transfer: 1 }; data.activeScroll = null; data.pendingScroll = null; ${setup}; performUseItem('scroll_transfer')`); return E(w3, 'window.__N[0]'); };
   const t1 = await tr(`data.completed = { pushups: getDynamicTarget(100, data.dailyTargetLevel, 'pushups') }`);
   const t2 = await tr(`data.completed = { pushups: 1, squats: 1, pullups: 1, press: 1, steps: 100 }`);
-  check('V26 Перенос: причина — упражнение уже выполнено', t1 === 'Свиток Переноса нельзя использовать: уже есть выполненные упражнения.', t1);
+  check('V26 Перенос: причина — упражнение уже выполнено', t1 === 'Использование Свитка Переноса невозможно: уже есть выполненные упражнения.', t1);
   const t3 = await tr(`data.isGoalMet = true; data.limitBreaksToday = 1; data.dailyNotices.complete = true; data.completed = { pushups: getDynamicTarget(100, data.dailyTargetLevel, 'pushups'), squats: getDynamicTarget(120, data.dailyTargetLevel, 'squats'), pullups: getDynamicTarget(40, data.dailyTargetLevel, 'pullups'), press: getDynamicTarget(100, data.dailyTargetLevel, 'press'), steps: getDynamicTarget(10000, data.dailyTargetLevel, 'steps') }`);
-  check('V26a (v7.5.3) Перенос после пройденного раунда Предела — тот же универсальный текст', t3 === 'Свиток Переноса нельзя использовать: уже есть выполненные упражнения.', t3);
-  check('V27 Перенос: причина — все упражнения уже начаты', t2 === 'Свиток Переноса нельзя использовать: все упражнения уже начаты.', t2);
+  check('V26a (v7.5.3) Перенос после пройденного раунда Предела — тот же универсальный текст', t3 === 'Использование Свитка Переноса невозможно: уже есть выполненные упражнения.', t3);
+  check('V27 Перенос: причина — все упражнения уже начаты', t2 === 'Использование Свитка Переноса невозможно: все упражнения уже начаты.', t2);
   const raw = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf-8');
   check('V28 текста «Свиток нельзя применить сейчас» больше нет', !raw.includes('Свиток нельзя применить сейчас'));
   // --- Реестр ---
@@ -1775,13 +1775,13 @@ async function v7512Tests() {
     namedUseNotice('potion_restoration', 'Зелье использовано. Восстановлено 900 EXP.'), namedUseNotice('rune_growth_charged', 'Руна использована. Получаемый опыт увеличен до следующего сброса.'),
     namedUseNotice('crystal_impulse', 'Кристалл использован. Получаемые опыт и кредиты увеличены до следующего сброса.'), namedUseNotice('shard_limit', 'Осколок использован. +1 использование Преодоления предела сегодня.'),
     namedUseNotice('tablet_of_reassessment', 'Скрижаль использована. Возвращено очков характеристик: 40.'), namedUseNotice('rune_redemption', 'Руна использована: восстановлено 55%.'),
-    namedUseNotice('potion_restoration', 'Восстанавливать нечего: потерь опыта нет.')])`);
+    namedUseNotice('potion_restoration', 'Использование Зелья Восстановления невозможно: потерь опыта нет.')])`);
   const NM = JSON.parse(nm);
   check('UN1 название расходника в начале: Руна Исправления / Очищения / Роста / Искупления, Зелье Восстановления, Кристалл Импульса, Осколок Предела, Скрижаль Пересмотра; эффект прежний; отказы — без изменений',
     NM[0] === 'Руна Исправления использована. Опыт восстановлен.' && NM[1] === 'Руна Очищения использована. Один штраф удалён из истории.' && NM[2] === 'Зелье Восстановления использовано. Восстановлено 900 EXP.'
     && NM[3] === 'Руна Роста использована. Получаемый опыт увеличен до следующего сброса.' && NM[4] === 'Кристалл Импульса использован. Получаемые опыт и кредиты увеличены до следующего сброса.'
     && NM[5] === 'Осколок Предела использован. +1 использование Преодоления предела сегодня.' && NM[6] === 'Скрижаль Пересмотра использована. Возвращено очков характеристик: 40.'
-    && NM[7] === 'Руна Искупления использована: восстановлено 55%.' && NM[8] === 'Восстанавливать нечего: потерь опыта нет.', nm);
+    && NM[7] === 'Руна Искупления использована: восстановлено 55%.' && NM[8] === 'Использование Зелья Восстановления невозможно: потерь опыта нет.', nm);
   // настоящее использование: Руна Очищения
   E(w, "data.totalPenalties = 3; data.consumables.rune_cleansing = 1; data.notificationLog = []; window.__nt = []; const _sn = showNotice; displayNotificationNow = o => { window.__nt.push(o.body); logNotification(o.body); }; notificationQueue.length = 0; notificationActive = false; performUseItem('rune_cleansing')");
   await new Promise(r => setTimeout(r, 900)); E(w, 'processNotificationQueue()');

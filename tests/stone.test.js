@@ -94,7 +94,7 @@ const stones = w => E(w, 'data.consumables.stone_reckoning || 0');
     setup(w, 'data.consumables.stone_reckoning=1; data.expDebt=0; data.penaltyStreak=5');
     await use();
     check('S8 долга нет, тяжесть ×3,5: отказ, камень остаётся, тяжесть не меняется',
-      stones(w) === 1 && E(w, 'data.penaltyStreak') === 5 && N(w) === 'Долг Системы отсутствует. Использование невозможно.', N(w));
+      stones(w) === 1 && E(w, 'data.penaltyStreak') === 5 && N(w) === 'Использование Камня Расплаты невозможно: долг Системы отсутствует.', N(w));
     for (const [nm, x] of [['Бремя', 'data.curseActiveToday=true'], ['Пелена', "data.activeScroll='veil'"], ['Заморозка', "data.activeScroll='freeze'"]]) {
       setup(w, 'data.consumables.stone_reckoning=1; data.expDebt=2000; data.penaltyStreak=1; ' + x);
       await use();

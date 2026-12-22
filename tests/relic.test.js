@@ -139,7 +139,7 @@ const mk = async extra => { const w = boot(); await sleep(250); E(w, TOP + (extr
   }
   { const w = await mk("data.consumables = { relic_rebirth: 1 }; data.curseActiveToday = true;");
     E(w, "window.__N = []; showNotice = (m, t) => { window.__N.push(m + ' [' + t + ']'); }; relicUseAsk();");
-    check('RL32 под Бременем — отказ, окна нет, Чаша на месте', E(w, "window.__N.join('|')") === 'Чашу Перерождения нельзя использовать: действует Бремя Аномалии. [warn]'
+    check('RL32 под Бременем — отказ, окна нет, Чаша на месте', E(w, "window.__N.join('|')") === 'Использование Чаши Перерождения невозможно: действует эффект «Бремя Аномалии». [warn]'
       && E(w, "document.getElementById('confirmOverlay').style.display") !== 'flex' && E(w, "data.consumables.relic_rebirth") === 1);
     E(w, "data.curseActiveToday = false; data.expDebt = 99999; relicUseAsk();");
     check('RL33 долг не мешает', E(w, "document.getElementById('confirmOverlay').style.display") === 'flex');

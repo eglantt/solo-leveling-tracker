@@ -105,20 +105,23 @@ const lastDay = w => { const k = Object.keys(E(w, 'data.history')).sort().pop();
   complete(w); reset(w); reset(w); const s0 = E(w, 'data.beadStreak');
   E(w, "data.consumables.rune_correction = 1"); use(w, 'rune_correction');
   check('C11 исправление дня руной счётчик не возвращает', s0 === 0 && E(w, 'data.beadStreak') === 0 && lastDay(w) === 'success'); }
+// v8.2.15: отказы — «Использование … невозможно: …»
+const VBF = g => `Использование Свитка ${g} невозможно: с началом следующего цикла наступит эффект «Пелена покоя».`;
+const SG = { scroll_contract: 'Свитка Договора', scroll_renunciation: 'Свитка Отречения', scroll_transfer: 'Свитка Переноса', scroll_freeze: 'Свитка Заморозки' };
 // --- использование ---
 { const w = fresh('data.consumables.bone_bead = 1;'); const u = useB(w);
   check('U1 использование: ожидает следующего цикла, текст, бусина потрачена', E(w, 'data.pendingScroll') === 'veil' && u.spent && u.notice === 'Костяная бусина использована. Пелена покоя наступит с началом следующего цикла.', u.notice);
-  const r = [['data.curseActiveToday = true;', 'Эффект недоступен, пока действует Бремя Аномалии.'], ["data.activeScroll = 'freeze'; data.freezeEndTimestamp = Date.now() + 1e8;", 'Эффект недоступен во время Заморозки.'],
-    ['data.pendingCurse = true;', 'Следующий цикл уже занят Аномалией.'], ["data.pendingScroll = 'contract';", 'Следующий цикл уже занят ожидающим свитком.'], ["data.pendingScroll = 'veil';", 'Следующий цикл уже занят: ожидает Пелена покоя.']];
+  const r = [['data.curseActiveToday = true;', 'Использование Костяной бусины невозможно: действует эффект «Бремя Аномалии».'], ["data.activeScroll = 'freeze'; data.freezeEndTimestamp = Date.now() + 1e8;", 'Использование Костяной бусины невозможно: действует эффект Свитка Заморозки.'],
+    ['data.pendingCurse = true;', 'Использование Костяной бусины невозможно: с началом следующего цикла наступит эффект «Бремя Аномалии».'], ["data.pendingScroll = 'contract';", 'Использование Костяной бусины невозможно: ожидает эффект Свитка Договора.'], ["data.pendingScroll = 'veil';", 'Использование Костяной бусины невозможно: эффект «Пелена покоя» уже ожидает начала следующего цикла.'], ["data.pendingScroll = 'freeze';", 'Использование Костяной бусины невозможно: ожидает эффект Свитка Заморозки.']];
   const bad = r.filter(([setup, txt]) => { const x = fresh('data.consumables.bone_bead = 1; ' + setup); const v = useB(x); return v.spent || v.notice !== txt; }).map(x => x[1]);
   check('U2 отказы и их тексты, бусина не тратится', bad.length === 0, bad.join(' | '));
   const y = fresh("data.consumables.bone_bead = 1; data.activeScroll = 'contract';"); const vy = useB(y);
   check('U3 при действующем свитке — можно, эффект ожидает', vy.spent && E(y, 'data.pendingScroll') === 'veil' && E(y, 'data.activeScroll') === 'contract');
   // v7.1.1: при ожидающей Пелене свиток, который ушёл бы в очередь, — отказ с её названием
   const z = fresh("data.pendingScroll = 'veil';"); complete1(z); const vz = use(z, 'scroll_contract');
-  check('U4 свиток в очередь при ожидающей Пелене — отказ с её названием', !vz.spent && vz.notice === 'Следующий цикл уже занят: ожидает Пелена покоя.' && E(z, 'data.pendingScroll') === 'veil', vz.notice); }
+  check('U4 свиток в очередь при ожидающей Пелене — отказ с её названием', !vz.spent && vz.notice === VBF('Договора') && E(z, 'data.pendingScroll') === 'veil', vz.notice); }
 // --- v7.1.1: свитки, включающиеся сразу, при ожидающей Пелене ---
-{ const VB = 'Следующий цикл уже занят: ожидает Пелена покоя.';
+{ const VB = VBF('Отречения');
   const pick = w => E(w, "showExerciseChoice = (ids, cb) => { window.__CH = ids; cb(ids[0]); }");
   // Договор: сразу
   { const w = fresh('data.consumables.bone_bead = 1;'); useB(w); const v = use(w, 'scroll_contract');
@@ -137,7 +140,7 @@ const lastDay = w => { const k = Object.keys(E(w, 'data.history')).sort().pop();
     reset(w);
     check('SV6a … день Пелены без Переноса — счётчик «подряд» обнулён', E(w, 'data.transferStreakDays') === 0 && lastDay(w) === 'veil'); }
   { const w = fresh("data.pendingScroll = 'veil';"); pick(w); complete1(w); const v = use(w, 'scroll_transfer');
-    check('SV7 Перенос: упражнение выполнено — прежний отказ', !v.spent && v.notice === 'Свиток Переноса нельзя использовать: уже есть выполненные упражнения.', v.notice); }
+    check('SV7 Перенос: упражнение выполнено — прежний отказ', !v.spent && v.notice === 'Использование Свитка Переноса невозможно: уже есть выполненные упражнения.', v.notice); }
   // Отречение
   { const w = fresh("data.pendingScroll = 'veil';"); const v = use(w, 'scroll_renunciation');
     check('SV8 Отречение при ожидающей Пелене, ничего не выполнено — включается сразу', v.spent && E(w, 'data.activeScroll') === 'renunciation' && E(w, 'data.pendingScroll') === 'veil', v.notice);
@@ -147,14 +150,14 @@ const lastDay = w => { const k = Object.keys(E(w, 'data.history')).sort().pop();
   // Предел
   { const w = fresh("data.pendingScroll = 'veil'; data.isGoalMet = true;");
     const a = use(w, 'scroll_contract'), b = use(w, 'scroll_renunciation');
-    check('SV11 идёт Преодоление предела — Договор и Отречение: отказ с Пеленой', !a.spent && !b.spent && a.notice === VB && b.notice === VB, a.notice + ' | ' + b.notice); }
+    check('SV11 идёт Преодоление предела — Договор и Отречение: отказ с Пеленой', !a.spent && !b.spent && a.notice === VBF('Договора') && b.notice === VB, a.notice + ' | ' + b.notice); }
   // Заморозка
   { const w = fresh("data.pendingScroll = 'veil';"); const v = use(w, 'scroll_freeze');
-    check('SV12 Заморозка при ожидающей Пелене — отказ, не тратится', !v.spent && v.notice === VB && E(w, 'data.pendingScroll') === 'veil' && !E(w, 'data.freezeNextAvailableAt'), v.notice); }
+    check('SV12 Заморозка при ожидающей Пелене — отказ, не тратится', !v.spent && v.notice === VBF('Заморозки') && E(w, 'data.pendingScroll') === 'veil' && !E(w, 'data.freezeNextAvailableAt'), v.notice); }
   // свиток уже действует
   { const w = fresh("data.activeScroll = 'contract'; data.pendingScroll = 'veil';");
-    const bad = ['scroll_contract', 'scroll_renunciation', 'scroll_transfer', 'scroll_freeze'].filter(id => { const x = fresh("data.activeScroll = 'contract'; data.pendingScroll = 'veil';"); const v = use(x, id); return v.spent || v.notice !== 'Другой свиток уже активен или ожидает.'; });
-    check('SV13 свиток уже действует и ждёт Пелена — «Другой свиток уже активен или ожидает.»', bad.length === 0, bad.join(',')); }
+    const bad = ['scroll_contract', 'scroll_renunciation', 'scroll_transfer', 'scroll_freeze'].filter(id => { const x = fresh("data.activeScroll = 'contract'; data.pendingScroll = 'veil';"); const v = use(x, id); return v.spent || v.notice !== `Использование ${SG[id]} невозможно: действует эффект Свитка Договора.`; });
+    check('SV13 свиток уже действует и ждёт Пелена — «Использование … невозможно: действует эффект Свитка Договора.»', bad.length === 0, bad.join(',')); }
   // предупреждение о Бремени
   { const w = fresh("data.pendingScroll = 'veil'; data.curseActiveToday = true;");
     check('SV14 окно Договора: Договор сразу при Бремени и ожидающей Пелене — предупреждение', E(w, "getUseWarning('scroll_contract')") === 'Действует эффект «Бремя Аномалии»: нагрузка и штраф будут выше обычного.');
@@ -308,10 +311,10 @@ for (const [id, acc] of [['shard_limit', 'Осколок Предела'], ['sha
       check(`SQ ${L}: Заморозка — после сброса 7 циклов`, E(w, `data.activeScroll==='freeze' && data.freezeEndTimestamp > Date.now() + 5*86400000`)); }
     { const w = veilState(st); E(w, `data.consumables.scroll_transfer=1; window.__N=[]; performUseItem('scroll_transfer')`);
       const n = N(w);
-      check(`SQ ${L}: Перенос — отказ, не тратится, окна выбора нет`, n === (st === 'active' ? 'Свиток Переноса нельзя использовать, пока действует эффект «Пелена покоя».' : 'Свиток Переноса нельзя использовать, пока действует остаточный эффект «Пелены покоя».') &&
+      check(`SQ ${L}: Перенос — отказ, не тратится, окна выбора нет`, n === (st === 'active' ? 'Использование Свитка Переноса невозможно, пока действует эффект «Пелена покоя».' : 'Использование Свитка Переноса невозможно, пока действует остаточный эффект «Пелены покоя».') &&
         E(w, `data.consumables.scroll_transfer===1 && document.getElementById('exerciseChoiceOverlay').style.display!=='flex' && data.activeScroll==='veil'`), n); }
     { const w = veilState(st, "data.pendingScroll='contract';"); const u = use(w, 'scroll_renunciation');
-      check(`SQ ${L}: в очереди уже свиток — прежний отказ`, !u.spent && u.notice === 'Другой свиток уже активен или ожидает.', u.notice); }
+      check(`SQ ${L}: в очереди уже свиток — прежний отказ`, !u.spent && u.notice === 'Использование Свитка Отречения невозможно: ожидает эффект Свитка Договора.', u.notice); }
     { const w = veilState(st, 'data.pendingCurse=true;');
       E(w, `data.consumables.scroll_focus=1; performUseItem('scroll_focus')`);
       const lines = J(w, "[...document.querySelectorAll('#exerciseChoiceContent .exc-warn')].map(d => d.textContent)");
