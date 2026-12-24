@@ -341,9 +341,40 @@ function cycleBox(b, ex) {   // каждая FIT_PT-я точка тела и FI
   if (ex === 'pullups') { const gz = PULL.gz + 0.14; for (const sx of [-gz, gz]) for (const dy of [-BAR.r, BAR.r]) out.push(sx, BAR.y + dy, BAR.z); }
   else for (const sx of [-0.2, 0.2]) out.push(sx, 0, out[2]);   // пол — в кадре
   const P = new Float32Array(out), mn = V(9, 9, 9), mx = V(-9, -9, -9);
+  const Tr = ex === 'steps' ? trunkCycle(b, T) : null;
   for (let i = 0; i < P.length; i += 3) { mn.min(V(P[i], P[i + 1], P[i + 2])); mx.max(V(P[i], P[i + 1], P[i + 2])); }
   if (ex !== 'pullups') mn.y = Math.min(mn.y, 0);
-  return (FR[key] = { P, mn, mx, c: mn.clone().add(mx).multiplyScalar(0.5), fit: {} });
+  return (FR[key] = { P, Tr, mn, mx, c: mn.clone().add(mx).multiplyScalar(0.5), fit: {}, lead: {} });
+}
+// бег (8.2.19, решение пользователя по снимкам): по горизонтали кадр — по корпусу (грудь, живот, таз, плечевой пояс — среднее за цикл),
+// а не по крайним точкам рук и ног; впереди по ходу бега — запас 3% ширины окна. Размер фигуры и вертикаль — прежние.
+const TRUNK = ['spine05', 'spine04', 'spine03', 'spine02', 'spine01', 'root', 'pelvis.L', 'pelvis.R', 'clavicle.L', 'clavicle.R', 'neck01'], RUN_LEAD = 0.03;
+function trunkCycle(b, T) {   // точки поверхности корпуса за цикл (каждая 5-я, кость корпуса — главная)
+  const d = data().pt, ok = new Set(TRUNK.map(n => b.idx[n]).filter(i => i !== undefined)), out = [];
+  for (let i = 0; i < 24; i++) {
+    pose(b, 'steps', T * i / 24); const m = b.skin();
+    for (let k = 0; k < d.si.length / 4; k += 5) {
+      if (!ok.has(d.si[k * 4]) || d.sw[k * 4] < 150) continue;
+      const x = d.pos[k * 3], y = d.pos[k * 3 + 1], z = d.pos[k * 3 + 2]; let X = 0, Y = 0, Zz = 0;
+      for (let j = 0; j < 4; j++) { const w = d.sw[k * 4 + j] / 255; if (!w) continue; const q = d.si[k * 4 + j] * 16;
+        X += w * (m[q] * x + m[q + 4] * y + m[q + 8] * z + m[q + 12]); Y += w * (m[q + 1] * x + m[q + 5] * y + m[q + 9] * z + m[q + 13]); Zz += w * (m[q + 2] * x + m[q + 6] * y + m[q + 10] * z + m[q + 14]); }
+      out.push(X, Y, Zz);
+    }
+  }
+  return new Float32Array(out);
+}
+// центр кадра для ракурса при расстоянии камеры dist: как fitView; у бега — сдвиг поперёк взгляда: корпус в центр + запас впереди
+function frameC(bx, az, el, tanV, aspect, dist) {
+  const q = fitView(bx, az, el, tanV, aspect);
+  if (!bx.Tr) return q.C;
+  const kk = Math.round(az * 2) / 2 + '|' + Math.round(el * 2) / 2 + '|' + aspect.toFixed(3) + '|' + dist.toFixed(4);
+  if (bx.lead[kk]) return bx.lead[kk];
+  const A = az * D2R, E = el * D2R, out = V(Math.sin(A) * Math.cos(E), Math.sin(E), Math.cos(A) * Math.cos(E)), f = out.clone().negate();
+  const r = new THREE.Vector3().crossVectors(f, Y).normalize(), cam = q.C.clone().addScaledVector(out, dist), P = bx.Tr;
+  let s = 0, n = 0;
+  for (let i = 0; i < P.length; i += 3) { const x = P[i] - cam.x, y = P[i + 1] - cam.y, z = P[i + 2] - cam.z; s += (x * r.x + y * r.y + z * r.z) / (x * f.x + y * f.y + z * f.z); n++; }
+  const sh = (n ? s / n : 0) * dist + r.z * RUN_LEAD * 2 * dist * tanV * aspect;   // бегун смотрит вдоль +z: r.z — доля «вбок» в кадре
+  return (bx.lead[kk] = q.C.clone().addScaledVector(r, sh));
 }
 const FIT_K = 0.065, FIT_PT = 45, FIT_MT = 12;   // поле кадра ≈ 6,5% с каждой стороны; прореживание точек (точность кадра ≈ мм)
 // вписать точки цикла в кадр камеры (направление az / el): центр и расстояние
@@ -369,5 +400,5 @@ function fitView(bx, az, el, tanV, aspect) {
     dist = Math.max(dist, Math.abs(x * r.x + y * r.y + z * r.z) / th - pf, Math.abs(x * u.x + y * u.y + z * u.z) / tv - pf); }
   return (bx.fit[kk] = { C, dist });
 }
-Object.assign(NS, { BAR, EX, initPoses, pose, floorShift, cycleBox, fitView });
+Object.assign(NS, { BAR, EX, initPoses, pose, floorShift, cycleBox, fitView, frameC });
 })();

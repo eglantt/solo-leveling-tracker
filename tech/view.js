@@ -6,7 +6,7 @@
 const NS = self.SLTech = self.SLTech || {};
 const THREE = self.THREE;
 const { Body, data } = NS;
-const { EX, pose, floorShift, initPoses, BAR, cycleBox, fitView } = NS;
+const { EX, pose, floorShift, initPoses, BAR, cycleBox, fitView, frameC } = NS;
 
 THREE.ColorManagement.enabled = false;
 const BG = 0x03080f, HOLD_MS = 10000, TAN_V = Math.tan(15 * Math.PI / 180);
@@ -111,11 +111,11 @@ class View {
       this.az += dt * 15 * e; this.el += (12 + 8 * Math.sin(t * 0.26) - this.el) * Math.min(1, dt * 0.8) * e;
     }
     const azd = this.az, eld = this.el, box = this.prep();
-    // центр кадра — по сетке ракурсов (15° × 8°) без пересчёта точек в каждом кадре; расстояние — постоянное для объезда
+    // центр кадра — по сетке ракурсов (15° × 8°) без пересчёта точек в каждом кадре; расстояние — постоянное для объезда; у бега — по корпусу с запасом впереди (frameC)
     const a = ((azd % 360) + 360) % 360, a0 = Math.floor(a / 15) * 15, ka = (a - a0) / 15, ec = Math.max(-8, Math.min(40, eld)), e0 = Math.floor(ec / 8) * 8, ke = (ec - e0) / 8;
-    const g = (aa, ee) => fitView(box, aa % 360, ee, TAN_V, this.cam.aspect), q00 = g(a0, e0), q10 = g(a0 + 15, e0), q01 = g(a0, e0 + 8), q11 = g(a0 + 15, e0 + 8);
-    const C = q00.C.clone().multiplyScalar((1 - ka) * (1 - ke)).addScaledVector(q10.C, ka * (1 - ke)).addScaledVector(q01.C, (1 - ka) * ke).addScaledVector(q11.C, ka * ke);
     const dist = box.orbit.dist, A = azd * Math.PI / 180, E = eld * Math.PI / 180;
+    const g = (aa, ee) => frameC(box, aa % 360, ee, TAN_V, this.cam.aspect, dist), q00 = g(a0, e0), q10 = g(a0 + 15, e0), q01 = g(a0, e0 + 8), q11 = g(a0 + 15, e0 + 8);
+    const C = q00.clone().multiplyScalar((1 - ka) * (1 - ke)).addScaledVector(q10, ka * (1 - ke)).addScaledVector(q01, (1 - ka) * ke).addScaledVector(q11, ka * ke);
     this.cam.position.set(C.x + dist * Math.sin(A) * Math.cos(E), C.y + dist * Math.sin(E), C.z + dist * Math.cos(A) * Math.cos(E)); this.cam.lookAt(C);
     pose(this.body, ex, t);
     this.grid.material.uniforms.uOff.value = floorShift(ex, t);
