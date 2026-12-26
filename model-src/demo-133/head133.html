@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Демо 133 — редактор рук при беге</title>
+<style>
+html,body{margin:0;height:100%;background:#02060c;color:#cfe8ff;font-family:system-ui,sans-serif;overflow:hidden}
+#wrap{display:flex;height:100%}
+#h{flex:1;position:relative;min-width:0;min-height:0;overflow:hidden}
+#h canvas.tq-cv{display:block}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#p{width:360px;padding:8px 12px 14px;border-left:1px solid #12324a;overflow:auto;box-sizing:border-box;background:#02060c}
+#gear{display:none}
+.lb{font-size:12px;color:#7fa9c9;margin:8px 0 3px}.lb2{font-size:12.5px;color:#cfe8ff;margin:12px 0 0;border-top:1px solid #12324a;padding-top:8px}
+.sec{font-size:12.5px;color:#ffd77a;margin:10px 0 2px;line-height:1.35}
+.row{display:flex;gap:5px;align-items:center}.row.wrap{flex-wrap:wrap}.row.wrap button{flex:1 1 45%}
+.val{min-width:64px;text-align:center;font-size:14px;color:#fff}
+button{flex:1;background:#061a2a;color:#9fd8ff;border:1px solid #1d5c86;border-radius:4px;padding:7px 3px;font-size:13px;cursor:pointer}
+button.on{background:#0e3c5c;color:#fff;border-color:#40c0ff}
+input[type=range]{width:100%}
+#meas{margin-top:10px;font-size:12.5px;line-height:1.5}.m b{color:#fff}.m b.w{color:#ff6b6b}
+#bs{width:100%;box-sizing:border-box;margin-top:6px;height:84px;background:#031018;color:#8fb7d6;border:1px solid #12324a;font:11.5px monospace;resize:vertical}
+#cpok{font-size:12px;color:#40ffaa;opacity:0;transition:opacity .3s;min-height:16px}
+.leg{position:absolute;left:10px;bottom:10px;font-size:11.5px;line-height:1.5;color:#8fb7d6;background:rgba(2,6,12,.7);padding:6px 8px;border-radius:4px;pointer-events:none}
+@media (max-width:800px){
+ #wrap{flex-direction:column}
+ #p{width:auto;height:55vh;flex:none;border-left:0;border-top:1px solid #12324a;display:none}
+ #p.open{display:block}
+ #gear{display:block;position:fixed;right:10px;top:10px;z-index:6;width:44px;height:44px;flex:none;font-size:22px;padding:0;background:rgba(6,26,42,.85)}
+}
+</style></head><body><div id="wrap"><div id="h"><canvas id="ov"></canvas><button id="skb" onclick="toggleSkel()" style="position:absolute;left:10px;top:10px;z-index:5;flex:none;padding:6px 10px;background:rgba(6,26,42,.85)">Скелет: вкл</button>
+<div class="leg"><span style="color:#ffd77a">●</span> левая рука (правка) &nbsp;<span style="color:#a0ffc8">┆</span> средняя линия (таз) &nbsp;<span style="color:#ff8c8c">┄</span> низ груди</div></div>
+<button id="gear" onclick="document.getElementById('p').classList.toggle('open')">⚙</button>
+<div id="p"><div class="lb" id="phl">Фаза цикла</div><input id="phs" type="range" min="0" max="1000" value="400" oninput="setPhase(this.value/1000)"><div id="ui"></div><div id="cpok"></div></div></div>
