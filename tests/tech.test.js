@@ -38,7 +38,7 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
 (async () => {
   // TQ1 версия
   { const w = fresh();
-    check('TQ1 версия 8.2.21 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.21' && /v8\.2\.21/.test(w.document.title));
+    check('TQ1 версия 8.2.22 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.22' && /v8\.2\.22/.test(w.document.title));
     // TQ2 разметка окна
     const o = ov(w), hd = o && o.querySelector('.status-header'), cl = o && o.querySelector('.close-status');
     check('TQ2 окно: заголовок «ТЕХНИКА ВЫПОЛНЕНИЯ», поле, «Загрузка...», кнопка «ЗАКРЫТЬ»; кнопок ракурса нет',
@@ -118,8 +118,8 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
     const list = (sw.match(/const TECH_FILES = \[([\s\S]*?)\];/) || [])[1] || '', files = [...list.matchAll(/'\.\/(tech\/[^']+)'/g)].map(m => m[1]);
     const core = (sw.match(/const CORE_FILES = \[([\s\S]*?)\];/) || [])[1] || '';
     const need = ['tech/three.min.js', 'tech/model.js', 'tech/body.js', 'tech/pose.js', 'tech/view.js', 'tech/tech.js'];
-    check('TQ13 sw.js: TECH_FILES — все файлы модуля, существуют, не в установке (CORE_FILES); CACHE_VERSION v8-2-21',
-      need.every(f => files.includes(f) && fs.existsSync(path.join(ROOT, f))) && files.length === need.length && !/tech\//.test(core) && /CACHE_VERSION = 'v8-2-21'/.test(sw), JSON.stringify(files));
+    check('TQ13 sw.js: TECH_FILES — все файлы модуля, существуют, не в установке (CORE_FILES); CACHE_VERSION v8-2-22',
+      need.every(f => files.includes(f) && fs.existsSync(path.join(ROOT, f))) && files.length === need.length && !/tech\//.test(core) && /CACHE_VERSION = 'v8-2-22'/.test(sw), JSON.stringify(files));
     check('TQ13a лицензия three.js (MIT) рядом с файлом; three.min.js — r182 с пометкой @license', /MIT License/.test(fs.readFileSync(path.join(ROOT, 'tech/LICENSE-three.txt'), 'utf-8')) && /@license[\s\S]{0,200}MIT/.test(fs.readFileSync(path.join(ROOT, 'tech/three.min.js'), 'utf-8').slice(0, 400)));
     const mj = fs.readFileSync(path.join(ROOT, 'tech/model.js'), 'utf-8'), bin = Buffer.from((mj.match(/self\.SL_BODY = "([A-Za-z0-9+\/=]+)";/) || [])[1] || '', 'base64');
     // TQ13c: из файла (file://) модули и fetch не грузятся — техника подключается только обычными скриптами
@@ -128,7 +128,8 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
     { const ps = fs.readFileSync(path.join(__dirname, '..', 'tech', 'pose.js'), 'utf8'), vs = fs.readFileSync(path.join(__dirname, '..', 'tech', 'view.js'), 'utf8');
       check('TQ13d кадр бега (8.2.19): по горизонтали — по корпусу, запас впереди 3% ширины окна (RUN_LEAD 0.03), только у бега (Tr — только для steps); вид берёт центр из frameC, расстояние — прежнее', /RUN_LEAD = 0\.03/.test(ps) && /const Tr = ex === 'steps' \? trunkCycle\(b, T\) : null/.test(ps) && /if \(!bx\.Tr\) return q\.C;/.test(ps) && /frameC\(box, aa % 360, ee, TAN_V, this\.cam\.aspect, dist\)/.test(vs) && /dm = Math\.max\(dm, fitView\(box/.test(vs)); }
     { const ps = fs.readFileSync(path.join(__dirname, '..', 'tech', 'pose.js'), 'utf8');
-      check('TQ13e руки и темп бега (8.2.21, сборка 133): четыре положения −19/16/83/25, 1/22/81/22, −26/7/82/8, −45/11/71/15; поворот плечевого пояса ±20°; сгиб запястья при беге 21°; темп 158 шагов в минуту', /\{ sf: -19, sa: 16, el: 83, fr: 25 \},\s*\{ sf: 1, sa: 22, el: 81, fr: 22 \},\s*\{ sf: -26, sa: 7, el: 82, fr: 8 \},\s*\{ sf: -45, sa: 11, el: 71, fr: 15 \}/.test(ps) && /const RUN_TW = 20;/.test(ps) && /steps: \{ L: HP\(\{ wf: 21,/.test(ps) && /light: \{ spm: 158,/.test(ps)); }
+      check('TQ13e руки и темп бега (8.2.21, сборка 133): четыре положения −19/16/83/25, 1/22/81/22, −26/7/82/8, −45/11/71/15; поворот плечевого пояса ±20°; сгиб запястья при беге 21°; темп 158 шагов в минуту', /\{ sf: -19, sa: 16, el: 83, fr: 25 \},\s*\{ sf: 1, sa: 22, el: 81, fr: 22 \},\s*\{ sf: -26, sa: 7, el: 82, fr: 8 \},\s*\{ sf: -45, sa: 11, el: 71, fr: 15 \}/.test(ps) && /const RUN_TW = 20;/.test(ps) && /steps: \{ L: HP\(\{ wf: 21,/.test(ps) && /light: \{ spm: 158,/.test(ps));
+      check('TQ13f приседания (8.2.22, сборка 134): верх 180/0/1/−10/0/2/19/167, середина 92/33/21/−13/−14/41/3/149, низ 59/36/35/−20/−28/83/−4/161; стопы 22 см, носки 10°, колени наружу 10°; положения рассчитываются при запуске (sqInit в initPoses)', /\{ kn: 180, sh: 0, ln: 1, pt: -10, hd: 0, a: 2, c: 19, el: 167 \},\s*\{ kn: 92, sh: 33, ln: 21, pt: -13, hd: -14, a: 41, c: 3, el: 149 \},\s*\{ kn: 59, sh: 36, ln: 35, pt: -20, hd: -28, a: 83, c: -4, el: 161 \}/.test(ps) && /const SQ_FEET = \{ w: 22, toe: 10, ko: 10 \};/.test(ps) && /function initPoses\(b\) \{ sqInit\(b\);/.test(ps)); }
     check('TQ13b модель model.js: подпись «SLTB», заголовок с костями и системой кистей; кисти с пальцами (8.2.18): 76 костей, пять пальцев по три кости и пястные, без костей варежки и её сетки, вершины кистей — с handFrom', bin.slice(0, 4).toString() === 'SLTB' && (() => { const n = bin.readUInt32LE(4), h = JSON.parse(bin.slice(8, 8 + n).toString()), names = new Set(h.bones.map(x => x.n));
       const fing = ['L', 'R'].every(s => [1, 2, 3, 4, 5].every(f => [1, 2, 3].every(k => names.has(`finger${f}-${k}.${s}`))) && [1, 2, 3, 4].every(k => names.has(`metacarpal${k}.${s}`)));
       return h.bones.length === 76 && fing && !h.bones.some(x => /^fing\d/.test(x.n)) && !!h.hands.L && !!h.arrays['hi.pos'] && !h.arrays['mitB.pos'] && h.handFrom > 0 && h.handFrom < h.arrays['hi.pos'][2] / 3; })()); }
