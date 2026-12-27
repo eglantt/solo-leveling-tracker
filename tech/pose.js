@@ -68,6 +68,10 @@ function pushInit(b, trunkPts) {
 // a — рука вперёд (0° — вниз, 90° — параллельно полу), c — в сторону (+) / внутрь (−), el — угол в локте; правая рука — зеркально.
 // Между положениями — монотонная кривая (без «перелёта»), вниз и вверх по одному пути; таз и корпус рассчитываются при запуске (sqInit)
 const SQUAT = { T: [1.2, 0.2, 0.8, 0.3] };
+// подъём ключиц (8.2.24, по снимкам с замером плеча, решение пользователя): кожа верха плеча в модели привязана к плечевой кости и при подъёме руки
+// проседает — шея над плечами «удлиняется»; ключица поднимается вместе с рукой (значения больше анатомических 10–15° — из-за привязки кожи)
+const CLAV = { squat: 40, pullHang: 50, pullTop: 6, press: 40 };   // приседания — при руке вперёд на 90° (доля a / 90, не больше 1,3); подтягивания — вис / верх; пресс — во всех фазах
+const clavUp = (b, e) => { b.B('clavicle.L').quaternion.copy(Q(Z, e)); b.B('clavicle.R').quaternion.copy(Q(Z, -e)); b.upd(); };
 const SQ_KEYS = [
   { kn: 180, sh: 0, ln: 1, pt: -10, nk: 0, hh: 0, a: 2, c: 19, el: 167 },
   { kn: 92, sh: 33, ln: 21, pt: -13, nk: -6, hh: -2, a: 41, c: 3, el: 149 },
@@ -139,7 +143,7 @@ function sqNeck(b, k) { ['neck01', 'neck02', 'neck03'].forEach((n, i) => b.B(n).
 function sqInit(b) { SQ_D = SQ_KEYS.map(k => sqSolveKey(b, k)); b.reset(); }
 function squatPose(b, s) {
   const k = {}; for (const f of SQ_F) k[f] = mono3([SQ_D[0][f], SQ_D[1][f], SQ_D[2][f]], Math.max(0, Math.min(1, s)));
-  sqBase(b, k.rr, k.pt, k.hy, k.hz); sqNeck(b, k); sqLegs(b); sqArms(b, k);
+  sqBase(b, k.rr, k.pt, k.hy, k.hz); sqNeck(b, k); sqLegs(b); clavUp(b, CLAV.squat * Math.max(0, Math.min(1.3, k.a / 90))); sqArms(b, k);
 }
 
 // ---------- 3. Пресс: внизу поясница прижата к полу (таз подкручен), грудной отдел скруглён — лопатки над полом;
@@ -169,6 +173,7 @@ const PRESS_C = { a: 17.5, fl0: 10, ft0: 34.58, fn0: 10, fl1: 20, ft1: 49.58, fn
 function pressPose(b, s) {
   const c = PRESS_C, se = 1 - (1 - s) * (1 - s);   // грудной отдел сгибается с начала подъёма
   pressAt(b, lerp(-c.a, c.Pt, s), lerp(c.fl0, c.fl1, s), lerp(c.ft0, c.ft1, se), lerp(c.fn0, c.fn1, se));
+  clavUp(b, CLAV.press);   // 8.2.24: руки за головой во всех фазах
   const qh = b.wq('head'), hm = b.B('head').matrixWorld, hf = Z.clone().applyQuaternion(qh), hu = Y.clone().applyQuaternion(qh);
   for (const sd of ['L', 'R']) {
     const sg = sideOf(sd), hs = X.clone().applyQuaternion(qh).multiplyScalar(sg), W = V(sg * 0.05, 0.075, -0.105).applyMatrix4(hm);
@@ -184,7 +189,7 @@ function pullPose(b, s) {
   b.reset();
   const gz = PULL.gz, Wy = BAR.y - 0.045, lb = lerp(2, 12, s);
   rootAt(b, Q(X, -lb), b.restPos[0].clone());
-  for (const sd of ['L', 'R']) b.B('clavicle.' + sd).quaternion.copy(Q(Z, sideOf(sd) * lerp(16, 6, s)));
+  for (const sd of ['L', 'R']) b.B('clavicle.' + sd).quaternion.copy(Q(Z, sideOf(sd) * lerp(CLAV.pullHang, CLAV.pullTop, s)));   // до 8.2.24 — 16 / 6
   neckFlex(b, lerp(0, -12, s)); b.upd();
   const reach = (b.len.upper + b.len.fore) * 0.995, Sm = mid(b, 'upperarm01.L', 'upperarm01.R'), sx = Math.abs(b.wp('upperarm01.L').x);
   const shHang = Wy - Math.sqrt(Math.max(0.01, reach * reach - (gz - sx) * (gz - sx)));
