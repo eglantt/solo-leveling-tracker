@@ -145,6 +145,37 @@ function makeEnv(opts) {
     env.log.length = 0; await env.nav().all(); await sleep(50);
     check('S8 фоновая докачка заменённых — мимо HTTP-кэша', env.log.some(l => l.url.endsWith(LAST.files[1].slice(1))) && env.log.filter(l => ALL.some(u => l.url.endsWith(u.slice(1)))).every(l => l.cacheMode === 'reload'), env.log.filter(l => /rune_|sphere_|box_/.test(l.url)).map(l => l.url.replace(BASE, '') + ':' + l.cacheMode).join(', '));
   }
+  // S9 (v8.2.26): техника — своё хранилище TECH_CACHE; обычное обновление его не трогает; отпечатки файлов техники
+  { const TV = code.match(/TECH_VERSION = '([^']+)'/)[1], TECH = 'solo-leveling-tech-' + TV, crypto = require('crypto');
+    const TFILES = vm.runInNewContext('(' + code.match(/const TECH_FILES = (\[[\s\S]*?\]);/)[1] + ')');
+    const FP = JSON.parse(fs.readFileSync(path.join(__dirname, 'tech-files.json'), 'utf-8'));
+    const now = Object.fromEntries(TFILES.map(u => { const f = u.replace('./tech/', ''); return [f, crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, '..', 'tech', f))).digest('hex')]; }));
+    if (process.argv.includes('--tech-fp')) console.log(JSON.stringify(now, null, 2));
+    const changed = TFILES.map(u => u.replace('./tech/', '')).filter(f => FP.files[f] !== now[f]);
+    check('S9 отпечатки техники: номер в sw.js совпадает с tests/tech-files.json, файлы техники не изменены без нового номера', FP.version === TV && changed.length === 0,
+      FP.version === TV && changed.length === 0 ? '' : FP.version !== TV ? `TECH_VERSION ${TV}, в tech-files.json ${FP.version} — обнови отпечатки` : 'изменены: ' + changed.join(', ') + ' — подними TECH_VERSION и обнови tests/tech-files.json');
+    // запрос файла техники — в TECH_CACHE, мимо HTTP-кэша; второй раз — без сети
+    env = makeEnv({}); env.log.length = 0;
+    let r = await env.get('./tech/pose.js').responded;
+    check('S9 файл техники ложится в хранилище техники, мимо HTTP-кэша', r.ok && env.store.get(TECH)?.has(BASE + 'tech/pose.js') && !env.store.get(APP_NAME)?.has(BASE + 'tech/pose.js') && env.log[0]?.cacheMode === 'reload', JSON.stringify(env.log));
+    env.log.length = 0; r = await env.get('./tech/pose.js').responded;
+    check('S9 повторный запрос техники — из хранилища, без сети', r.ok && env.log.length === 0);
+    // обычное обновление: старый кэш каркаса удаляется, хранилище техники того же номера — остаётся; старое хранилище техники — удаляется
+    env = makeEnv({ offline: true });
+    env.store.set('solo-leveling-app-v8-2-25', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
+    env.store.set('solo-leveling-tech-t0', new Map([[BASE + 'tech/pose.js', new Response('old-tech')]]));
+    env.store.set(TECH, new Map(TFILES.map(u => [new URL(u, BASE).href, new Response('cur:' + u)])));
+    await env.fire('activate').all();
+    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v8-2-25') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
+    r = await env.get('./tech/model.js').responded;
+    check('S9 сразу после обновления, без сети: техника открывается из хранилища', r.ok && (await r.text()) === 'cur:./tech/model.js');
+    // фоновая докачка — в хранилище техники, мимо HTTP-кэша, недостающие только
+    env = makeEnv({ delay: u => u.includes('/items') ? 1 : 0 });
+    env.store.set(TECH, new Map([[BASE + 'tech/three.min.js', new Response('have')]]));
+    await env.nav().all(); await sleep(30);
+    const tl = env.log.filter(l => l.url.includes('/tech/'));
+    check('S9 фоновая докачка техники: 5 недостающих файлов, в хранилище техники, мимо HTTP-кэша', tl.length === TFILES.length - 1 && tl.every(l => l.cacheMode === 'reload') && env.store.get(TECH).size === TFILES.length, tl.map(l => l.url.replace(BASE, '') + ':' + l.cacheMode).join(', '));
+  }
   // S7: провал каркаса — install падает (старый воркер остаётся, повтор при следующей проверке)
   env = makeEnv({ missing: ['./manifest.json'] });
   let failed = false; try { await env.fire('install').all(); } catch (e) { failed = true; }

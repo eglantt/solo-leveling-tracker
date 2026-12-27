@@ -161,6 +161,7 @@ function pressAt(b, P, fl, ft, fn) {
   b.reset();
   const q = Q(X, -90 + P), off = V(0, 0, 0.115 * Math.cos(P * D2R)).applyQuaternion(q);
   rootAt(b, q, b.restPos[0].clone()); const h = b.wp('root'); b.moveRoot(off.clone().sub(h));
+  if (PRESS_HZ != null) { const H = mid(b, 'upperleg01.L', 'upperleg01.R'); b.moveRoot(V(0, 0, PRESS_HZ - H.z)); }   // 8.2.26: таз на месте
   const w = [fl * 0.55, fl * 0.45, ft * 0.30, ft * 0.35, ft * 0.35];
   SPINE.forEach((n, i) => b.B(n).quaternion.copy(Q(X, w[i]))); b.upd(); neckFlex(b, fn);
   const legs = () => { for (const sd of ['L', 'R']) { const sg = sideOf(sd); legIK(b, sd, V(sg * 0.12, b.ankleY, 0.50), V(sg * 0.1, 1, 0.3)); b.setWorldQuat('foot.' + sd, new THREE.Quaternion()); } };
@@ -170,6 +171,10 @@ function pressAt(b, P, fl, ft, fn) {
 // числа подобраны заранее (демо 129b): таз подкручен на a°, поясница на полу, ягодицы едва над ним, лопатки ≈ 2 см над полом;
 // fl / ft / fn — сгиб поясницы / грудного отдела / шеи внизу (0) и вверху (1); Pt — наклон корпуса вверху (корпус 70° к полу)
 const PRESS_C = { a: 17.5, fl0: 10, ft0: 34.58, fn0: 10, fl1: 20, ft1: 49.58, fn1: 18, Pt: 22.74 };
+// 8.2.26 (решение пользователя по снимкам сбоку): тазобедренный сустав по горизонтали стоит на месте во всех фазах — там, где он внизу (pressInit);
+// до 8.2.26 таз при подъёме уезжал к пяткам на 10,9 см (поворот вокруг точки корпуса в 11,5 см от таза) — выглядело как скольжение, а не перекат
+let PRESS_HZ = null;
+function pressInit(b) { PRESS_HZ = null; pressPose(b, 0); PRESS_HZ = mid(b, 'upperleg01.L', 'upperleg01.R').z; b.reset(); }
 function pressPose(b, s) {
   const c = PRESS_C, se = 1 - (1 - s) * (1 - s);   // грудной отдел сгибается с начала подъёма
   pressAt(b, lerp(-c.a, c.Pt, s), lerp(c.fl0, c.fl1, s), lerp(c.ft0, c.ft1, se), lerp(c.fn0, c.fn1, se));
@@ -370,7 +375,7 @@ const EX = {
   press: { name: 'Пресс', cam: { c: [0, 0.38, -0.2], d: 3.9, el: 8 }, sh: [0, -0.2, 0.36, 0.95], fl: -0.2 },
   steps: { name: 'Бег', cam: { c: [0, 0.9, 0], d: 4.5, el: 6 }, sh: [0, 0, 0.38, 0.45], fl: 0, run: true },
 };
-function initPoses(b) { sqInit(b); pushInit(b, x => x.trunkMinY()); runInit(b); pullHandsInit(b); }
+function initPoses(b) { sqInit(b); pressInit(b); pushInit(b, x => x.trunkMinY()); runInit(b); pullHandsInit(b); }
 function pose(b, ex, t) {
   b.headS = 0.92;   // голова −8% (решение пользователя)
   if (ex === 'pushups') pushPose(b, lerp(PUSH.aTop, PUSH.aBot, cyc(PUSH.T, t)));

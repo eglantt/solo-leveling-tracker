@@ -1,13 +1,15 @@
 // ============================================================================
 // Service Worker — SLDT
 //
-// Два кэша (с v6.5.32):
+// Три кэша (два — с v6.5.32, третий — с v8.2.26):
 //  • APP_CACHE    — каркас: страница, манифест, иконки приложения. Версия
 //                   CACHE_VERSION бампается на КАЖДОМ релизе.
 //  • ASSETS_CACHE — иконки предметов и шрифты (~14 МБ). Версия ASSETS_VERSION
 //                   бампается ТОЛЬКО когда меняется содержимое уже
 //                   существующей иконки или шрифта. Обычное обновление этот
 //                   кэш не трогает.
+//  • TECH_CACHE   — техника выполнения, tech/ (≈1,5 МБ; с v8.2.26). Версия
+//                   TECH_VERSION бампается ТОЛЬКО когда меняется файл техники.
 //
 // Установка качает только каркас (несколько файлов, мимо HTTP-кэша) — новый
 // воркер встаёт за секунды. Страница (навигация) — network-first с таймаутом:
@@ -16,10 +18,16 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v8-2-25';
+const CACHE_VERSION = 'v8-2-26';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
+// v8.2.26: техника выполнения — своё хранилище со своим номером. TECH_VERSION поднимается ТОЛЬКО когда меняется
+// хотя бы один файл из TECH_FILES (позы, модель, окно) — тогда все шесть скачиваются заново один раз; обычное
+// обновление технику не трогает. Изменил файл техники — подними TECH_VERSION и обнови отпечатки в tests/tech-files.json
+// (проверка S9 упадёт, если забыть).
+const TECH_VERSION = 't1';
+const TECH_CACHE = `solo-leveling-tech-${TECH_VERSION}`;
 const NAV_TIMEOUT_MS = 3500;
 
 // Замена отдельных иконок (с v8.2.2; журнал — с v8.2.3): файл заменяется под тем же именем, а воркер
@@ -249,8 +257,8 @@ const ASSET_FILES = [
   './fonts/exo-2-latin-700-normal.woff2'
 ];
 
-// v8.2.0: техника выполнения — скрипты и модель (≈ 1,5 МБ). Это код Системы, а не иконки: лежит в кэше каркаса
-// (обновляется с каждым релизом), но не в установке — докачивается в фоне, как иконки, чтобы окно открывалось и без сети.
+// v8.2.0: техника выполнения — скрипты и модель (≈ 1,5 МБ). Не в установке — докачивается в фоне, как иконки, чтобы окно
+// открывалось и без сети. С v8.2.26 — в своём хранилище TECH_CACHE (до 8.2.26 — в кэше каркаса, скачивалась с каждым релизом).
 const TECH_FILES = [
   './tech/three.min.js',
   './tech/model.js',
@@ -262,6 +270,10 @@ const TECH_FILES = [
 
 function isAssetPath(pathname) {
   return pathname.includes('/icons/items/') || pathname.includes('/icons/items-s/') || pathname.includes('/fonts/');   // v7.1.8: + маленькие копии
+}
+
+function isTechPath(pathname) {
+  return pathname.includes('/tech/');
 }
 
 function isCacheable(response) {
@@ -283,7 +295,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== APP_CACHE && key !== ASSETS_CACHE)
+          .filter((key) => key !== APP_CACHE && key !== ASSETS_CACHE && key !== TECH_CACHE)
           .map((key) => caches.delete(key))
       )
     ).then(refreshAssetsOnce).then(() => self.clients.claim())
@@ -314,7 +326,8 @@ async function cacheFirst(request, cacheName) {
   const cached = await cache.match(request);
   if (cached) return cached;
   try {
-    const response = await fetch(assetRequest(request));
+    // файлы техники — мимо HTTP-кэша браузера: в новое хранилище не должна лечь прежняя копия
+    const response = await fetch(cacheName === TECH_CACHE ? new Request(request, { cache: 'reload' }) : assetRequest(request));
     if (isCacheable(response)) cache.put(request, response.clone());
     return response;
   } catch (err) {
@@ -367,12 +380,12 @@ function prefetchAssetsOnce() {
   if (assetsPrefetchStarted) return Promise.resolve();
   assetsPrefetchStarted = true;
   return (async () => {
-    const app = await caches.open(APP_CACHE);
+    const tech = await caches.open(TECH_CACHE);
     for (const url of TECH_FILES) {
       try {
-        if (await app.match(url)) continue;
-        const response = await fetch(url);
-        if (isCacheable(response)) await app.put(url, response);
+        if (await tech.match(url)) continue;
+        const response = await fetch(new Request(url, { cache: 'reload' }));
+        if (isCacheable(response)) await tech.put(url, response);
       } catch (err) { /* следующая попытка — при следующем запуске воркера */ }
     }
     const cache = await caches.open(ASSETS_CACHE);
@@ -397,5 +410,5 @@ self.addEventListener('fetch', (event) => {
     event.waitUntil(prefetchAssetsOnce());
     return;
   }
-  event.respondWith(cacheFirst(request, isAssetPath(url.pathname) ? ASSETS_CACHE : APP_CACHE));
+  event.respondWith(cacheFirst(request, isAssetPath(url.pathname) ? ASSETS_CACHE : isTechPath(url.pathname) ? TECH_CACHE : APP_CACHE));
 });
