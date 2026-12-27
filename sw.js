@@ -18,7 +18,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v8-2-28';
+const CACHE_VERSION = 'v8-2-29';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -26,7 +26,7 @@ const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
 // хотя бы один файл из TECH_FILES (позы, модель, окно) — тогда все шесть скачиваются заново один раз; обычное
 // обновление технику не трогает. Изменил файл техники — подними TECH_VERSION и обнови отпечатки в tests/tech-files.json
 // (проверка S9 упадёт, если забыть).
-const TECH_VERSION = 't3';
+const TECH_VERSION = 't4';
 const TECH_CACHE = `solo-leveling-tech-${TECH_VERSION}`;
 const NAV_TIMEOUT_MS = 3500;
 

@@ -1,11 +1,11 @@
 {
-  "version": "t3",
+  "version": "t4",
   "note": "Отпечатки файлов техники (SHA-256) для TECH_VERSION. Изменил файл tech/ — подними TECH_VERSION в sw.js и обнови этот файл (node tests/sw.test.js --tech-fp печатает новые).",
   "files": {
     "three.min.js": "53eb00cffafb68ac58e449f1564545408344a62cc799eeec31005c69a582bffc",
-    "model.js": "64a891e2930c1816bb827513df8f61e7db35f7c8f6758f75838691ed6980bd24",
+    "model.js": "4e2b22d770659c1bffe3dc5bcbf2a165ae378b488129bc128a527281caaefa40",
     "body.js": "d7aa041984882da71ea7f3da2d1c88219f5e42a0c454989263892dc7bf4ffbab",
-    "pose.js": "2c7dcf8a9c4faa62d618d4e6212c13f46031408a295bcbd53dbe7820ad5e5ddd",
+    "pose.js": "27038f432cfb11a5946c0e6f2d96b122139ca7a2513cd98bed4b484ea72b53d8",
     "view.js": "1b86b18f7cfff79d9149cd61ee17b338c58aaf9f80f90971088a302818693240",
     "tech.js": "1b8791c28604139041bf134b81153ab3c5c544b517d8bec32240d371dcff3b14"
   }
