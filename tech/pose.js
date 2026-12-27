@@ -161,7 +161,7 @@ function pressAt(b, P, fl, ft, fn) {
   b.reset();
   const q = Q(X, -90 + P), off = V(0, 0, 0.115 * Math.cos(P * D2R)).applyQuaternion(q);
   rootAt(b, q, b.restPos[0].clone()); const h = b.wp('root'); b.moveRoot(off.clone().sub(h));
-  if (PRESS_HZ != null) { const H = mid(b, 'upperleg01.L', 'upperleg01.R'); b.moveRoot(V(0, 0, PRESS_HZ - H.z)); }   // 8.2.26: таз на месте
+  if (PRESS_HZ != null) { const H = mid(b, 'upperleg01.L', 'upperleg01.R'); b.moveRoot(V(0, 0, PRESS_HZ + pressDz(P) - H.z)); }   // 8.2.27: таз — по перекату
   const w = [fl * 0.55, fl * 0.45, ft * 0.30, ft * 0.35, ft * 0.35];
   SPINE.forEach((n, i) => b.B(n).quaternion.copy(Q(X, w[i]))); b.upd(); neckFlex(b, fn);
   const legs = () => { for (const sd of ['L', 'R']) { const sg = sideOf(sd); legIK(b, sd, V(sg * 0.12, b.ankleY, 0.50), V(sg * 0.1, 1, 0.3)); b.setWorldQuat('foot.' + sd, new THREE.Quaternion()); } };
@@ -171,10 +171,36 @@ function pressAt(b, P, fl, ft, fn) {
 // числа подобраны заранее (демо 129b): таз подкручен на a°, поясница на полу, ягодицы едва над ним, лопатки ≈ 2 см над полом;
 // fl / ft / fn — сгиб поясницы / грудного отдела / шеи внизу (0) и вверху (1); Pt — наклон корпуса вверху (корпус 70° к полу)
 const PRESS_C = { a: 17.5, fl0: 10, ft0: 34.58, fn0: 10, fl1: 20, ft1: 49.58, fn1: 18, Pt: 22.74 };
-// 8.2.26 (решение пользователя по снимкам сбоку): тазобедренный сустав по горизонтали стоит на месте во всех фазах — там, где он внизу (pressInit);
-// до 8.2.26 таз при подъёме уезжал к пяткам на 10,9 см (поворот вокруг точки корпуса в 11,5 см от таза) — выглядело как скольжение, а не перекат
-let PRESS_HZ = null;
-function pressInit(b) { PRESS_HZ = null; pressPose(b, 0); PRESS_HZ = mid(b, 'upperleg01.L', 'upperleg01.R').z; b.reset(); }
+// 8.2.27 (решение пользователя по снимкам сбоку): перекат на ягодицах без проскальзывания — опора переходит с крестца на седалищные бугры,
+// точка тела, касающаяся пола, в каждый миг стоит на месте; таз при этом сам продвигается к стопам (≈ 6 см к верху).
+// Путь таза считается по фигуре при запуске сцены (pressInit): шаг подъёма → точка касания сдвинулась по полу на d → таз сдвигается на −d.
+// До 8.2.25 таз уезжал к пяткам на 10,9 см (тело проскальзывало вперёд — «скольжение»), в 8.2.26 стоял на месте (проскальзывание назад — «пробуксовка»).
+let PRESS_HZ = null, PRESS_ROLL = null, PRESS_DZ = 0;
+// зона опоры при перекате (по положению в покое): ягодицы, крестец и поясница
+const ZR = (x, y, z) => y > 0.70 && y < 1.12 && z < 0.0 && Math.abs(x) < 0.16;
+function pressDz(P) {
+  const T = PRESS_ROLL; if (!T) return PRESS_DZ;
+  if (P <= T[0][0]) return T[0][1];
+  for (let i = 1; i < T.length; i++) if (P <= T[i][0]) { const a = T[i - 1], c = T[i], f = (P - a[0]) / ((c[0] - a[0]) || 1); return a[1] + (c[1] - a[1]) * f; }
+  return T[T.length - 1][1];
+}
+function pressInit(b) {
+  PRESS_HZ = null; PRESS_ROLL = null; PRESS_DZ = 0;
+  pressPose(b, 0); PRESS_HZ = mid(b, 'upperleg01.L', 'upperleg01.R').z;
+  const c = PRESS_C, N = 120, T = [[-c.a, 0]];
+  for (let k = 0; k < N; k++) {
+    // точки у опоры (до 1,5 см над нижней, ±3 см вдоль тела): их сдвиг по полу за шаг, приведённый к высоте пола, — проскальзывание
+    pressPose(b, k / N); const lo = b.zoneLow('pR', ZR), near = [];
+    for (const i of b.zn.pR) { const q = b.ptWorld(i); if (q.y < lo.y + 0.015 && Math.abs(q.z - lo.z) < 0.03) near.push([i, q.y - lo.y, q.z]); }
+    pressPose(b, (k + 1) / N);
+    let n = 0, sh = 0, sd = 0, shh = 0, shd = 0;
+    for (const [i, h, z] of near) { const d = b.ptWorld(i).z - z; n++; sh += h; sd += d; shh += h * h; shd += h * d; }
+    const den = n * shh - sh * sh, slope = n > 1 && den > 1e-9 ? (n * shd - sh * sd) / den : 0;
+    PRESS_DZ -= (sd - slope * sh) / n;   // сдвиг у самого пола — обратно тазом
+    T.push([lerp(-c.a, c.Pt, (k + 1) / N), PRESS_DZ]);
+  }
+  PRESS_ROLL = T; PRESS_DZ = 0; b.reset();
+}
 function pressPose(b, s) {
   const c = PRESS_C, se = 1 - (1 - s) * (1 - s);   // грудной отдел сгибается с начала подъёма
   pressAt(b, lerp(-c.a, c.Pt, s), lerp(c.fl0, c.fl1, s), lerp(c.ft0, c.ft1, se), lerp(c.fn0, c.fn1, se));

@@ -167,6 +167,18 @@ class Body {
       if (Y < mn) mn = Y; }
     return mn;
   }
+  // 8.2.27: самая низкая точка зоны — её номер и положение; положение точки поверхности по номеру
+  zoneLow(key, fn) {
+    this.zoneMinY(key, fn); let lo = null;
+    for (const k of this.zn[key]) { const p = this.ptWorld(k); if (!lo || p.y < lo.y) lo = { k, y: p.y, z: p.z }; }
+    return lo;
+  }
+  ptWorld(k) {
+    const d = data().pt, m = this.skin(), x = d.pos[k * 3], y = d.pos[k * 3 + 1], z = d.pos[k * 3 + 2], r = new THREE.Vector3();
+    for (let j = 0; j < 4; j++) { const w = d.sw[k * 4 + j] / 255; if (!w) continue; const o = d.si[k * 4 + j] * 16;
+      r.x += w * (m[o] * x + m[o + 4] * y + m[o + 8] * z + m[o + 12]); r.y += w * (m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13]); r.z += w * (m[o + 2] * x + m[o + 6] * y + m[o + 10] * z + m[o + 14]); }
+    return r;
+  }
   moveRoot(delta) { this.B('root').position.add(delta); this.upd(); }
   skin() { this.skel.update(); return this.skel.boneMatrices; }
 }
