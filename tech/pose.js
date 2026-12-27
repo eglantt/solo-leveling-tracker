@@ -64,17 +64,17 @@ function pushInit(b, trunkPts) {
 
 // ---------- 2. Приседания: три положения по сборке пользователя 134 (8.2.22) — верх / середина / низ ----------
 // kn — угол в колене (180° — нога прямая), sh — наклон голени вперёд, ln — наклон корпуса вперёд (от середины тазобедренных к шее),
-// pt — таз относительно корпуса (+ отклячить / − подкрутить), hd — голова относительно корпуса (+ вниз / − вверх),
+// pt — таз относительно корпуса (+ отклячить / − подкрутить), nk — шея (шейные позвонки, + вниз / − вверх), hh — голова относительно шеи (+ вниз / − вверх) (8.2.23),
 // a — рука вперёд (0° — вниз, 90° — параллельно полу), c — в сторону (+) / внутрь (−), el — угол в локте; правая рука — зеркально.
 // Между положениями — монотонная кривая (без «перелёта»), вниз и вверх по одному пути; таз и корпус рассчитываются при запуске (sqInit)
 const SQUAT = { T: [1.2, 0.2, 0.8, 0.3] };
 const SQ_KEYS = [
-  { kn: 180, sh: 0, ln: 1, pt: -10, hd: 0, a: 2, c: 19, el: 167 },
-  { kn: 92, sh: 33, ln: 21, pt: -13, hd: -14, a: 41, c: 3, el: 149 },
-  { kn: 59, sh: 36, ln: 35, pt: -20, hd: -28, a: 83, c: -4, el: 161 },
+  { kn: 180, sh: 0, ln: 1, pt: -10, nk: 0, hh: 0, a: 2, c: 19, el: 167 },
+  { kn: 92, sh: 33, ln: 21, pt: -13, nk: -6, hh: -2, a: 41, c: 3, el: 149 },
+  { kn: 59, sh: 36, ln: 35, pt: -20, nk: -12, hh: -3, a: 83, c: -4, el: 161 },
 ];
 const SQ_FEET = { w: 22, toe: 10, ko: 10 };   // ширина между щиколотками (см), разворот носков, разведение коленей наружу (°)
-const SQ_F = ['rr', 'pt', 'hy', 'hz', 'hd', 'a', 'c', 'el'];
+const SQ_F = ['rr', 'pt', 'hy', 'hz', 'nk', 'hh', 'a', 'c', 'el'];
 let SQ_D = null;
 function mono3(y, s) {   // монотонная кубическая кривая через (0, y0), (0,5, y1), (1, y2)
   const h = 0.5, d0 = (y[1] - y[0]) / h, d1 = (y[2] - y[1]) / h, m1 = d0 * d1 > 0 ? 2 * d0 * d1 / (d0 + d1) : 0;
@@ -132,12 +132,14 @@ function sqSolveKey(b, k) {   // положение → поворот корп�
   let a = -85 * D2R, c = 85 * D2R; const up = at(c).sh > at(a).sh;
   for (let i = 0; i < 44; i++) { const m = (a + c) / 2; ((at(m).sh < k.sh) === up) ? a = m : c = m; }
   const o = at((a + c) / 2);
-  return { rr, pt: k.pt, hy: o.hy, hz: o.hz, hd: k.hd, a: k.a, c: k.c, el: k.el };
+  return { rr, pt: k.pt, hy: o.hy, hz: o.hz, nk: k.nk, hh: k.hh, a: k.a, c: k.c, el: k.el };
 }
+// шея и голова раздельно (8.2.23, вариант Б): шейные позвонки — nk (доли 0,4 / 0,33 / 0,27), сустав «голова — шея» — hh; до 8.2.23 — общий наклон hd по neckFlex
+function sqNeck(b, k) { ['neck01', 'neck02', 'neck03'].forEach((n, i) => b.B(n).quaternion.copy(Q(X, k.nk * [0.4, 0.33, 0.27][i]))); b.B('head').quaternion.copy(Q(X, k.hh)); b.upd(); }
 function sqInit(b) { SQ_D = SQ_KEYS.map(k => sqSolveKey(b, k)); b.reset(); }
 function squatPose(b, s) {
   const k = {}; for (const f of SQ_F) k[f] = mono3([SQ_D[0][f], SQ_D[1][f], SQ_D[2][f]], Math.max(0, Math.min(1, s)));
-  sqBase(b, k.rr, k.pt, k.hy, k.hz); neckFlex(b, k.hd); sqLegs(b); sqArms(b, k);
+  sqBase(b, k.rr, k.pt, k.hy, k.hz); sqNeck(b, k); sqLegs(b); sqArms(b, k);
 }
 
 // ---------- 3. Пресс: внизу поясница прижата к полу (таз подкручен), грудной отдел скруглён — лопатки над полом;
