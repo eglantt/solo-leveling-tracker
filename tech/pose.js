@@ -215,22 +215,51 @@ function pressPose(b, s) {
 
 // ---------- 4. Подтягивания: перекладина в воздухе, прямой хват ----------
 const BAR = { y: 2.30, z: 0.03, r: 0.016, len: 1.25 };   // перекладина ⌀ 3,2 см (8.2.18; было 4 см)
-const PULL = { T: [1.0, 0.3, 1.4, 0.3], dz: 0.02, gz: 0.29 };   // gz — хват (кисть от середины), dz — начальное положение кисти (окончательное — pullHands)
+const PULL = { T: [1.0, 0.3, 1.4, 0.3], dz: 0.02, gz: 0.30 };   // gz — хват (центр запястья от середины; с v8.2.28 — 60 см между запястьями, было 58), dz — начальное положение кисти (окончательное — pullHands)
+// v8.2.28 — сборка пользователя 135a (редактор — демо 135a): три положения — вис / середина / верх, между ними монотонная кривая, вниз и вверх по одному пути.
+// lb — наклон корпуса назад (ноги вперёд), bz — плечи позади перекладины, см, hd — голова относительно корпуса (+ вниз);
+// hf — бедро вперёд от линии корпуса, kn — угол в колене (180 — прямая), ft — угол голень — стопа (90 — под прямым углом; 135 = голеностоп +45°),
+// fr — разворот стопы (носок наружу +), fi — стопа на ребро (подошва наружу +), kg / ag — между центрами коленей / щиколоток, см; ew — локти: в стороны 0° / вперёд 90°
+// до 8.2.28: ноги прямые 8° вперёд, стопа 153° (голеностоп +63° — пятки торчали назад), колени 22 см, локти 11°, хват 58 см
+const PULL_KEYS = [
+  { lb: 2, bz: 0, hd: 0, hf: 5, kn: 172, ft: 135, fr: 8, fi: 0, kg: 20, ag: 20, ew: -11 },
+  { lb: 7, bz: 14, hd: -6, hf: 1, kn: 172, ft: 135, fr: 8, fi: 0, kg: 20, ag: 20, ew: 59 },
+  { lb: 12, bz: 16, hd: -12, hf: -4, kn: 174, ft: 135, fr: 8, fi: 0, kg: 20, ag: 20, ew: 49 },
+];
+const PU_F = ['lb', 'bz', 'hd', 'hf', 'kn', 'ft', 'fr', 'fi', 'kg', 'ag', 'ew'];
+let PU_POLE = 0;   // направление локтя (полюс armIK) в текущем кадре — его же берёт pullHands
+const pullPole = sg => V(sg * Math.cos(PU_POLE * D2R), -0.45, Math.sin(PU_POLE * D2R)).normalize();
+function puLegs(b, k) {
+  const rq = Q(X, -k.lb);
+  for (const sd of ['L', 'R']) {
+    const sg = sideOf(sd), H = b.wp('upperleg01.' + sd);
+    const l1 = b.wp('lowerleg01.' + sd).distanceTo(H), l2 = b.wp('foot.' + sd).distanceTo(b.wp('lowerleg01.' + sd));
+    const fit = (d, from, len, x) => { const dx = Math.max(-0.95, Math.min(0.95, (x - from.x) / len)), r = Math.hypot(d.y, d.z) || 1, f = Math.sqrt(1 - dx * dx) / r; return V(dx, d.y * f, d.z * f); };
+    const t0 = V(0, -Math.cos(k.hf * D2R), Math.sin(k.hf * D2R)).applyQuaternion(rq);
+    const d1 = fit(t0, H, l1, sg * k.kg / 200), K = H.clone().addScaledVector(d1, l1);
+    const d2 = fit(d1.clone().applyAxisAngle(X, (180 - k.kn) * D2R), K, l2, sg * k.ag / 200);
+    legDirs(b, sd, d1, d2);
+    // стопа: сгиб в голеностопе, разворот вокруг оси голени, на ребро — вокруг оси стопы
+    const up = d2.clone().negate(), fd = d2.clone().applyAxisAngle(X, -(180 - k.ft) * D2R).applyAxisAngle(up, sg * k.fr * D2R);
+    b.aim('foot.' + sd, fd, b.footRest[sd]);
+    if (k.fi) b.setWorldQuat('foot.' + sd, Q(fd, sg * k.fi).multiply(b.wq('foot.' + sd)));
+  }
+}
 function pullPose(b, s) {
-  b.reset();
-  const gz = PULL.gz, Wy = BAR.y - 0.045, lb = lerp(2, 12, s);
-  rootAt(b, Q(X, -lb), b.restPos[0].clone());
+  b.reset(); s = Math.max(0, Math.min(1, s));
+  const k = {}; for (const f of PU_F) k[f] = mono3(PULL_KEYS.map(o => o[f]), s);
+  PU_POLE = k.ew;
+  const gz = PULL.gz, Wy = BAR.y - 0.045;
+  rootAt(b, Q(X, -k.lb), b.restPos[0].clone());
   for (const sd of ['L', 'R']) b.B('clavicle.' + sd).quaternion.copy(Q(Z, sideOf(sd) * lerp(CLAV.pullHang, CLAV.pullTop, s)));   // до 8.2.24 — 16 / 6
-  neckFlex(b, lerp(0, -12, s)); b.upd();
+  neckFlex(b, k.hd); b.upd();
   const reach = (b.len.upper + b.len.fore) * 0.995, Sm = mid(b, 'upperarm01.L', 'upperarm01.R'), sx = Math.abs(b.wp('upperarm01.L').x);
   const shHang = Wy - Math.sqrt(Math.max(0.01, reach * reach - (gz - sx) * (gz - sx)));
-  const target = V(0, lerp(shHang, BAR.y - 0.12, s), lerp(-0.01, -0.13, s));
-  b.moveRoot(target.sub(Sm));
-  const legD = V(0, -Math.cos(8 * D2R), Math.sin(8 * D2R));
+  b.moveRoot(V(0, lerp(shHang, BAR.y - 0.12, s), -k.bz / 100).sub(Sm));
+  puLegs(b, k);
   for (const sd of ['L', 'R']) {
     const sg = sideOf(sd);
-    legDirs(b, sd, legD, legD); b.aim('foot.' + sd, V(0, -0.82, 0.57), b.footRest[sd]);
-    armIK(b, sd, V(sg * gz, Wy, BAR.z - 0.02 - PULL.dz), V(sg, -0.45, 0.2).normalize());
+    armIK(b, sd, V(sg * gz, Wy, BAR.z - 0.02 - PULL.dz), pullPole(sg));
     b.hand(sd, V(0, 1, 0.12), V(sg, 0, 0));
   }
 }
@@ -353,7 +382,7 @@ function pullHands(b) {
   b.moveRoot(V(0, -dy, 0));
   for (const s of ['L', 'R']) {
     const sg = sideOf(s), W = b.wp('wrist.' + s);
-    armIK(b, s, V(W.x, W.y, BAR.z - BAR.r - PG.dz[s]), V(sg, -0.45, 0.2).normalize());
+    armIK(b, s, V(W.x, W.y, BAR.z - BAR.r - PG.dz[s]), pullPole(sg));
     b.hand(s, V(0, 1, 0.12), V(sg, 0, 0)); b.wrist(s, Object.assign({}, handP('pullups', s), { wd: handP('pullups', s).wd + PG.wd[s] }));
   }
 }
