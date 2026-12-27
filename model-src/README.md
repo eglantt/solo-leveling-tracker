@@ -19,8 +19,12 @@
   - `smooth_seam.py` — срастить кисть с предплечьем (после `widen_head.py`): сглаживание формы и плавный переход весов костей в полосе ±3,5 см у запястья: `python3 smooth_seam.py in.json cur_model.json hands_body.json`.
   - Порядок сборки сетки: `gen_hands.py` → `smooth_face.py` (90) → `widen_head.py` (1.12) → `smooth_seam.py` → `pack_hands.py` / `export_master.py`.
   - `export_master.py` — собрать мастер-модель: `python3 export_master.py cur_model.json hands.json hands_body.json ../master`.
+  - `crotch_weights.py` (28.12.2026, к 8.2.29) — пах: часть веса кожи промежности с таза (spine05) — на оба бедра, «вариант 2, сглажено сильно» (A = 0,75, разглаживание 10 проходов по соседям сетки; 376 вершин) — чтобы в глубоком приседе кожа не свисала между ног: `python3 crotch_weights.py ../master/sldt_figure_master.json ../master/sldt_figure_master.json`.
+  - `master_glb.py` — пересобрать `sldt_figure_master.glb` из `sldt_figure_master.json` после правки мастер-модели скриптом: `python3 master_glb.py ../master/sldt_figure_master.json ../master/sldt_figure_master.glb`.
   - `pack_model.py` — собрать `tech/model.js` приложения из мастер-модели (с 8.2.18): `python3 pack_model.py ../master/sldt_figure_master.json cur_model.json tech/model.js`; из `cur_model.json` (распакованный `mitten-8.2.17/model.js`) берутся точки поверхности тела для кадра, пола и спины — их кости переводятся на новый скелет.
+  - Правки мастер-модели после 8.2.18: `crotch_weights.py` (8.2.29) → `master_glb.py` → `pack_model.py`.
   - Полный порядок: `dump_model.js` (`mitten-8.2.17/model.js` → `cur_model.json`) → `gen_hands.py` → `smooth_face.py` (90) → `widen_head.py` (1.12) → `smooth_seam.py` → `export_master.py` → `pack_model.py`.
+- `demo-134a/` — исходники демо 134a (редактор приседаний на фигуре 8.2.28 с исправленным пахом: шея и голова раздельно, время фаз); страница собирается как демо 134: `head134a.html` + скрипты `three.min.js`, `model.js` (собранный из мастер-модели), `body.js`, `pose134a.js`, `view.js`, `app134a.js`.
 - `demo-132/` — исходник демо 132 (редактор позы кисти): `app.js` и сборщик `build.py` (пути к файлам внутри сборщика — рабочие, поправить под свою папку). Готовые демо — `demo/demo_132_hands.html`, `demo_132a_hands.html`, `demo_132b_hands.html` (последнее — по нему пользователь прислал сборку для 8.2.18).
 
 ## Пальцы в демо 132 (упрощённо)
