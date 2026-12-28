@@ -13,7 +13,7 @@ function sync() {
   [...$('#pcs').children].forEach((b, i) => { const on = !!(S.m & 1 << ORD[i]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.body.className = S.t + (document.body.classList.contains('panel') ? ' panel' : '');
   $('#app').style.maxWidth = S.w ? S.w + 'px' : ''; $('#app').style.maxHeight = S.w ? '780px' : '';
-  $('#out').textContent = 'Сборка 136b — тема: ' + label('t') + '; металл: ' + label('k') + '; контур: ' + label('r') + '; яркость кромок: ' + label('b') + '; надето: ' + (ORD.filter(i => S.m & 1 << i).map(i => PN[i]).join(', ') || 'ничего') + '.';
+  $('#out').textContent = 'Сборка 136c — тема: ' + label('t') + '; металл: ' + label('k') + '; контур: ' + label('r') + '; яркость кромок: ' + label('b') + '; надето: ' + (ORD.filter(i => S.m & 1 << i).map(i => PN[i]).join(', ') || 'ничего') + '.';
   if (G) G.apply();
 }
 document.querySelectorAll('[data-o]').forEach(r => OPT[r.dataset.o].forEach(o => { const b = document.createElement('button'); b.textContent = o[1]; b.onclick = () => { S[r.dataset.o] = o[0]; sync(); }; r.append(b); }));
@@ -55,11 +55,18 @@ const aMat = new THREE.ShaderMaterial({ side: THREE.FrontSide, uniforms: { uT: {
 // изнанка — отдельно и на 5 см дальше от глаза: не протыкает наружную сторону тёмными пятнами
 const kMat = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uK: { value: new THREE.Color(0.008, 0.007, 0.011) } }, vertexShader: 'void main(){ vec3 p=(modelViewMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*vec4(p*(1.0+0.05/length(p)),1.0); }', fragmentShader: 'uniform vec3 uK; void main(){ gl_FragColor=vec4(uK,1.0); }' });
 const _l = new THREE.MeshBasicMaterial({ color: 0xb873ff }), hMat = new THREE.MeshBasicMaterial({ color: 0x9a33ff, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false });
-const eMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uC: aMat.uniforms.uC, uR: aMat.uniforms.uR, uL: aMat.uniforms.uL, uM: aMat.uniforms.uM, uP: { value: 0 }, uQ: { value: 1 } },
-  vertexShader: 'attribute float ln; varying float vL; uniform float uP; varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vV=-mv.xyz; vN=normalize(normalMatrix*normal); vL=ln; vP=position; gl_Position=projectionMatrix*vec4(mv.xyz*(1.0+uP/length(mv.xyz)),1.0); }',
-  fragmentShader: `uniform vec3 uC; uniform float uR; uniform float uL; uniform float uQ; uniform float uM; varying float vL; varying vec3 vN; varying vec3 vV; varying vec3 vP;
-void main(){ vec3 n=normalize(vN),v=normalize(vV); if(!gl_FrontFacing) n=-n; vec3 L1=normalize(vec3(0.12,0.8,0.62)); float l=max(dot(n,L1),0.0), sp=pow(max(dot(reflect(-L1,n),v),0.0),24.0);
- float g=0.5+0.5*sin(vP.y*61.0+sin(vP.x*47.0+vP.z*39.0)*1.7); vec3 c=vec3(0.082,0.079,0.090)*uM*(0.5+1.0*l)*(0.85+0.25*g)+uC*sp*0.12;
+// потёртости достроенных пластин: облачность и царапины, плитка 14 см
+const wear = (() => { const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = '#787878'; x.fillRect(0, 0, n, n); const at = (px, py, f) => { for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) { x.save(); x.translate(px + dx, py + dy); f(); x.restore(); } };
+  for (let i = 0; i < 70; i++) { const q = 18 + r() * 46, l = r() > .5, k = .05 + r() * .09, px = r() * n, py = r() * n; at(px, py, () => { const g = x.createRadialGradient(0, 0, 0, 0, 0, q); g.addColorStop(0, l ? `rgba(255,255,255,${k})` : `rgba(0,0,0,${k * 1.3})`); g.addColorStop(1, l ? 'rgba(255,255,255,0)' : 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-q, -q, 2 * q, 2 * q); }); }
+  for (let i = 0; i < 26; i++) { const px = r() * n, py = r() * n, an = r() * 6.283, L = 8 + r() * 26, b = (r() - .5) * 9, w = .8 + r() * 1.1; at(px, py, () => { x.rotate(an); for (const [o, col] of [[1.1, 'rgba(235,235,240,.34)'], [0, 'rgba(0,0,0,.55)']]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(-L / 2, o); x.quadraticCurveTo(0, b + o, L / 2, o); x.stroke(); } }); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; })();
+const eMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uW: { value: wear }, uC: aMat.uniforms.uC, uR: aMat.uniforms.uR, uL: aMat.uniforms.uL, uM: aMat.uniforms.uM, uP: { value: 0 }, uQ: { value: 1 }, uY: { value: 0 } },
+  vertexShader: 'attribute float ln; attribute vec4 eu; varying vec4 vU; varying float vL; uniform float uP; varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vV=-mv.xyz; vN=normalize(normalMatrix*normal); vL=ln; vU=eu; vP=position; gl_Position=projectionMatrix*vec4(mv.xyz*(1.0+uP/length(mv.xyz)),1.0); }',
+  fragmentShader: `uniform sampler2D uW; varying vec4 vU; uniform vec3 uC; uniform float uR; uniform float uL; uniform float uQ; uniform float uM; varying float vL; varying vec3 vN; varying vec3 vV; varying vec3 vP; uniform float uY;
+void main(){ if(vU.y<uY) discard; vec3 n=normalize(vN),v=normalize(vV); if(!gl_FrontFacing) n=-n; vec3 L1=normalize(vec3(0.12,0.8,0.62)); float l=max(dot(n,L1),0.0), sp=pow(max(dot(reflect(-L1,n),v),0.0),24.0);
+ float w=texture2D(uW,vU.xy/0.14).r; vec3 c=vec3(0.195,0.190,0.205)*uM*(0.42+0.85*l)*(0.25+2.6*w*w)+uC*sp*0.16*(0.3+1.4*w);
+ c*=mix(0.42,1.0,uQ); vec2 q0=vec2((fract(vU.z/0.065)-0.5)*0.065,vU.w-0.0115); float rd=length(q0), aa=fwidth(rd)+1e-5, rv=1.0-smoothstep(0.0022-aa,0.0022+aa,rd); c*=1.0-0.55*(1.0-smoothstep(0.0022,0.0040+aa,rd)); c=mix(c,vec3(0.30,0.28,0.33)*(0.35+0.75*smoothstep(-0.002,0.002,q0.x*0.4-q0.y))*(0.5+l),rv);
  float e=smoothstep(0.55,0.72,vL)*uQ, h=uQ*smoothstep(0.0,1.0,vL); c=mix(c,vec3(0.72,0.36,0.98)*(0.45+0.55*uL),e); c+=uC*h*h*0.22*uL;
  c+=uC*pow(1.0-max(dot(n,v),0.0),3.2)*uR*0.34; if(!gl_FrontFacing) c*=0.12; gl_FragColor=vec4(c,1.0);}` });
 let AS = null;
@@ -71,20 +78,24 @@ function build() {
   for (let i = 0; i < q.length; i += 3) { const k = (q[i] + 32768) * 4294967296 + (q[i+1] + 32768) * 65536 + q[i+2] + 32768, l = mp.get(k); l ? l.push(i) : mp.set(k, [i]); }
   for (const l of mp.values()) if (l.length > 1) for (const i of l) { let x = 0, y = 0, z = 0; const lim = Math.abs(pos[i]) < .012 && pos[i+1] > .72 && pos[i+1] < 1.46 ? -.3 : .45;
     for (const j of l) if (cp[i]*cp[j]+cp[i+1]*cp[j+1]+cp[i+2]*cp[j+2] > lim) { x += cp[j]; y += cp[j+1]; z += cp[j+2]; } const L = Math.hypot(x, y, z) || 1; na[i] = x/L; na[i+1] = y/L; na[i+2] = z/L; }
-  const a = new Float32Array(n * 4), b3 = new Float32Array(n * 3); for (let i = 0; i < n; i++) { for (let j = 0; j < 4; j++) a[i*4+j] = uv[i*6+j] / 65535; b3[i*3] = uv[i*6+4] / 65535; b3[i*3+1] = uv[i*6+5] / 65535; b3[i*3+2] = vs[i] / 255; }
+  const a = new Float32Array(n * 4), b3 = new Float32Array(n * 3); for (let i = 0; i < n; i++) { for (let j = 0; j < 4; j++) a[i*4+j] = uv[i*6+j] / 65535; b3[i*3] = uv[i*6+4] / 65535; b3[i*3+1] = uv[i*6+5] / 65535; b3[i*3+2] = vs[i] / 200; }
   g0.setAttribute('uA', new THREE.BufferAttribute(a, 4)); g0.setAttribute('uB', new THREE.BufferAttribute(b3, 3));
   const ep = Float32Array.from(new Int16Array(buf(A.epos)), v => v * 1e-4), ei = new Uint16Array(buf(A.eidx)), ec = new Uint8Array(buf(A.epc)), el = Float32Array.from(new Uint8Array(buf(A.eln)), v => v / 255);
-  const e0 = new THREE.BufferGeometry(); e0.setAttribute('position', new THREE.BufferAttribute(ep, 3)); e0.setAttribute('ln', new THREE.BufferAttribute(el, 1)); e0.setIndex(new THREE.BufferAttribute(ei, 1)); e0.computeVertexNormals();
+  const e0 = new THREE.BufferGeometry(); e0.setAttribute('position', new THREE.BufferAttribute(ep, 3)); e0.setAttribute('ln', new THREE.BufferAttribute(el, 1)); e0.setAttribute('eu', new THREE.BufferAttribute(Float32Array.from(new Int16Array(buf(A.euv)), v => v * 1e-4), 4)); e0.setIndex(new THREE.BufferAttribute(ei, 1)); e0.computeVertexNormals();
+  { const N = e0.attributes.normal.array, c = N.slice(), mp = new Map(); for (let i = 0; i < ep.length; i += 3) { const k = Math.round(ep[i] * 1e4) + ',' + Math.round(ep[i+1] * 1e4) + ',' + Math.round(ep[i+2] * 1e4), o = mp.get(k); if (o === undefined) { mp.set(k, i); continue; } if (c[i]*c[o]+c[i+1]*c[o+1]+c[i+2]*c[o+2] < .5) continue; let x = c[i]+c[o], y = c[i+1]+c[o+1], z = c[i+2]+c[o+2]; const L = Math.hypot(x, y, z); x /= L; y /= L; z /= L; N[i] = N[o] = x; N[i+1] = N[o+1] = y; N[i+2] = N[o+2] = z; } }   // шов пластины по кругу
   const cut = (g, ix, pc, k, names, mat) => { const i = []; for (let t = 0; t < pc.length; t++) if (pc[t] === k) i.push(ix[t*3], ix[t*3+1], ix[t*3+2]); const r = new THREE.BufferGeometry(); for (const a of names) r.setAttribute(a, g.attributes[a]); r.setIndex(i); const m = new THREE.Mesh(r, mat); scene.add(m); return m; };
-  AS = []; for (let k = 0; k < 4; k++) { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); const o = { m, e: null }; if (k !== 1) o.e = cut(e0, ei, ec, k, ['position', 'normal', 'ln'], eMat.clone()); if (o.e) for (const u of ['uC', 'uR', 'uL', 'uM']) o.e.material.uniforms[u] = aMat.uniforms[u]; AS.push(o); }
+  AS = []; for (let k = 0; k < 4; k++) { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); const o = { m, e: null }; if (k !== 1) o.e = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); if (o.e) for (const u of ['uC', 'uR', 'uL', 'uM']) o.e.material.uniforms[u] = aMat.uniforms[u]; AS.push(o); }
+  // обрезки на стыках: видны, только когда надеты обе соседние части; кромки среза — когда соседней нет
+  AS.x = [[4, 0, 1], [9, 0, 1], [5, 1, 3], [7, 1, 3], [10, 1, 2]].map(([k, p, r]) => { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); return { m, on: o => o(p) && o(r) }; })
+    .concat([[5, 1, 3], [6, 1, 0]].map(([k, p, r]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM']) m.material.uniforms[u] = aMat.uniforms[u]; return { m, on: o => o(p) && !o(r) }; }), [(() => { const m = cut(e0, ei, ec, 8, ['position', 'normal', 'ln', 'eu'], (() => { const q = AS[2].e.material.clone(); for (const u of ['uC', 'uR', 'uL', 'uM', 'uP', 'uQ', 'uW']) q.uniforms[u] = AS[2].e.material.uniforms[u]; return q; })()); return { m, on: o => o(1) && o(2) }; })()]);
   return AS;
 }
 let az = 28, el = 6, dirty = true, hold = 0, view = 'all';
 const VW = { all: ['Целиком', .92, 1.04, .52], head: ['Голова', 1.57, .27, .27], tor: ['Торс', 1.13, .5, .5], leg: ['Ноги', .36, .44, .4] };
 function apply() {
   build(); const on = i => !!(S.m & 1 << i);
-  AS.forEach((o, i) => { o.m.visible = on(i); if (o.e) { o.e.visible = on(i); o.e.material.uniforms.uP.value = on(1) ? .05 : 0; o.e.material.uniforms.uQ.value = on(1) ? 0 : 1; } });
-  const hid = [on(0), on(1), on(2), on(3), on(1) || on(2), on(1) || on(3), on(0) && on(1)];
+  AS.forEach((o, i) => { o.m.visible = on(i); if (o.e) { o.e.visible = on(i); o.e.material.uniforms.uP.value = on(1) ? .05 : 0; o.e.material.uniforms.uQ.value = on(1) ? 0 : 1; if (i === 2) o.e.material.uniforms.uY.value = on(1) ? .05 : 0; } });
+  AS.x.forEach(q => { q.m.visible = q.on(on); }); const hid = [on(0), on(1), on(2), on(3), on(1) || on(2), on(1) || on(3), on(0) && on(1)];
   bodyM.forEach((m, i) => { m.visible = !hid[i]; }); aMat.uniforms.uR.value = S.r; aMat.uniforms.uL.value = S.b; aMat.uniforms.uM.value = S.k; dirty = true;
 }
 function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; }
