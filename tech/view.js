@@ -10,9 +10,9 @@ const { EX, pose, floorShift, initPoses, BAR, cycleBox, fitView, frameC, ORBIT_P
 
 THREE.ColorManagement.enabled = false;
 const BG = 0x03080f, HOLD_MS = 10000, TAN_V = Math.tan(15 * Math.PI / 180);
-// нижняя граница камеры при повороте пальцем (8.2.31, решение пользователя): у отжиманий и пресса — 2° над горизонтом, у остальных — 5° ниже;
-// страховка для всех — камера не ниже 0,1 м над полом (пол не исчезает)
-const EL_MIN = { pushups: 2, press: 2 }, EL_LOW = -5, EL_MAX = 70, FLOOR_GAP = 0.1;
+// нижняя граница камеры при повороте пальцем (8.2.32, решение пользователя): у отжиманий и пресса — до 0,1 м над полом (только FLOOR_GAP),
+// у остальных — 5° ниже горизонта (EL_LOW); для всех камера не ниже 0,1 м над полом (пол не исчезает). В 8.2.31 у отжиманий и пресса было 2°.
+const EL_MIN = { pushups: -90, press: -90 }, EL_LOW = -5, EL_MAX = 70, FLOOR_GAP = 0.1;
 // цвет состояния: обычный — голубой, Бремя Аномалии — красный, испытание ранга — золото
 const TINT = { blue: 0x40c0ff, red: 0xff5555, gold: 0xffd34d };
 const VS = `#include <common>

@@ -189,7 +189,7 @@ function pressDz(P) {
 // ключ PRESS_CACHE, метка — номер техники TECH_ID (обязан совпадать с TECH_VERSION в sw.js — проверка TQ13j; номер меняется при любой
 // правке файлов tech/ — проверка S9), поэтому устаревшая таблица после обновления не используется; запомнить нельзя — считается каждый раз, как раньше.
 // Полный расчёт — ≈ 1,6 с на компьютере и несколько секунд на телефоне при первом открытии техники; с таблицей — сцена ≈ 0,1 с.
-const TECH_ID = 't6', PRESS_CACHE = 'sl_tech_press_roll';
+const TECH_ID = 't7', PRESS_CACHE = 'sl_tech_press_roll';
 function pressCacheGet(hz) {
   try { const c = JSON.parse(self.localStorage.getItem(PRESS_CACHE));
     if (c && c.id === TECH_ID && c.hz === hz && Array.isArray(c.t) && c.t.length > 1 && c.t.every(p => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]))) return c.t;

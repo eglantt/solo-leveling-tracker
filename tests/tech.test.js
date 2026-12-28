@@ -38,7 +38,7 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
 (async () => {
   // TQ1 версия
   { const w = fresh();
-    check('TQ1 версия 8.2.31 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.31' && /v8\.2\.31/.test(w.document.title));
+    check('TQ1 версия 8.2.32 (APP_VERSION и заголовок)', E(w, 'APP_VERSION') === '8.2.32' && /v8\.2\.32/.test(w.document.title));
     // TQ2 разметка окна
     const o = ov(w), hd = o && o.querySelector('.status-header'), cl = o && o.querySelector('.close-status');
     check('TQ2 окно: заголовок «ТЕХНИКА ВЫПОЛНЕНИЯ», поле, «Загрузка...», кнопка «ЗАКРЫТЬ»; кнопок ракурса нет',
@@ -118,8 +118,8 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
     const list = (sw.match(/const TECH_FILES = \[([\s\S]*?)\];/) || [])[1] || '', files = [...list.matchAll(/'\.\/(tech\/[^']+)'/g)].map(m => m[1]);
     const core = (sw.match(/const CORE_FILES = \[([\s\S]*?)\];/) || [])[1] || '';
     const need = ['tech/three.min.js', 'tech/model.js', 'tech/body.js', 'tech/pose.js', 'tech/view.js', 'tech/tech.js'];
-    check('TQ13 sw.js: TECH_FILES — все файлы модуля, существуют, не в установке (CORE_FILES); CACHE_VERSION v8-2-31',
-      need.every(f => files.includes(f) && fs.existsSync(path.join(ROOT, f))) && files.length === need.length && !/tech\//.test(core) && /CACHE_VERSION = 'v8-2-31'/.test(sw), JSON.stringify(files));
+    check('TQ13 sw.js: TECH_FILES — все файлы модуля, существуют, не в установке (CORE_FILES); CACHE_VERSION v8-2-32',
+      need.every(f => files.includes(f) && fs.existsSync(path.join(ROOT, f))) && files.length === need.length && !/tech\//.test(core) && /CACHE_VERSION = 'v8-2-32'/.test(sw), JSON.stringify(files));
     check('TQ13a лицензия three.js (MIT) рядом с файлом; three.min.js — r182 с пометкой @license', /MIT License/.test(fs.readFileSync(path.join(ROOT, 'tech/LICENSE-three.txt'), 'utf-8')) && /@license[\s\S]{0,200}MIT/.test(fs.readFileSync(path.join(ROOT, 'tech/three.min.js'), 'utf-8').slice(0, 400)));
     const mj = fs.readFileSync(path.join(ROOT, 'tech/model.js'), 'utf-8'), bin = Buffer.from((mj.match(/self\.SL_BODY = "([A-Za-z0-9+\/=]+)";/) || [])[1] || '', 'base64');
     // TQ13c: из файла (file://) модули и fetch не грузятся — техника подключается только обычными скриптами
@@ -136,9 +136,9 @@ const tapName = (w, id) => w.document.querySelector(`.quest-item[data-id="${id}"
       { const swt = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8'), tv = (swt.match(/const TECH_VERSION = '([^']+)'/) || [])[1], ti = (ps.match(/const TECH_ID = '([^']+)'/) || [])[1];
         check('TQ13j перекат пресса (8.2.30): путь таза запоминается на устройстве до следующего обновления техники — метка TECH_ID совпадает с TECH_VERSION в sw.js, таблица берётся только при той же метке и том же положении таза, запись и чтение — в try (без хранилища — расчёт каждый раз)', !!tv && tv === ti && /PRESS_CACHE = 'sl_tech_press_roll'/.test(ps) && /c\.id === TECH_ID && c\.hz === hz/.test(ps) && /const got = pressCacheGet\(PRESS_HZ\);\s*if \(got\) \{ PRESS_ROLL = got; b\.reset\(\); return; \}/.test(ps) && /b\.reset\(\); pressCachePut\(PRESS_HZ, T\);/.test(ps) && /function pressCacheGet\(hz\) \{\s*try \{/.test(ps) && /function pressCachePut\(hz, t\) \{ try \{/.test(ps), 'TECH_VERSION ' + tv + ', TECH_ID ' + ti); } }
     { const vw = fs.readFileSync(path.join(__dirname, '..', 'tech', 'view.js'), 'utf8'), ps2 = fs.readFileSync(path.join(__dirname, '..', 'tech', 'pose.js'), 'utf8');
-      check('TQ13k облёт (8.2.31): у отжиманий, пресса, приседаний и подтягиваний камера вращается вокруг неподвижной точки (orbitPivot, запоминается с меткой TECH_ID), бег — прежний кадр; нижняя граница — 2° у отжиманий и пресса, −5° у остальных, камера не ниже 0,1 м над полом',
+      check('TQ13k облёт (8.2.31): у отжиманий, пресса, приседаний и подтягиваний камера вращается вокруг неподвижной точки (orbitPivot, запоминается с меткой TECH_ID), бег — прежний кадр; нижняя граница — у отжиманий и пресса только 0,1 м над полом (8.2.32), −5° у остальных, камера не ниже 0,1 м над полом',
         /const ORBIT_PIVOT = \{ pushups: true, squats: true, press: true, pullups: true \};/.test(ps2) && /function orbitPivot\(bx, tanV, aspect\)/.test(ps2)
-        && /const EL_MIN = \{ pushups: 2, press: 2 \}, EL_LOW = -5, EL_MAX = 70, FLOOR_GAP = 0\.1;/.test(vw) && /this\.el = Math\.max\(this\.elMin\(\), Math\.min\(EL_MAX,/.test(vw)
+        && /const EL_MIN = \{ pushups: -90, press: -90 \}, EL_LOW = -5, EL_MAX = 70, FLOOR_GAP = 0\.1;/.test(vw) && /this\.el = Math\.max\(this\.elMin\(\), Math\.min\(EL_MAX,/.test(vw)
         && /if \(this\.el < this\.elMin\(\)\) this\.el = this\.elMin\(\);/.test(vw) && /\(FLOOR_GAP - C\.y\) \/ dist/.test(vw) && /if \(box\.orbit\.C\) C = box\.orbit\.C;/.test(vw)
         && /const ORBIT_CACHE = 'sl_tech_orbit';/.test(vw) && /c\.id === NS\.TECH_ID/.test(vw) && /function orbitPut\(k, q\) \{ try \{/.test(vw) && !/-5, Math\.min\(70,/.test(vw)); }
     check('TQ13b модель model.js: подпись «SLTB», заголовок с костями и системой кистей; кисти с пальцами (8.2.18): 76 костей, пять пальцев по три кости и пястные, без костей варежки и её сетки, вершины кистей — с handFrom', bin.slice(0, 4).toString() === 'SLTB' && (() => { const n = bin.readUInt32LE(4), h = JSON.parse(bin.slice(8, 8 + n).toString()), names = new Set(h.bones.map(x => x.n));
