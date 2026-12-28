@@ -185,9 +185,23 @@ function pressDz(P) {
   for (let i = 1; i < T.length; i++) if (P <= T[i][0]) { const a = T[i - 1], c = T[i], f = (P - a[0]) / ((c[0] - a[0]) || 1); return a[1] + (c[1] - a[1]) * f; }
   return T[T.length - 1][1];
 }
+// 8.2.30: путь таза считается полностью один раз и запоминается на устройстве до следующего обновления техники —
+// ключ PRESS_CACHE, метка — номер техники TECH_ID (обязан совпадать с TECH_VERSION в sw.js — проверка TQ13j; номер меняется при любой
+// правке файлов tech/ — проверка S9), поэтому устаревшая таблица после обновления не используется; запомнить нельзя — считается каждый раз, как раньше.
+// Полный расчёт — ≈ 1,6 с на компьютере и несколько секунд на телефоне при первом открытии техники; с таблицей — сцена ≈ 0,1 с.
+const TECH_ID = 't5', PRESS_CACHE = 'sl_tech_press_roll';
+function pressCacheGet(hz) {
+  try { const c = JSON.parse(self.localStorage.getItem(PRESS_CACHE));
+    if (c && c.id === TECH_ID && c.hz === hz && Array.isArray(c.t) && c.t.length > 1 && c.t.every(p => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]))) return c.t;
+  } catch (e) {}
+  return null;
+}
+function pressCachePut(hz, t) { try { self.localStorage.setItem(PRESS_CACHE, JSON.stringify({ id: TECH_ID, hz, t })); } catch (e) {} }
 function pressInit(b) {
   PRESS_HZ = null; PRESS_ROLL = null; PRESS_DZ = 0;
   pressPose(b, 0); PRESS_HZ = mid(b, 'upperleg01.L', 'upperleg01.R').z;
+  const got = pressCacheGet(PRESS_HZ);
+  if (got) { PRESS_ROLL = got; b.reset(); return; }
   const c = PRESS_C, N = 120, T = [[-c.a, 0]];
   for (let k = 0; k < N; k++) {
     // точки у опоры (до 1,5 см над нижней, ±3 см вдоль тела): их сдвиг по полу за шаг, приведённый к высоте пола, — проскальзывание
@@ -200,7 +214,7 @@ function pressInit(b) {
     PRESS_DZ -= (sd - slope * sh) / n;   // сдвиг у самого пола — обратно тазом
     T.push([lerp(-c.a, c.Pt, (k + 1) / N), PRESS_DZ]);
   }
-  PRESS_ROLL = T; PRESS_DZ = 0; b.reset();
+  PRESS_ROLL = T; PRESS_DZ = 0; b.reset(); pressCachePut(PRESS_HZ, T);
 }
 function pressPose(b, s) {
   const c = PRESS_C, se = 1 - (1 - s) * (1 - s);   // грудной отдел сгибается с начала подъёма
