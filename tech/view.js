@@ -1,15 +1,18 @@
 // Система: техника выполнения (8.2.0) — сцена three.js: тёмный силуэт с подсветкой по краю, сетка Системы, тень, перекладина.
 // Камера сама ездит вокруг фигуры; пальцем фигуру можно повернуть — после этого 10 с стоит, затем плавно продолжает объезд.
-// Кадр — по точкам поверхности фигуры за весь цикл: фигура целиком в окне с полем ≈ 6,5%, при объезде расстояние не «дышит».
+// Кадр — по точкам поверхности фигуры за весь цикл: фигура целиком в окне с полем ≈ 6,5%, при объезде расстояние не «дышит»; у силовых упражнений (8.2.31) камера вращается вокруг неподвижной точки.
 (function () {
 'use strict';
 const NS = self.SLTech = self.SLTech || {};
 const THREE = self.THREE;
 const { Body, data } = NS;
-const { EX, pose, floorShift, initPoses, BAR, cycleBox, fitView, frameC } = NS;
+const { EX, pose, floorShift, initPoses, BAR, cycleBox, fitView, frameC, ORBIT_PIVOT, orbitPivot } = NS;
 
 THREE.ColorManagement.enabled = false;
 const BG = 0x03080f, HOLD_MS = 10000, TAN_V = Math.tan(15 * Math.PI / 180);
+// нижняя граница камеры при повороте пальцем (8.2.31, решение пользователя): у отжиманий и пресса — 2° над горизонтом, у остальных — 5° ниже;
+// страховка для всех — камера не ниже 0,1 м над полом (пол не исчезает)
+const EL_MIN = { pushups: 2, press: 2 }, EL_LOW = -5, EL_MAX = 70, FLOOR_GAP = 0.1;
 // цвет состояния: обычный — голубой, Бремя Аномалии — красный, испытание ранга — золото
 const TINT = { blue: 0x40c0ff, red: 0xff5555, gold: 0xffd34d };
 const VS = `#include <common>
@@ -55,6 +58,16 @@ function geoOf(m) {
   g.computeVertexNormals(); return g;
 }
 
+// запомненный расчёт облёта (8.2.31): ключ ORBIT_CACHE, метка — номер техники TECH_ID (как у переката пресса); испорчено или нет доступа — расчёт заново
+const ORBIT_CACHE = 'sl_tech_orbit';
+function orbitAll() { try { const c = JSON.parse(self.localStorage.getItem(ORBIT_CACHE)); if (c && c.id === NS.TECH_ID && c.v && typeof c.v === 'object') return c.v; } catch (e) {} return {}; }
+function orbitGet(k) {
+  const q = orbitAll()[k];
+  if (!q || !Array.isArray(q.C) || q.C.length !== 3 || !q.C.every(isFinite) || !(q.dist > 0.5 && q.dist < 30)) return null;
+  return { orbit: { key: k.split('|')[1], dist: q.dist, C: new THREE.Vector3(q.C[0], q.C[1], q.C[2]) } };
+}
+function orbitPut(k, q) { try { const v = orbitAll(); v[k] = { C: [q.C.x, q.C.y, q.C.z], dist: q.dist }; self.localStorage.setItem(ORBIT_CACHE, JSON.stringify({ id: NS.TECH_ID, v })); } catch (e) {} }
+
 class View {
   constructor(host) {
     const T0 = performance.now();
@@ -74,7 +87,7 @@ class View {
     this.dark = darkMat();
     { const o = new THREE.SkinnedMesh(geoOf(D.hi), this.dark); o.bind(this.body.skel, new THREE.Matrix4()); o.frustumCulled = false; this.scene.add(o); }   // тело с кистями — одной сеткой
     this.bar = new THREE.Mesh(new THREE.CylinderGeometry(BAR.r, BAR.r, BAR.len, 20, 1).rotateZ(Math.PI / 2), this.dark); this.bar.position.set(0, BAR.y, BAR.z); this.scene.add(this.bar);
-    this.bindDrag(); this.resize(); this.set(this.ex, this.tint); this.tScene = performance.now() - T1;
+    View.orb = View.orb || {}; this.bindDrag(); this.resize(); this.set(this.ex, this.tint); this.tScene = performance.now() - T1;
   }
   set(ex, tint) {
     if (ex && EX[ex]) this.ex = ex;
@@ -88,7 +101,7 @@ class View {
   bindDrag() {
     const el = this.renderer.domElement; let pt = null; el.style.touchAction = 'none';
     this.onDown = e => { pt = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { el.setPointerCapture(e.pointerId); } catch (err) {} this.drag = true; };
-    this.onMove = e => { if (!pt || e.pointerId !== pt.id) return; this.az -= (e.clientX - pt.x) * 0.45; this.el = Math.max(-5, Math.min(70, this.el + (e.clientY - pt.y) * 0.3)); pt.x = e.clientX; pt.y = e.clientY; };
+    this.onMove = e => { if (!pt || e.pointerId !== pt.id) return; this.az -= (e.clientX - pt.x) * 0.45; this.el = Math.max(this.elMin(), Math.min(EL_MAX, this.el + (e.clientY - pt.y) * 0.3)); pt.x = e.clientX; pt.y = e.clientY; };
     this.onUp = e => { if (!pt || e.pointerId !== pt.id) return; pt = null; this.drag = false; this.idleAt = performance.now(); };
     el.addEventListener('pointerdown', this.onDown); el.addEventListener('pointermove', this.onMove); el.addEventListener('pointerup', this.onUp); el.addEventListener('pointercancel', this.onUp);
   }
@@ -98,24 +111,39 @@ class View {
   }
   // заранее (до первого кадра): точки фигуры за цикл и расстояние камеры для объезда — наибольшее по 12 × 4 ракурсам
   prep() {
-    const box = cycleBox(this.body, this.ex), key = this.cam.aspect.toFixed(3);
+    const key = this.cam.aspect.toFixed(3);
+    if (ORBIT_PIVOT[this.ex]) {   // неподвижная точка облёта — один раз на устройстве (до следующего обновления техники и при той же форме окна)
+      const k = this.ex + '|' + key, m = View.orb;
+      if (m[k]) return m[k];
+      const got = orbitGet(k); if (got) return (m[k] = got);
+      const q = orbitPivot(cycleBox(this.body, this.ex), TAN_V, this.cam.aspect), o = { orbit: { key, dist: q.dist, C: q.C } };
+      orbitPut(k, q); return (m[k] = o);
+    }
+    const box = cycleBox(this.body, this.ex);
     if (box.orbit && box.orbit.key === key) return box;
     let dm = 0; for (const e of [0, 12, 24, 32]) for (let k = 0; k < 12; k++) dm = Math.max(dm, fitView(box, k * 30, e, TAN_V, this.cam.aspect).dist);
     box.orbit = { key, dist: dm * 1.01 };
     return box;
   }
+  elMin() { const m = EL_MIN[this.ex]; return m == null ? EL_LOW : m; }
   render(t, dt) {
     const now = performance.now(), ex = this.ex;
     if (!this.drag && now - this.idleAt > HOLD_MS) {   // объезд; после поворота пальцем — 10 с на месте, затем плавный разгон ≈ 1 с
       const k = Math.min(1, (now - this.idleAt - HOLD_MS) / 1000), e = k * k * (3 - 2 * k);
       this.az += dt * 15 * e; this.el += (12 + 8 * Math.sin(t * 0.26) - this.el) * Math.min(1, dt * 0.8) * e;
     }
-    const azd = this.az, eld = this.el, box = this.prep();
-    // центр кадра — по сетке ракурсов (15° × 8°) без пересчёта точек в каждом кадре; расстояние — постоянное для объезда; у бега — по корпусу с запасом впереди (frameC)
-    const a = ((azd % 360) + 360) % 360, a0 = Math.floor(a / 15) * 15, ka = (a - a0) / 15, ec = Math.max(-8, Math.min(40, eld)), e0 = Math.floor(ec / 8) * 8, ke = (ec - e0) / 8;
-    const dist = box.orbit.dist, A = azd * Math.PI / 180, E = eld * Math.PI / 180;
-    const g = (aa, ee) => frameC(box, aa % 360, ee, TAN_V, this.cam.aspect, dist), q00 = g(a0, e0), q10 = g(a0 + 15, e0), q01 = g(a0, e0 + 8), q11 = g(a0 + 15, e0 + 8);
-    const C = q00.clone().multiplyScalar((1 - ka) * (1 - ke)).addScaledVector(q10, ka * (1 - ke)).addScaledVector(q01, (1 - ka) * ke).addScaledVector(q11, ka * ke);
+    if (this.el < this.elMin()) this.el = this.elMin();
+    const box = this.prep(), dist = box.orbit.dist;
+    let C;
+    if (box.orbit.C) C = box.orbit.C;   // облёт вокруг неподвижной точки (отжимания, пресс, приседания, подтягивания)
+    else {   // бег: центр кадра — по сетке ракурсов (15° × 8°) без пересчёта точек в каждом кадре; по корпусу с запасом впереди (frameC)
+      const a = ((this.az % 360) + 360) % 360, a0 = Math.floor(a / 15) * 15, ka = (a - a0) / 15, ec = Math.max(-8, Math.min(40, this.el)), e0 = Math.floor(ec / 8) * 8, ke = (ec - e0) / 8;
+      const g = (aa, ee) => frameC(box, aa % 360, ee, TAN_V, this.cam.aspect, dist), q00 = g(a0, e0), q10 = g(a0 + 15, e0), q01 = g(a0, e0 + 8), q11 = g(a0 + 15, e0 + 8);
+      C = q00.clone().multiplyScalar((1 - ka) * (1 - ke)).addScaledVector(q10, ka * (1 - ke)).addScaledVector(q01, (1 - ka) * ke).addScaledVector(q11, ka * ke);
+    }
+    const eg = Math.asin(Math.max(-1, Math.min(1, (FLOOR_GAP - C.y) / dist))) * 180 / Math.PI;   // страховка: камера не ниже 0,1 м над полом
+    if (this.el < eg) this.el = eg;
+    const azd = this.az, eld = this.el, A = azd * Math.PI / 180, E = eld * Math.PI / 180;
     this.cam.position.set(C.x + dist * Math.sin(A) * Math.cos(E), C.y + dist * Math.sin(E), C.z + dist * Math.cos(A) * Math.cos(E)); this.cam.lookAt(C);
     pose(this.body, ex, t);
     this.grid.material.uniforms.uOff.value = floorShift(ex, t);

@@ -189,7 +189,7 @@ function pressDz(P) {
 // ключ PRESS_CACHE, метка — номер техники TECH_ID (обязан совпадать с TECH_VERSION в sw.js — проверка TQ13j; номер меняется при любой
 // правке файлов tech/ — проверка S9), поэтому устаревшая таблица после обновления не используется; запомнить нельзя — считается каждый раз, как раньше.
 // Полный расчёт — ≈ 1,6 с на компьютере и несколько секунд на телефоне при первом открытии техники; с таблицей — сцена ≈ 0,1 с.
-const TECH_ID = 't5', PRESS_CACHE = 'sl_tech_press_roll';
+const TECH_ID = 't6', PRESS_CACHE = 'sl_tech_press_roll';
 function pressCacheGet(hz) {
   try { const c = JSON.parse(self.localStorage.getItem(PRESS_CACHE));
     if (c && c.id === TECH_ID && c.hz === hz && Array.isArray(c.t) && c.t.length > 1 && c.t.every(p => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]))) return c.t;
@@ -536,5 +536,23 @@ function fitView(bx, az, el, tanV, aspect) {
     dist = Math.max(dist, Math.abs(x * r.x + y * r.y + z * r.z) / th - pf, Math.abs(x * u.x + y * u.y + z * u.z) / tv - pf); }
   return (bx.fit[kk] = { C, dist });
 }
-Object.assign(NS, { BAR, EX, initPoses, pose, floorShift, cycleBox, fitView, frameC });
+// облёт вокруг неподвижной точки (8.2.31, решение пользователя — вариант А): у отжиманий, пресса, приседаний и подтягиваний
+// центр кадра не подстраивается под каждый ракурс (переходы между ракурсами давали рывки — фигура плыла по экрану), камера
+// вращается вокруг одной точки — среднего центра по ракурсам; расстояние — наибольшее, при котором фигура целиком в кадре
+// при любом повороте (через 5°) и высоте 0–32°. Бег — прежний кадр по корпусу (frameC).
+const ORBIT_PIVOT = { pushups: true, squats: true, press: true, pullups: true };
+function orbitPivot(bx, tanV, aspect) {
+  const C = V(0, 0, 0); let n = 0;
+  for (const e of [0, 12, 24, 32]) for (let k = 0; k < 12; k++) { C.add(fitView(bx, k * 30, e, tanV, aspect).C); n++; }
+  C.multiplyScalar(1 / n);
+  const tv = tanV * (1 - 2 * FIT_K), th = tv * aspect, P = bx.P; let dist = 0;
+  for (const e of [0, 12, 24, 32]) for (let a = 0; a < 360; a += 5) {
+    const A = a * D2R, E = e * D2R, f = V(-Math.sin(A) * Math.cos(E), -Math.sin(E), -Math.cos(A) * Math.cos(E));
+    const r = new THREE.Vector3().crossVectors(f, Y).normalize(), u = new THREE.Vector3().crossVectors(r, f);
+    for (let i = 0; i < P.length; i += 3) { const x = P[i] - C.x, y = P[i + 1] - C.y, z = P[i + 2] - C.z, pf = x * f.x + y * f.y + z * f.z;
+      const d = Math.max(Math.abs(x * r.x + y * r.y + z * r.z) / th, Math.abs(x * u.x + y * u.y + z * u.z) / tv) - pf; if (d > dist) dist = d; }
+  }
+  return { C, dist };
+}
+Object.assign(NS, { BAR, EX, initPoses, pose, floorShift, cycleBox, fitView, frameC, ORBIT_PIVOT, orbitPivot, TECH_ID });
 })();
