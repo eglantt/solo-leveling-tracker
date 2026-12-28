@@ -1,0 +1,53 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Демо 136b — доспех на фигуре</title>
+<style>
+@font-face{font-family:Orbitron;font-weight:700;src:url(__ORB__) format('woff2')}
+@font-face{font-family:Exo;font-weight:400;src:url(__EXL__) format('woff2')}
+@font-face{font-family:Exo;font-weight:400;src:url(__EXC__) format('woff2');unicode-range:U+0400-045F}
+@font-face{font-family:Exo;font-weight:700;src:url(__EXB__) format('woff2');unicode-range:U+0400-045F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#010409;color:#cfe8ff;font-family:Exo,system-ui,sans-serif;overflow:hidden}
+#wrap{display:flex;height:100%}
+#stage{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;padding:8px}
+#app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#03080f;border:1px solid rgba(64,192,255,.55)}
+body.classic #app{border-radius:12px;border-color:rgba(64,192,255,.3);box-shadow:0 0 6px rgba(64,192,255,.3)}
+body.sys #app{box-shadow:0 0 14px rgba(64,192,255,.3),inset 0 0 22px rgba(64,192,255,.1);outline:1px solid rgba(64,192,255,.18);outline-offset:-6px}
+#cap{padding:14px 54px 8px;text-align:center;font:700 15px Orbitron,Exo;letter-spacing:.08em;color:#d8f1ff}
+body.sys #cap{text-shadow:0 0 8px rgba(64,192,255,.8)}
+#h{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 7px}
+#h canvas{display:block;touch-action:none;position:absolute;inset:0}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9fd8ff}
+#pcs{padding:8px 12px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{font:inherit;font-size:13px;min-height:40px;padding:6px 4px;background:#061a2a;color:#9fd8ff;border:1px solid #1d5c86;border-radius:4px;cursor:pointer}
+body.sys #pcs button{border-radius:0}
+button.on{background:#0e3c5c;color:#fff;border-color:#40c0ff}
+#pcs button.on{background:#2a0e46;border-color:#b84dff}
+button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#gear{position:absolute;right:9px;top:6px;z-index:5;width:40px;height:40px;min-height:0;font-size:20px;display:none}
+#p{width:330px;padding:10px 14px 18px;border-left:1px solid #12324a;overflow:auto;background:#02060c}
+.lb{font-size:13px;color:#9cc3e0;margin:13px 0 5px}
+.row{display:flex;gap:5px}.row button{flex:1}
+.ds{font-size:12px;color:#8fb7d6;line-height:1.4;margin-top:4px}
+#out{font-size:12px;line-height:1.45;color:#cfe8ff;margin-top:8px;user-select:text;overflow-wrap:anywhere}
+@media (max-width:760px){
+ #wrap{flex-direction:column}#stage{padding:0;min-height:0}#gear{display:block}.pc{display:none}
+ #p{display:none;width:100%;height:44%;border-left:0;border-top:1px solid #1d5c86}
+ body.panel #p{display:block}
+}
+</style></head><body class="sys">
+<div id="wrap"><div id="stage"><div id="app"><div id="cap">СНАРЯЖЕНИЕ</div><button id="gear" aria-label="Настройки демо">⚙</button><div id="h"><div id="msg">Загрузка...</div></div><div id="pcs"></div></div></div>
+<div id="p">
+ <div class="pc"><div class="lb">Ширина экрана</div><div class="row" data-o="w"></div></div>
+ <div class="lb">Тема окна</div><div class="row" data-o="t"></div>
+ <div class="lb">Металл</div><div class="row" data-o="k"></div>
+ <div class="lb">Контурное свечение</div><div class="row" data-o="r"></div>
+ <div class="lb">Яркость кромок</div><div class="row" data-o="b"></div>
+ <div class="lb">Вид</div><div class="row" id="v1"></div><div class="row" id="v2" style="margin-top:5px"></div>
+ <div class="lb">Вращение</div><div class="row" data-o="a"></div>
+ <div class="lb">Сборка</div><button id="copy" style="width:100%">Скопировать сборку</button><div id="out"></div>
+ <div class="ds" id="fps"></div>
+ <div class="ds">Рамка окна упрощённая. Доспех создан с помощью TRELLIS.</div>
+</div></div>
+<script>__THREE__</script><script>__MODEL__</script><script>__BODY__</script>
+<script>self.AR=__ARMOR__;self.FRAG=__FRAG__;</script>
+<script>__APP__</script></body></html>

@@ -1,0 +1,107 @@
+(async function () {
+'use strict';
+const $ = s => document.querySelector(s), S = { w: 0, t: 'sys', k: 1, r: 1.1, b: .7, a: 1, m: 15 };
+const OPT = {
+  w: [[360, '360'], [393, '393'], [0, 'Вся']], t: [['sys', 'Система'], ['classic', 'Классика']],
+  k: [[.75, 'Темнее (75%)'], [1, 'Обычный (100%)'], [1.35, 'Светлее (135%)']], r: [[0, 'Нет (0)'], [.35, 'Слабое (0,35)'], [.7, 'Среднее (0,7)'], [1.1, 'Сильное (1,1)']],
+  b: [[.4, '40%'], [.7, '70%'], [1, '100%']], a: [[1, 'Вкл (24 с круг)'], [0, 'Выкл']] };
+const PN = ['Шлем', 'Нагрудник', 'Поножи', 'Наручи'], ORD = [0, 1, 3, 2];
+let G = null;
+function label(k) { return OPT[k].find(o => o[0] === S[k])[1]; }
+function sync() {
+  document.querySelectorAll('[data-o]').forEach(r => [...r.children].forEach((b, i) => { const on = OPT[r.dataset.o][i][0] === S[r.dataset.o]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  [...$('#pcs').children].forEach((b, i) => { const on = !!(S.m & 1 << ORD[i]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.body.className = S.t + (document.body.classList.contains('panel') ? ' panel' : '');
+  $('#app').style.maxWidth = S.w ? S.w + 'px' : ''; $('#app').style.maxHeight = S.w ? '780px' : '';
+  $('#out').textContent = 'Сборка 136b — тема: ' + label('t') + '; металл: ' + label('k') + '; контур: ' + label('r') + '; яркость кромок: ' + label('b') + '; надето: ' + (ORD.filter(i => S.m & 1 << i).map(i => PN[i]).join(', ') || 'ничего') + '.';
+  if (G) G.apply();
+}
+document.querySelectorAll('[data-o]').forEach(r => OPT[r.dataset.o].forEach(o => { const b = document.createElement('button'); b.textContent = o[1]; b.onclick = () => { S[r.dataset.o] = o[0]; sync(); }; r.append(b); }));
+ORD.forEach(i => { const b = document.createElement('button'); b.textContent = PN[i]; b.onclick = () => { S.m ^= 1 << i; sync(); }; $('#pcs').append(b); });
+$('#gear').onclick = () => { document.body.classList.toggle('panel'); };
+$('#copy').onclick = async () => { const t = $('#out').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (_) { const r = document.createRange(); r.selectNodeContents($('#out')); const q = getSelection(); q.removeAllRanges(); q.addRange(r); try { ok = document.execCommand('copy'); } catch (e) {} } $('#copy').textContent = ok ? 'Скопировано' : 'Выделите текст ниже'; setTimeout(() => $('#copy').textContent = 'Скопировать сборку', 1500); };
+sync();
+await new Promise(r => setTimeout(r, 30));
+const NS = self.SLTech, THREE = self.THREE; THREE.ColorManagement.enabled = false;
+await NS.loadModel();
+const D = NS.data(), b = new NS.Body(); b.headS = .92; b.reset();
+for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1; b.dirs('upperarm01.' + s, 'upperarm02.' + s, 'lowerarm01.' + s, 'lowerarm02.' + s, 'wrist.' + s, new THREE.Vector3(g * .39, -.92, 0).normalize(), new THREE.Vector3(g * .43, -.8, .42).normalize());
+  b.fingers(s, { wf: 0, wd: 0, wt: 0, f1: 20, f2: 35, f3: 25, fs: -10, ki: 100, kp: 100, ta: 0, to: 10, tr: 0, t1: 5, t2: 15, t3: 10 }); }
+b.upd();
+const M = b.skin(), N = D.hi.pos.length / 3, P = new Float32Array(N * 3), SI = D.hi.si, SW = D.hi.sw, IDX = D.hi.idx; let minY = 1e9;
+for (let i = 0; i < N; i++) { const x = D.hi.pos[i*3], y = D.hi.pos[i*3+1], z = D.hi.pos[i*3+2]; let X = 0, Y = 0, Z = 0, W = 0;
+  for (let k = 0; k < 4; k++) { const w = SW[i*4+k]; if (!w) continue; const o = SI[i*4+k] * 16; X += w*(M[o]*x+M[o+4]*y+M[o+8]*z+M[o+12]); Y += w*(M[o+1]*x+M[o+5]*y+M[o+9]*z+M[o+13]); Z += w*(M[o+2]*x+M[o+6]*y+M[o+10]*z+M[o+14]); W += w; }
+  P[i*3] = X/W; P[i*3+1] = Y/W; P[i*3+2] = Z/W; minY = Math.min(minY, Y/W); }
+for (let i = 0; i < N; i++) P[i*3+1] -= minY;
+const buf = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer, A = self.AR;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: !!self.SHOT }); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setClearColor(0x03080f, 1);
+const host = $('#h'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 20);
+// тело: области, закрытые доспехом, не рисуются
+const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(P, 3)); bg.setIndex(new THREE.BufferAttribute(IDX, 1)); bg.computeVertexNormals();
+const brg = new Uint8Array(buf(A.brg)), bi = [[], [], [], [], [], [], []];
+for (let i = 0; i < N; i++) if (brg[i] === 1 && P[i*3+1] > 1.43 && Math.abs(P[i*3]) < .065) brg[i] = 6;   // основание шеи видно в вороте
+for (let t = 0; t < IDX.length; t += 3) { const p = brg[IDX[t]], q = brg[IDX[t+1]], r = brg[IDX[t+2]]; bi[p === q || p === r ? p : q === r ? q : p].push(IDX[t], IDX[t+1], IDX[t+2]); }
+const VS = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vV = -mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }';
+const bMat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ vec3 n = normalize(vN); float f = 1.0 - abs(dot(n, normalize(vV))); float l = 0.5 + 0.5 * dot(n, normalize(vec3(0.3, 0.8, 0.5)));
+ gl_FragColor = vec4(vec3(0.018, 0.036, 0.055) * (0.6 + 0.6 * l) + vec3(0.251,0.753,1.0) * (pow(f, 3.2) * 1.5), 1.0); }` });
+const bodyM = bi.map(ix => { const g = new THREE.BufferGeometry(); g.setAttribute('position', bg.attributes.position); g.setAttribute('normal', bg.attributes.normal); g.setIndex(ix); const m = new THREE.Mesh(g, bMat); scene.add(m); return m; });
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(5, 5).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `varying vec2 vP; float gl(vec2 p, float s, float w){ vec2 g = abs(fract(p / s - 0.5) - 0.5) * s / fwidth(p); return 1.0 - min(min(g.x, g.y) / w, 1.0); }
+void main(){ float fade = 1.0 - smoothstep(0.5, 2.0, length(vP)); gl_FragColor = vec4(vec3(0.25,0.75,1.0) * (0.03 + 0.3 * gl(vP, 0.25, 1.0) + 0.35 * gl(vP, 1.0, 1.4)) * fade, 1.0); }` })));
+const tex = await new Promise((r, j) => { const t = new THREE.TextureLoader().load(A.img, () => r(t), undefined, j); t.flipY = false; t.anisotropy = 4; });
+const aMat = new THREE.ShaderMaterial({ side: THREE.FrontSide, uniforms: { uT: { value: tex }, uC: { value: new THREE.Color(0xb84dff) }, uR: { value: 1.1 }, uL: { value: .7 }, uM: { value: 1 } },
+  vertexShader: 'attribute vec4 uA; attribute vec3 uB; varying vec3 vN; varying vec3 vV; varying vec3 vWN; varying vec4 vA; varying vec3 vB; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vV=-mv.xyz; vN=normalize(normalMatrix*normal); vWN=normal; vA=uA; vB=uB; gl_Position=projectionMatrix*mv; }', fragmentShader: self.FRAG });
+// изнанка — отдельно и на 5 см дальше от глаза: не протыкает наружную сторону тёмными пятнами
+const kMat = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uK: { value: new THREE.Color(0.008, 0.007, 0.011) } }, vertexShader: 'void main(){ vec3 p=(modelViewMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*vec4(p*(1.0+0.05/length(p)),1.0); }', fragmentShader: 'uniform vec3 uK; void main(){ gl_FragColor=vec4(uK,1.0); }' });
+const _l = new THREE.MeshBasicMaterial({ color: 0xb873ff }), hMat = new THREE.MeshBasicMaterial({ color: 0x9a33ff, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false });
+const eMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uC: aMat.uniforms.uC, uR: aMat.uniforms.uR, uL: aMat.uniforms.uL, uM: aMat.uniforms.uM, uP: { value: 0 }, uQ: { value: 1 } },
+  vertexShader: 'attribute float ln; varying float vL; uniform float uP; varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vV=-mv.xyz; vN=normalize(normalMatrix*normal); vL=ln; vP=position; gl_Position=projectionMatrix*vec4(mv.xyz*(1.0+uP/length(mv.xyz)),1.0); }',
+  fragmentShader: `uniform vec3 uC; uniform float uR; uniform float uL; uniform float uQ; uniform float uM; varying float vL; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+void main(){ vec3 n=normalize(vN),v=normalize(vV); if(!gl_FrontFacing) n=-n; vec3 L1=normalize(vec3(0.12,0.8,0.62)); float l=max(dot(n,L1),0.0), sp=pow(max(dot(reflect(-L1,n),v),0.0),24.0);
+ float g=0.5+0.5*sin(vP.y*61.0+sin(vP.x*47.0+vP.z*39.0)*1.7); vec3 c=vec3(0.082,0.079,0.090)*uM*(0.5+1.0*l)*(0.85+0.25*g)+uC*sp*0.12;
+ float e=smoothstep(0.55,0.72,vL)*uQ, h=uQ*smoothstep(0.0,1.0,vL); c=mix(c,vec3(0.72,0.36,0.98)*(0.45+0.55*uL),e); c+=uC*h*h*0.22*uL;
+ c+=uC*pow(1.0-max(dot(n,v),0.0),3.2)*uR*0.34; if(!gl_FrontFacing) c*=0.12; gl_FragColor=vec4(c,1.0);}` });
+let AS = null;
+function build() {
+  if (AS) return AS;
+  const q = new Int16Array(buf(A.pos)), pos = Float32Array.from(q, v => v * 1e-4), ix = new Uint16Array(buf(A.idx)), pc = new Uint8Array(buf(A.pc)), uv = new Uint16Array(buf(A.uv)), vs = new Uint8Array(buf(A.vs)), n = pos.length / 3;
+  const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g0.setIndex(new THREE.BufferAttribute(ix, 1)); g0.computeVertexNormals();
+  const na = g0.attributes.normal.array, cp = na.slice(), mp = new Map();
+  for (let i = 0; i < q.length; i += 3) { const k = (q[i] + 32768) * 4294967296 + (q[i+1] + 32768) * 65536 + q[i+2] + 32768, l = mp.get(k); l ? l.push(i) : mp.set(k, [i]); }
+  for (const l of mp.values()) if (l.length > 1) for (const i of l) { let x = 0, y = 0, z = 0; const lim = Math.abs(pos[i]) < .012 && pos[i+1] > .72 && pos[i+1] < 1.46 ? -.3 : .45;
+    for (const j of l) if (cp[i]*cp[j]+cp[i+1]*cp[j+1]+cp[i+2]*cp[j+2] > lim) { x += cp[j]; y += cp[j+1]; z += cp[j+2]; } const L = Math.hypot(x, y, z) || 1; na[i] = x/L; na[i+1] = y/L; na[i+2] = z/L; }
+  const a = new Float32Array(n * 4), b3 = new Float32Array(n * 3); for (let i = 0; i < n; i++) { for (let j = 0; j < 4; j++) a[i*4+j] = uv[i*6+j] / 65535; b3[i*3] = uv[i*6+4] / 65535; b3[i*3+1] = uv[i*6+5] / 65535; b3[i*3+2] = vs[i] / 255; }
+  g0.setAttribute('uA', new THREE.BufferAttribute(a, 4)); g0.setAttribute('uB', new THREE.BufferAttribute(b3, 3));
+  const ep = Float32Array.from(new Int16Array(buf(A.epos)), v => v * 1e-4), ei = new Uint16Array(buf(A.eidx)), ec = new Uint8Array(buf(A.epc)), el = Float32Array.from(new Uint8Array(buf(A.eln)), v => v / 255);
+  const e0 = new THREE.BufferGeometry(); e0.setAttribute('position', new THREE.BufferAttribute(ep, 3)); e0.setAttribute('ln', new THREE.BufferAttribute(el, 1)); e0.setIndex(new THREE.BufferAttribute(ei, 1)); e0.computeVertexNormals();
+  const cut = (g, ix, pc, k, names, mat) => { const i = []; for (let t = 0; t < pc.length; t++) if (pc[t] === k) i.push(ix[t*3], ix[t*3+1], ix[t*3+2]); const r = new THREE.BufferGeometry(); for (const a of names) r.setAttribute(a, g.attributes[a]); r.setIndex(i); const m = new THREE.Mesh(r, mat); scene.add(m); return m; };
+  AS = []; for (let k = 0; k < 4; k++) { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); const o = { m, e: null }; if (k !== 1) o.e = cut(e0, ei, ec, k, ['position', 'normal', 'ln'], eMat.clone()); if (o.e) for (const u of ['uC', 'uR', 'uL', 'uM']) o.e.material.uniforms[u] = aMat.uniforms[u]; AS.push(o); }
+  return AS;
+}
+let az = 28, el = 6, dirty = true, hold = 0, view = 'all';
+const VW = { all: ['Целиком', .92, 1.04, .52], head: ['Голова', 1.57, .27, .27], tor: ['Торс', 1.13, .5, .5], leg: ['Ноги', .36, .44, .4] };
+function apply() {
+  build(); const on = i => !!(S.m & 1 << i);
+  AS.forEach((o, i) => { o.m.visible = on(i); if (o.e) { o.e.visible = on(i); o.e.material.uniforms.uP.value = on(1) ? .05 : 0; o.e.material.uniforms.uQ.value = on(1) ? 0 : 1; } });
+  const hid = [on(0), on(1), on(2), on(3), on(1) || on(2), on(1) || on(3), on(0) && on(1)];
+  bodyM.forEach((m, i) => { m.visible = !hid[i]; }); aMat.uniforms.uR.value = S.r; aMat.uniforms.uL.value = S.b; aMat.uniforms.uM.value = S.k; dirty = true;
+}
+function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; }
+let last = 0, fc = 0, ft = 0, pt = null;
+function frame(t) {
+  requestAnimationFrame(frame); const dt = Math.min(.1, (t - last) / 1000); last = t;
+  if (S.a && !pt && t > hold) { az += dt * 15; dirty = true; }
+  if (dirty) { dirty = false; const V = VW[view], a = az * Math.PI / 180, e = el * Math.PI / 180, T = Math.tan(Math.PI / 12), d = Math.max(V[2] / T, V[3] / T / cam.aspect) + .25;
+    cam.position.set(d * Math.sin(a) * Math.cos(e), Math.max(.1, V[1] + d * Math.sin(e)), .03 + d * Math.cos(a) * Math.cos(e)); cam.lookAt(0, V[1], .03); R.render(scene, cam); fc++; }
+  if (t - ft > 1000) { $('#fps').textContent = S.a ? 'Кадров в секунду: ' + Math.round(fc * 1000 / (t - ft)) + '.' : 'Без вращения кадры рисуются только при изменениях.'; fc = 0; ft = t; }
+}
+const cv = R.domElement;
+cv.addEventListener('pointerdown', e => { if (pt) return; pt = { i: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+cv.addEventListener('pointermove', e => { if (!pt || e.pointerId !== pt.i) return; az -= (e.clientX - pt.x) * .45; el = Math.max(-5, Math.min(60, el + (e.clientY - pt.y) * .3)); pt.x = e.clientX; pt.y = e.clientY; dirty = true; });
+const up = e => { if (pt && e.pointerId === pt.i) { pt = null; hold = performance.now() + 5000; } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+Object.entries(VW).forEach(([k, v]) => { const q = document.createElement('button'); q.textContent = v[0]; q.onclick = () => { view = k; dirty = true; }; $('#v1').append(q); });
+[['Спереди', 0], ['¾', 35], ['Сбоку', 90], ['Сзади', 180]].forEach(v => { const q = document.createElement('button'); q.textContent = v[0]; q.onclick = () => { az = v[1]; el = 6; hold = performance.now() + 5000; dirty = true; }; $('#v2').append(q); });
+host.append(cv); new ResizeObserver(size).observe(host); size(); G = { apply }; apply(); $('#msg').remove(); requestAnimationFrame(frame);
+self.T136 = { THREE, R, scene, cam, aMat, bodyM, S, sync, set(a, e, v) { az = a; el = e; view = v || 'all'; dirty = true; }, get: () => [az, el], kMat, info: () => R.info.render };
+})().catch(e => { self.ERR136 = String(e.stack || e); const m = document.querySelector('#msg'); if (m) m.textContent = 'Не удалось показать доспех: ' + (e.message || e); });
