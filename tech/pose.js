@@ -40,14 +40,24 @@ function pushBase(b, alpha) {
   b.upd();
   const ball = mid(b, 'toes.L', 'toes.R'); b.moveRoot(V(0, 0.022 - ball.y, -ball.z));
 }
+// место локтя при данном направлении сгиба — тем же расчётом, что в limb (body.js), но без поворота костей (8.2.33): подбор локтя отжиманий
+// раньше выставлял руку на каждой из 24 проб — ≈ 50 пересчётов руки за кадр и ≈ 126 КБ мусора за кадр (падение кадров на телефоне)
+function elbowOf(b, s, W) {
+  const S = b.wp('upperarm01.' + s), B1 = b.wp('lowerarm01.' + s), l1 = B1.distanceTo(S), l2 = b.wp('wrist.' + s).distanceTo(B1);
+  const d = W.clone().sub(S), Ln = Math.min(d.length(), (l1 + l2) * 0.9995), dir = d.normalize();
+  const ca = (l1 * l1 + Ln * Ln - l2 * l2) / (2 * l1 * Ln), sa = Math.sqrt(Math.max(0, 1 - ca * ca));
+  return pole => { const perp = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize(); return S.clone().addScaledVector(dir, l1 * ca).addScaledVector(perp, l1 * sa); };
+}
 function pushPose(b, alpha) {
   pushBase(b, alpha);
   const S = { L: b.wp('upperarm01.L'), R: b.wp('upperarm01.R') };
   for (const s of ['L', 'R']) {
     const sg = sideOf(s), W = V(PUSH.wx * sg, 0.045, PUSH.wz);
     // локти назад вдоль корпуса, отведение ≈ 15° (вид сверху)
-    let lo = 0, hi = 3, E; const fl = E => { const d = E.clone().sub(S[s]); d.y = 0; return d.length() < 1e-4 ? 0 : Math.acos(Math.max(-1, Math.min(1, d.normalize().dot(V(0, 0, -1))))) / D2R; };
-    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; E = armIK(b, s, W, V(sg * m, 1, -1).normalize()); fl(E) < 15 ? lo = m : hi = m; }
+    let lo = 0, hi = 3; const fl = E => { const d = E.clone().sub(S[s]); d.y = 0; return d.length() < 1e-4 ? 0 : Math.acos(Math.max(-1, Math.min(1, d.normalize().dot(V(0, 0, -1))))) / D2R; };
+    const el = elbowOf(b, s, W);
+    let m = 0; for (let i = 0; i < 24; i++) { m = (lo + hi) / 2; fl(el(V(sg * m, 1, -1).normalize())) < 15 ? lo = m : hi = m; }
+    armIK(b, s, W, V(sg * m, 1, -1).normalize());
     b.hand(s, V(sg * 0.05, -0.12, 1), V(sg, 0, 0));
   }
 }
@@ -189,7 +199,7 @@ function pressDz(P) {
 // ключ PRESS_CACHE, метка — номер техники TECH_ID (обязан совпадать с TECH_VERSION в sw.js — проверка TQ13j; номер меняется при любой
 // правке файлов tech/ — проверка S9), поэтому устаревшая таблица после обновления не используется; запомнить нельзя — считается каждый раз, как раньше.
 // Полный расчёт — ≈ 1,6 с на компьютере и несколько секунд на телефоне при первом открытии техники; с таблицей — сцена ≈ 0,1 с.
-const TECH_ID = 't7', PRESS_CACHE = 'sl_tech_press_roll';
+const TECH_ID = 't8', PRESS_CACHE = 'sl_tech_press_roll';
 function pressCacheGet(hz) {
   try { const c = JSON.parse(self.localStorage.getItem(PRESS_CACHE));
     if (c && c.id === TECH_ID && c.hz === hz && Array.isArray(c.t) && c.t.length > 1 && c.t.every(p => Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]))) return c.t;
