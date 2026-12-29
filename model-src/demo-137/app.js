@@ -1,10 +1,31 @@
 (async function () {
 'use strict';
-const $ = s => document.querySelector(s), S = { w: 0, t: 'sys', k: 1, r: 1.1, b: .7, a: 1, m: 31, o: 0 };   // m — надетые части (биты), o — прозрачность доспеха, %
+const $ = s => document.querySelector(s), S = { w: 0, t: 'sys', k: 1, r: 1.1, b: .7, a: 0, n: 1, m: 31, o: 0 };   // m — надетые части (биты), o — прозрачность доспеха, %; n — надевание: 1 плавно, 0 сразу
 const OPT = {
   w: [[360, '360'], [393, '393'], [0, 'Вся']], t: [['sys', 'Система'], ['classic', 'Классика']],
   k: [[.75, 'Темнее (75%)'], [1, 'Обычный (100%)'], [1.35, 'Светлее (135%)']], r: [[0, 'Нет (0)'], [.35, 'Слабое (0,35)'], [.7, 'Среднее (0,7)'], [1.1, 'Сильное (1,1)']],
-  b: [[.4, '40%'], [.7, '70%'], [1, '100%']], a: [[1, 'Вкл (24 с круг)'], [0, 'Выкл']] };
+  b: [[.4, '40%'], [.7, '70%'], [1, '100%']], a: [[1, 'Вкл (24 с круг)'], [0, 'Выкл']], n: [[1, 'Плавно'], [0, 'Сразу']] };
+const PUT = { mid: 45, on: 1500, base: 1200 };   // надевание: прозрачность неполного комплекта, %; появление части, мс; переход всего доспеха, мс
+let LS = [{ m: S.m, t0: -1e9 }], BA = null, full = false;   // слои — наборы частей по порядку надевания; BA — переход общей прозрачности; full — ждём, чтобы проявить целиком
+function bar() { $('#op').value = S.o; const v = Math.round(S.o) + '%'; $('#opv').textContent = v; $('#op').setAttribute('aria-valuetext', v); $('#op').style.setProperty('--f', S.o + '%'); }
+function still() { LS = [{ m: S.m, t0: -1e9 }]; BA = null; full = false; }
+function glide(to) { BA = Math.abs(S.o - to) < .01 ? null : { a: S.o, b: to, t0: performance.now() }; }
+function put(i) {   // надеть или снять часть
+  const q = 1 << i, t = performance.now();
+  if (!S.n) { S.m ^= q; still(); return; }
+  if (S.m & q) { S.m &= ~q; full = false; LS.forEach(l => { l.m &= ~q; }); LS = LS.filter((l, k) => !k || l.m !== LS[k-1].m); if (S.m) glide(PUT.mid); else { still(); S.o = PUT.mid; } return; }
+  if (!S.m) { still(); S.o = PUT.mid; }
+  S.m |= q; LS.push({ m: S.m, t0: t }); full = S.m === 31; glide(PUT.mid);
+}
+function tick(t) {   // ход надевания; true — картинка меняется
+  if (LS.length < 2 && !BA && !full) return false;
+  const ease = x => .5 - .5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x)));
+  LS.forEach((l, k) => { l.k = k ? ease((t - l.t0) / PUT.on) : 1; });
+  for (let k = LS.length - 1; k > 0; k--) if (LS[k].k >= 1) { LS = LS.slice(k); break; }
+  if (BA) { const x = (t - BA.t0) / PUT.base; S.o = BA.a + (BA.b - BA.a) * ease(x); if (x >= 1) { S.o = BA.b; BA = null; } bar(); }
+  if (full && !BA && LS.length === 1) { full = false; glide(0); }
+  return true;
+}
 const PN = ['Шлем', 'Кираса', 'Поножи', 'Наручи', 'Наплечники'], ORD = [0, 4, 1, 3, 2];
 let G = null;
 function label(k) { return OPT[k].find(o => o[0] === S[k])[1]; }
@@ -13,13 +34,13 @@ function sync() {
   [...$('#pcs').children].forEach((b, i) => { const on = !!(S.m & 1 << ORD[i]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.body.className = S.t + (document.body.classList.contains('panel') ? ' panel' : '');
   $('#app').style.maxWidth = S.w ? S.w + 'px' : ''; $('#app').style.maxHeight = S.w ? '780px' : '';
-  $('#out').textContent = 'Сборка 137a — тема: ' + label('t') + '; металл: ' + label('k') + '; контур: ' + label('r') + '; яркость кромок: ' + label('b') + '; прозрачность: ' + S.o + '%; надето: ' + (ORD.filter(i => S.m & 1 << i).map(i => PN[i]).join(', ') || 'ничего') + '.';
-  $('#op').value = S.o; $('#opv').textContent = S.o + '%'; $('#op').setAttribute('aria-valuetext', S.o + '%'); $('#op').style.setProperty('--f', S.o + '%');
+  $('#out').textContent = 'Сборка 137b — тема: ' + label('t') + '; металл: ' + label('k') + '; контур: ' + label('r') + '; яркость кромок: ' + label('b') + '; прозрачность: ' + Math.round(S.o) + '%; надевание: ' + label('n') + '; надето: ' + (ORD.filter(i => S.m & 1 << i).map(i => PN[i]).join(', ') || 'ничего') + '.';
+  bar();
   if (G) G.apply();
 }
-$('#op').oninput = e => { S.o = +e.target.value; sync(); };
-document.querySelectorAll('[data-o]').forEach(r => OPT[r.dataset.o].forEach(o => { const b = document.createElement('button'); b.textContent = o[1]; b.onclick = () => { S[r.dataset.o] = o[0]; sync(); }; r.append(b); }));
-ORD.forEach(i => { const b = document.createElement('button'); b.textContent = PN[i]; b.onclick = () => { S.m ^= 1 << i; sync(); }; $('#pcs').append(b); });
+$('#op').oninput = e => { S.o = +e.target.value; still(); sync(); };
+document.querySelectorAll('[data-o]').forEach(r => OPT[r.dataset.o].forEach(o => { const b = document.createElement('button'); b.textContent = o[1]; b.onclick = () => { S[r.dataset.o] = o[0]; if (r.dataset.o === 'n') { if (full) S.o = 0; still(); } sync(); }; r.append(b); }));
+ORD.forEach(i => { const b = document.createElement('button'); b.textContent = PN[i]; b.onclick = () => { put(i); sync(); }; $('#pcs').append(b); });
 $('#gear').onclick = () => { document.body.classList.toggle('panel'); };
 $('#copy').onclick = async () => { const t = $('#out').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (_) { const r = document.createRange(); r.selectNodeContents($('#out')); const q = getSelection(); q.removeAllRanges(); q.addRange(r); try { ok = document.execCommand('copy'); } catch (e) {} } $('#copy').textContent = ok ? 'Скопировано' : 'Выделите текст ниже'; setTimeout(() => $('#copy').textContent = 'Скопировать сборку', 1500); };
 sync();
@@ -43,12 +64,16 @@ const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Buf
 const brg = new Uint8Array(buf(A.brg)), bi = [[], [], [], [], [], [], [], []];
 for (let i = 0; i < N; i++) if (brg[i] === 1 && P[i*3+1] > 1.43 && Math.abs(P[i*3]) < .065) brg[i] = 6;   // основание шеи видно в вороте
 for (let i = 0; i < N; i++) if (brg[i] === 4 && P[i*3+1] < .77) brg[i] = 2;   // низ бедра под подолом — виден без поножей
+const EL = [0.28485, 1.1474, 0.01783], AX = [-0.39029, 0.92069, 0.0], armT = i => (Math.abs(P[i*3]) - EL[0]) * AX[0] + (P[i*3+1] - EL[1]) * AX[1] + (P[i*3+2] - EL[2]) * AX[2];   // высота от локтя вдоль плеча
+for (let i = 0; i < N; i++) if (brg[i] === 3 || brg[i] === 5) brg[i] = armT(i) > -.02 ? 5 : 3;
 for (let t = 0; t < IDX.length; t += 3) { const p = brg[IDX[t]], q = brg[IDX[t+1]], r = brg[IDX[t+2]]; bi[p === q || p === r ? p : q === r ? q : p].push(IDX[t], IDX[t+1], IDX[t+2]); }
 const VS = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vV = -mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }';
 const bMat = new THREE.ShaderMaterial({ uniforms: { uY: { value: 9 } }, vertexShader: VS.replace('void main(){', 'varying float vH; void main(){ vH = position.y;'), fragmentShader: `varying vec3 vN; varying vec3 vV; varying float vH; uniform float uY; void main(){ if (vH > uY) discard; vec3 n = normalize(vN); float f = 1.0 - abs(dot(n, normalize(vV))); float l = 0.5 + 0.5 * dot(n, normalize(vec3(0.3, 0.8, 0.5)));
  gl_FragColor = vec4(vec3(0.018, 0.036, 0.055) * (0.6 + 0.6 * l) + vec3(0.251,0.753,1.0) * (pow(f, 3.2) * 1.5), 1.0); }` });
 const bMat2 = bMat.clone();   // нога: под юбкой выше подола не рисуется
-const bodyM = bi.map((ix, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', bg.attributes.position); g.setAttribute('normal', bg.attributes.normal); g.setIndex(ix); const m = new THREE.Mesh(g, k === 2 ? bMat2 : bMat); scene.add(m); return m; });
+const bMat3 = new THREE.ShaderMaterial({ uniforms: { uT: { value: -9 }, uE: { value: new THREE.Vector3(...EL) }, uX: { value: new THREE.Vector3(...AX) } }, vertexShader: VS.replace('void main(){', 'varying float vH; uniform vec3 uE, uX; void main(){ vH = dot(vec3(abs(position.x), position.yz) - uE, uX);'),
+  fragmentShader: bMat.fragmentShader.replace('uniform float uY;', 'uniform float uT;').replace('vH > uY', 'vH < uT') });   // плечо: внутри наруча не рисуется
+const bodyM = bi.map((ix, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', bg.attributes.position); g.setAttribute('normal', bg.attributes.normal); g.setIndex(ix); const m = new THREE.Mesh(g, k === 2 ? bMat2 : k === 5 ? bMat3 : bMat); scene.add(m); return m; });
 scene.add(new THREE.Mesh(new THREE.PlaneGeometry(5, 5).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `varying vec2 vP; float gl(vec2 p, float s, float w){ vec2 g = abs(fract(p / s - 0.5) - 0.5) * s / fwidth(p); return 1.0 - min(min(g.x, g.y) / w, 1.0); }
@@ -91,20 +116,20 @@ function build() {
   const e0 = new THREE.BufferGeometry(); e0.setAttribute('position', new THREE.BufferAttribute(ep, 3)); e0.setAttribute('ln', new THREE.BufferAttribute(el, 1)); e0.setAttribute('eu', new THREE.BufferAttribute(Float32Array.from(new Int16Array(buf(A.euv)), v => v * 1e-4), 4)); e0.setIndex(new THREE.BufferAttribute(ei, 1)); e0.computeVertexNormals();
   { const N = e0.attributes.normal.array, c = N.slice(), mp = new Map(); for (let i = 0; i < ep.length; i += 3) { const k = Math.round(ep[i] * 1e4) + ',' + Math.round(ep[i+1] * 1e4) + ',' + Math.round(ep[i+2] * 1e4), o = mp.get(k); if (o === undefined) { mp.set(k, i); continue; } if (c[i]*c[o]+c[i+1]*c[o+1]+c[i+2]*c[o+2] < .5) continue; let x = c[i]+c[o], y = c[i+1]+c[o+1], z = c[i+2]+c[o+2]; const L = Math.hypot(x, y, z); x /= L; y /= L; z /= L; N[i] = N[o] = x; N[i+1] = N[o+1] = y; N[i+2] = N[o+2] = z; } }   // шов пластины по кругу
   const cut = (g, ix, pc, k, names, mat) => { const i = []; for (let t = 0; t < pc.length; t++) if (pc[t] === k) i.push(ix[t*3], ix[t*3+1], ix[t*3+2]); const r = new THREE.BufferGeometry(); for (const a of names) r.setAttribute(a, g.attributes[a]); r.setIndex(i); const m = new THREE.Mesh(r, mat); scene.add(m); return m; };
-  AS = []; for (let k = 0; k < 4; k++) { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); const o = { m, e: null }; if (k !== 1 && k !== 2) o.e = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); if (o.e) for (const u of ['uC', 'uR', 'uL', 'uM']) o.e.material.uniforms[u] = aMat.uniforms[u]; AS.push(o); }
+  AS = []; for (let k = 0; k < 4; k++) { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); const o = { m, e: null }; if (k === 0) o.e = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); if (o.e) for (const u of ['uC', 'uR', 'uL', 'uM']) o.e.material.uniforms[u] = aMat.uniforms[u]; AS.push(o); }
   { const m = cut(g0, ix, pc, 13, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); AS.push({ m, e: null }); }   // 4 — наплечники
   // обрезки на стыках: видны, только когда надеты обе соседние части; кромки среза — когда соседней нет
-  AS.x = [[4, 0, 1], [9, 0, 1], [5, 4, 3], [7, 4, 3], [10, 1, 2], [8, 1, 2], [31, 2, 1], [32, 3, 4], [17, 1, 4], [29, 1, 4], [25, 1, 4], [30, 4, 3]].map(([k, p, r]) => { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); return { m, on: k === 29 || k === 30 || k === 31 || k === 32 ? o => o(p) && !o(r) : k === 25 ? o => false : o => o(p) && o(r) }; })
-    .concat([[5, 4, 3, 0], [6, 1, 0, 0], [9, 1, 4, 0], [10, 1, -1, 0], [11, 4, 1, 1], [14, 4, 3, 1], [15, 1, -1, 0], [16, 1, -1, 2]].map(([k, p, r, s]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM', 'uW']) m.material.uniforms[u] = (aMat.uniforms[u] || eMat.uniforms[u]); m.material.uniforms.uS.value = s; return { m, on: o => o(p) && !o(r) }; }));
+  AS.x = [[4, 0, 1], [9, 0, 1], [10, 1, 2], [8, 1, 2], [31, 2, 1], [17, 1, 4], [29, 1, 4], [25, 1, 4], [30, 4, -1]].map(([k, p, r]) => { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); return { m, on: k === 29 || k === 30 || k === 31 ? o => o(p) && !o(r) : k === 25 ? o => false : o => o(p) && o(r) }; })
+    .concat([[5, 4, -1, 0], [6, 1, 0, 0], [9, 1, 4, 0], [10, 1, -1, 0], [11, 4, 1, 1], [14, 4, -1, 1], [18, 3, -1, 0], [19, 4, 3, 2], [15, 1, -1, 0], [16, 1, -1, 2]].map(([k, p, r, s]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM', 'uW']) m.material.uniforms[u] = (aMat.uniforms[u] || eMat.uniforms[u]); m.material.uniforms.uS.value = s; return { m, on: k === 19 ? o => o(p) && o(r) : o => o(p) && !o(r) }; }));
   return AS;
 }
-let az = 28, el = 6, dirty = true, hold = 0, view = 'all';
+let az = 0, el = 6, dirty = true, hold = 0, view = 'all';
 const VW = { all: ['Целиком', .92, 1.04, .52], head: ['Голова', 1.57, .27, .27], tor: ['Торс', 1.13, .5, .5], leg: ['Ноги', .36, .44, .4] };
 function show(m) {   // что видно при наборе частей m
   const on = i => i >= 0 && !!(m & 1 << i);
-  AS.forEach((o, i) => { o.m.visible = on(i); if (o.e) { o.e.visible = on(i) && (i !== 3 || on(4)); o.e.material.uniforms.uP.value = on(i === 3 ? 4 : 1) ? .05 : 0; o.e.material.uniforms.uQ.value = on(i === 3 ? 4 : 1) ? 0 : 1; if (i === 2) o.e.material.uniforms.uY.value = on(1) ? .05 : 0; } });
-  AS.x.forEach(q => { q.m.visible = q.on(on); }); const hid = [on(0), on(1), on(2), on(3), on(1) || on(2), on(3), on(0) && on(1), on(4) && on(1)];
-  bodyM.forEach((m, i) => { m.visible = !hid[i]; }); bMat2.uniforms.uY.value = on(1) ? .706 : 9;
+  AS.forEach((o, i) => { o.m.visible = on(i); if (o.e) { o.e.visible = on(i); o.e.material.uniforms.uP.value = on(i === 3 ? 4 : 1) ? .05 : 0; o.e.material.uniforms.uQ.value = on(i === 3 ? 4 : 1) ? 0 : 1; if (i === 2) o.e.material.uniforms.uY.value = on(1) ? .05 : 0; } });
+  AS.x.forEach(q => { q.m.visible = q.on(on); }); const hid = [on(0), on(1), on(2), on(3), on(1) || on(2), false, on(0) && on(1), on(4) && on(1)];
+  bodyM.forEach((m, i) => { m.visible = !hid[i]; }); bMat2.uniforms.uY.value = on(1) ? .706 : 9; bMat3.uniforms.uT.value = on(3) ? on(4) ? .17 : .028 : -9;
 }
 function apply() {
   build(); show(S.m); aMat.uniforms.uR.value = S.r; aMat.uniforms.uL.value = S.b; aMat.uniforms.uM.value = S.k; dirty = true;
@@ -114,17 +139,18 @@ let rt = null; const qS = new THREE.Scene(), qC = new THREE.OrthographicCamera(-
   vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.0,1.0); }', fragmentShader: 'uniform sampler2D uT; uniform float uO; varying vec2 vU; void main(){ gl_FragColor=vec4(texture2D(uT,vU).rgb,uO); }' });
 { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), qM); q.frustumCulled = false; qS.add(q); }
 function draw() {
-  if (!S.o || !S.m) { R.render(scene, cam); return; }
-  if (S.o >= 100) { show(0); R.render(scene, cam); show(S.m); return; }
-  const z = R.getDrawingBufferSize(new THREE.Vector2()); if (!rt) { rt = new THREE.WebGLRenderTarget(z.x, z.y, { samples: 4 }); qM.uniforms.uT.value = rt.texture; } else if (rt.width !== z.x || rt.height !== z.y) rt.setSize(z.x, z.y);
-  R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null);
-  show(0); R.render(scene, cam); show(S.m); qM.uniforms.uO.value = 1 - S.o / 100; R.autoClear = false; R.render(qS, qC); R.autoClear = true;
+  // веса снимков: голая фигура и слои надевания (каждый следующий проявляется поверх прежних)
+  const c = 1 - S.o / 100, W = new Map([[0, 1 - c]]); LS.forEach((l, k) => { let w = c * (k ? l.k : 1); for (let j = k + 1; j < LS.length; j++) w *= 1 - LS[j].k; W.set(l.m, (W.get(l.m) || 0) + w); });
+  const L = [...W].filter(q => q[1] > .002); show(L[0][0]); R.render(scene, cam); let s = L[0][1];
+  if (L.length > 1) { const z = R.getDrawingBufferSize(new THREE.Vector2()); if (!rt) { rt = new THREE.WebGLRenderTarget(z.x, z.y, { samples: 4 }); qM.uniforms.uT.value = rt.texture; } else if (rt.width !== z.x || rt.height !== z.y) rt.setSize(z.x, z.y); }
+  for (let i = 1; i < L.length; i++) { s += L[i][1]; show(L[i][0]); R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null); qM.uniforms.uO.value = L[i][1] / s; R.autoClear = false; R.render(qS, qC); R.autoClear = true; }
 }
 function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; }
 let last = 0, fc = 0, ft = 0, pt = null;
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (t - last) / 1000); last = t;
   if (S.a && !pt && t > hold) { az += dt * 15; dirty = true; }
+  if (tick(performance.now())) dirty = true;
   if (dirty) { dirty = false; const V = VW[view], a = az * Math.PI / 180, e = el * Math.PI / 180, T = Math.tan(Math.PI / 12), d = Math.max(V[2] / T, V[3] / T / cam.aspect) + .25;
     cam.position.set(d * Math.sin(a) * Math.cos(e), Math.max(.1, V[1] + d * Math.sin(e)), .03 + d * Math.cos(a) * Math.cos(e)); cam.lookAt(0, V[1], .03); draw(); fc++; }
   if (t - ft > 1000) { $('#fps').textContent = S.a ? 'Кадров в секунду: ' + Math.round(fc * 1000 / (t - ft)) + '.' : 'Без вращения кадры рисуются только при изменениях.'; fc = 0; ft = t; }
@@ -136,5 +162,5 @@ const up = e => { if (pt && e.pointerId === pt.i) { pt = null; hold = performanc
 Object.entries(VW).forEach(([k, v]) => { const q = document.createElement('button'); q.textContent = v[0]; q.onclick = () => { view = k; dirty = true; }; $('#v1').append(q); });
 [['Спереди', 0], ['¾', 35], ['Сбоку', 90], ['Сзади', 180]].forEach(v => { const q = document.createElement('button'); q.textContent = v[0]; q.onclick = () => { az = v[1]; el = 6; hold = performance.now() + 5000; dirty = true; }; $('#v2').append(q); });
 host.append(cv); new ResizeObserver(size).observe(host); size(); G = { apply }; apply(); $('#msg').remove(); requestAnimationFrame(frame);
-self.T136 = { THREE, R, scene, cam, aMat, bodyM, S, sync, set(a, e, v) { az = a; el = e; view = v || 'all'; dirty = true; }, get: () => [az, el], kMat, info: () => R.info.render };
+self.T136 = { THREE, R, scene, cam, aMat, bodyM, S, sync, set(a, e, v) { az = a; el = e; view = v || 'all'; dirty = true; }, get: () => [az, el], kMat, put, state: () => ({ o: S.o, LS: LS.map(l => [l.m, l.k]), full }), still, info: () => R.info.render };
 })().catch(e => { self.ERR136 = String(e.stack || e); const m = document.querySelector('#msg'); if (m) m.textContent = 'Не удалось показать доспех: ' + (e.message || e); });
