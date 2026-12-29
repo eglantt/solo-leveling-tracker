@@ -532,6 +532,7 @@ zi=np.array(zi); ok=~np.isnan(zi); zi=gaussian_filter1d(_mf(np.interp(u,u[ok],zi
 _s=np.linspace(0,1,5)[:,None]; G=np.stack([np.column_stack([xy+(_in-xy)*t,z_+(zi-z_)*t+.0022+.004*t]) for t in _s[:,0]]); UVE=np.stack([np.stack([u,0*u+t*.03,0*u,0*u+.03],-1) for t in _s[:,0]]); grid(G,[0]*5,15,UVE,flip=True,wrapc=False)
 # ткань под щитками: ровная юбка со складками
 from scipy.spatial import ConvexHull
+from scipy.ndimage import maximum_filter1d as _mx
 nC2=168; th=np.arange(nC2)/nC2*2*np.pi; Ys=np.linspace(1.056,.716,15); D=np.column_stack([np.sin(th),0*th,np.cos(th)]); c0=np.array([0,0,.012])
 thg=np.vstack([B[(B[:,1]>.6)&(B[:,1]<1.08)&(np.abs(B[:,0])<.24)&~st('hand','finger','wrist','lowerarm','upperarm','metacarpal')], P[np.unique(I[np.isin(PC,[2,10])])]]); thg=thg[thg[:,1]>.6]
 ot=trimesh.Trimesh(P,I[(PC==1)&(P[I,1].mean(1)<1.06)],process=False); R_=[]
@@ -552,15 +553,25 @@ Rc=gaussian_filter1d(Rc,1.0,axis=1,mode='wrap'); print('ткань: сжата �
 G=np.stack([D[None,:,0]*Rc,yy,c0[2]+D[None,:,2]*Rc],-1); # пояс под ремнём — металл до низа верхнего щитка
 _rb=[0,1,2,3,4]; Gb=np.stack([np.stack([D[:,0]*(Rc[i]+.0022),yy[i],c0[2]+D[:,2]*(Rc[i]+.0022)],-1) for i in _rb]+[np.stack([D[:,0]*(Rc[4]-.004),yy[4],c0[2]+D[:,2]*(Rc[4]-.004)],-1)]); jj=np.arange(nC2+1)/nC2; grid(Gb,[0]*6,15,np.stack([np.stack([jj*1.12,0*jj+.03*i,0*jj,0*jj+.05],-1) for i in range(6)]),flip=True)
 Gf=np.cos(17*th+.6*np.sin(3*th))+.45*np.cos(29*th+1.3); Gf=np.append(Gf,Gf[0]); UVE=np.stack([np.stack([jj*1.12,0*jj+(1.04-y),np.clip(.5+.5*Gf/1.2,0,1),0*jj],-1) for y in Ys]); grid(G,[0]*15,16,UVE,flip=True)
-# пластина бедра под подолом (кираса и поножи): в модели там дыра
-lg=trimesh.Trimesh(P,I[np.isin(PC,[2,10])],process=False); nT=61; at_=np.radians(np.linspace(-115,115,nT)); yt=np.linspace(.735,.6195,9)
+# щиток бедра под подолом (кираса и поножи): в модели там дыра — ещё один щиток поножей с их же рисунком; низ — по нарисованной кромке (|x| → высота)
+LA=np.array([(.04,.590),(.07,.580),(.08,.577),(.10,.577),(.11,.580),(.12,.586),(.13,.597),(.14,.613),(.148,.630),(.16,.617),(.17,.607),(.18,.601),(.20,.600),(.23,.600)]); hA=.068
+lg=trimesh.Trimesh(P,I[np.isin(PC,[2,10])],process=False); nT=81; at_=np.radians(np.linspace(-115,115,nT)); yt=np.linspace(.735,.6195,9)
 for sg in (1,-1):
     q=P[np.unique(I[np.isin(PC,[2,10])])]; q=q[(q[:,0]*sg>.01)&(q[:,1]>.61)&(q[:,1]<.70)]; cx,cz=(np.percentile(q[:,0],2)+np.percentile(q[:,0],98))/2,(np.percentile(q[:,2],2)+np.percentile(q[:,2],98))/2; Dt=np.column_stack([np.sin(at_)*sg,0*at_,np.cos(at_)]); rw=[]; _t=I[np.isin(PC,[2,10])]; lg=trimesh.Trimesh(P,_t[(P[_t][:,:,0]*sg).min(1)>-.02],process=False)
-    for y in np.minimum(yt,.70):
-        O=np.array([cx,y,cz])+Dt*.25; a=.25-cast(lg,O,-Dt,False); a=np.where((a<.03)|(a>.118),np.nan,a); rw.append(a)
-    rw=np.array(rw); a=np.nanmax(rw,0); ok=~np.isnan(a); a=np.interp(np.arange(nT),np.arange(nT)[ok],a[ok]); from scipy.ndimage import maximum_filter1d as _mx
-    a=gaussian_filter1d(_mx(a,5),3)+.0045; rr=np.stack([a+.001*(.735-y)/.1 for y in yt]); rr-=(np.clip((np.abs(at_)-1.6)/.4,0,1)*.016)[None]
-    G=np.stack([np.column_stack([cx+Dt[:,0]*rr[i],np.full(nT,y)-.004*np.cos(at_)*(i/8),cz+Dt[:,2]*rr[i]]) for i,y in enumerate(yt)]+[np.column_stack([cx+Dt[:,0]*(rr[-1]-.004),np.full(nT,yt[-1])-.004*np.cos(at_),cz+Dt[:,2]*(rr[-1]-.004)])]); UVE=np.stack([np.stack([np.linspace(0,.3,nT),0*at_+.01*i,0*at_,0*at_+.05],-1) for i in range(10)]); grid(G,[0]*10,8,UVE,flip=(sg>0),wrapc=False); print('пластина бедра r',a.min().round(3),a.max().round(3),'центр',cx.round(3),cz.round(3))
+    ym=np.linspace(.585,.652,15)
+    for y in ym:
+        O=np.array([cx,y,cz])+Dt*.25; a=.25-cast(lg,O,-Dt,False); a=np.where((a<.03)|(a>.118),np.nan,a); ok=~np.isnan(a); rw.append(np.interp(np.arange(nT),np.arange(nT)[ok],a[ok]))
+    rw=gaussian_filter1d(np.array(rw),2.0,axis=1); A2_=np.column_stack([np.ones(15),ym-.60]); c2,_r,_q,_s=np.linalg.lstsq(A2_,rw,rcond=None); c2[1]=gaussian_filter1d(np.clip(c2[1],-.10,.16),4); of=_mx(np.maximum((rw-A2_@c2).max(0),0),5); c2[0]=gaussian_filter1d(np.maximum(c2[0]+of,c2[0]),1.5)
+    xa=np.abs(cx+Dt[:,0]*c2[0]); lo=np.interp(xa,LA[:,0],LA[:,1]); lo=np.where(Dt[:,2]<0,np.maximum(lo,.592),lo); bo=lo+.0035; vv=np.linspace(0,1,15)[:,None]; Yg=.738*(1-vv)+bo[None]*vv; rr=c2[0][None]+c2[1][None]*(Yg-.60)+.0030-(np.clip((np.abs(at_)-1.6)/.4,0,1)*.016)[None]-.030*np.clip((Yg-.700)/.03,0,1)**1.5
+    G=np.stack([cx+Dt[:,0]*rr,Yg,cz+Dt[:,2]*rr],-1); G=np.concatenate([G,np.stack([cx+Dt[:,0]*(rr[-1:]-.005),Yg[-1:],cz+Dt[:,2]*(rr[-1:]-.005)],-1)]); Q=G.reshape(-1,3)
+    dy=(np.tile(lo,(len(G),1))+hA-G[...,1]).ravel(); yA=np.tile(lo,len(G)); yS=np.where(dy>0,yA-dy*np.minimum(1,(yA-.548)/hA),np.minimum(yA-dy,yA+.019))
+    _c=P[I].mean(1); _b=np.arctan2((_c[:,0]-cx)*sg,_c[:,2]-cz); PC[(PC==10)&(_c[:,0]*sg>0)&(np.abs(_b)<1.55)&(_c[:,1]>.655)]=25   # обломки верха поножей под новым щитком
+    k_=np.isin(PC,[2]); v_=np.unique(I[k_]); v_=v_[(P[v_,1]>.50)&(P[v_,1]<.66)&(P[v_,0]*sg>.05)&(P[v_,2]>.03)]; _,w_=np.unique(np.round(P[v_,:2]*400),axis=0,return_index=True); v_=v_[w_]; fu=RBFInterpolator(P[v_,:2]*10,uvF[v_],kernel='thin_plate_spline',degree=1,smoothing=1e-4); print('рисунок щитка бедра: ошибка, точек',np.abs(fu(P[v_,:2]*10)-uvF[v_]).max(0).round(1))
+    U=fu(np.column_stack([np.clip(Q[:,0]*sg,.092,.188)*sg,yS])*10); n_=len(G); q=[]
+    for a in range(n_-1):
+        for b in range(nT-1): A2,B2,C2,D2=a*nT+b,a*nT+b+1,(a+1)*nT+b,(a+1)*nT+b+1; q+=[[A2,C2,B2],[B2,C2,D2]] if sg>0 else [[A2,B2,C2],[B2,D2,C2]]
+    I=np.vstack([I,np.array(q)+len(P)]); PC=np.concatenate([PC,np.full(len(q),8,PC.dtype)]); P=np.vstack([P,Q]); uvF=np.vstack([uvF,U]); uvS=np.vstack([uvS,U]); uvB=np.vstack([uvB,U]); vs=np.concatenate([vs,np.zeros(len(Q))])
+    print('пластина бедра r',rr.min().round(3),rr.max().round(3),'центр',cx.round(3),cz.round(3))
 # убрать то, что никогда не показывается, и лишние вершины (номера — 16 бит)
 _k=PC!=25; I,PC=I[_k],PC[_k]; _a=np.column_stack([np.round(P*1e4),np.round(uvF*8),np.round(uvS*8),np.round(uvB*8),np.round(vs*255)]).astype(np.int64); _u,_f,_n=np.unique(_a,axis=0,return_index=True,return_inverse=True); I=_n.ravel()[I]; P,uvF,uvS,uvB,vs=P[_f],uvF[_f],uvS[_f],uvB[_f],vs[_f]
 _u,_n=np.unique(I,return_inverse=True); I=_n.reshape(-1,3); P,uvF,uvS,uvB,vs=P[_u],uvF[_u],uvS[_u],uvB[_u],vs[_u]; assert len(P)<65536,len(P)
