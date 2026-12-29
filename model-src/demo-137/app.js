@@ -1,11 +1,11 @@
 (async function () {
 'use strict';
-const $ = s => document.querySelector(s), S = { w: 0, t: 'sys', k: 1, r: 1.1, b: .7, a: 1, m: 15 };
+const $ = s => document.querySelector(s), S = { w: 0, t: 'sys', k: 1, r: 1.1, b: .7, a: 1, m: 31, o: 0 };   // m — надетые части (биты), o — прозрачность доспеха, %
 const OPT = {
   w: [[360, '360'], [393, '393'], [0, 'Вся']], t: [['sys', 'Система'], ['classic', 'Классика']],
   k: [[.75, 'Темнее (75%)'], [1, 'Обычный (100%)'], [1.35, 'Светлее (135%)']], r: [[0, 'Нет (0)'], [.35, 'Слабое (0,35)'], [.7, 'Среднее (0,7)'], [1.1, 'Сильное (1,1)']],
   b: [[.4, '40%'], [.7, '70%'], [1, '100%']], a: [[1, 'Вкл (24 с круг)'], [0, 'Выкл']] };
-const PN = ['Шлем', 'Нагрудник', 'Поножи', 'Наручи'], ORD = [0, 1, 3, 2];
+const PN = ['Шлем', 'Кираса', 'Поножи', 'Наручи', 'Наплечники'], ORD = [0, 4, 1, 3, 2];
 let G = null;
 function label(k) { return OPT[k].find(o => o[0] === S[k])[1]; }
 function sync() {
@@ -13,9 +13,11 @@ function sync() {
   [...$('#pcs').children].forEach((b, i) => { const on = !!(S.m & 1 << ORD[i]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.body.className = S.t + (document.body.classList.contains('panel') ? ' panel' : '');
   $('#app').style.maxWidth = S.w ? S.w + 'px' : ''; $('#app').style.maxHeight = S.w ? '780px' : '';
-  $('#out').textContent = 'Сборка 136c — тема: ' + label('t') + '; металл: ' + label('k') + '; контур: ' + label('r') + '; яркость кромок: ' + label('b') + '; надето: ' + (ORD.filter(i => S.m & 1 << i).map(i => PN[i]).join(', ') || 'ничего') + '.';
+  $('#out').textContent = 'Сборка 137 — тема: ' + label('t') + '; металл: ' + label('k') + '; контур: ' + label('r') + '; яркость кромок: ' + label('b') + '; прозрачность: ' + S.o + '%; надето: ' + (ORD.filter(i => S.m & 1 << i).map(i => PN[i]).join(', ') || 'ничего') + '.';
+  $('#op').value = S.o; $('#opv').textContent = S.o + '%'; $('#op').setAttribute('aria-valuetext', S.o + '%'); $('#op').style.setProperty('--f', S.o + '%');
   if (G) G.apply();
 }
+$('#op').oninput = e => { S.o = +e.target.value; sync(); };
 document.querySelectorAll('[data-o]').forEach(r => OPT[r.dataset.o].forEach(o => { const b = document.createElement('button'); b.textContent = o[1]; b.onclick = () => { S[r.dataset.o] = o[0]; sync(); }; r.append(b); }));
 ORD.forEach(i => { const b = document.createElement('button'); b.textContent = PN[i]; b.onclick = () => { S.m ^= 1 << i; sync(); }; $('#pcs').append(b); });
 $('#gear').onclick = () => { document.body.classList.toggle('panel'); };
@@ -38,7 +40,7 @@ const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: !!se
 const host = $('#h'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 20);
 // тело: области, закрытые доспехом, не рисуются
 const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(P, 3)); bg.setIndex(new THREE.BufferAttribute(IDX, 1)); bg.computeVertexNormals();
-const brg = new Uint8Array(buf(A.brg)), bi = [[], [], [], [], [], [], []];
+const brg = new Uint8Array(buf(A.brg)), bi = [[], [], [], [], [], [], [], []];
 for (let i = 0; i < N; i++) if (brg[i] === 1 && P[i*3+1] > 1.43 && Math.abs(P[i*3]) < .065) brg[i] = 6;   // основание шеи видно в вороте
 for (let t = 0; t < IDX.length; t += 3) { const p = brg[IDX[t]], q = brg[IDX[t+1]], r = brg[IDX[t+2]]; bi[p === q || p === r ? p : q === r ? q : p].push(IDX[t], IDX[t+1], IDX[t+2]); }
 const VS = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vV = -mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }';
@@ -61,12 +63,15 @@ const wear = (() => { const n = 256, c = document.createElement('canvas'); c.wid
   for (let i = 0; i < 70; i++) { const q = 18 + r() * 46, l = r() > .5, k = .05 + r() * .09, px = r() * n, py = r() * n; at(px, py, () => { const g = x.createRadialGradient(0, 0, 0, 0, 0, q); g.addColorStop(0, l ? `rgba(255,255,255,${k})` : `rgba(0,0,0,${k * 1.3})`); g.addColorStop(1, l ? 'rgba(255,255,255,0)' : 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-q, -q, 2 * q, 2 * q); }); }
   for (let i = 0; i < 26; i++) { const px = r() * n, py = r() * n, an = r() * 6.283, L = 8 + r() * 26, b = (r() - .5) * 9, w = .8 + r() * 1.1; at(px, py, () => { x.rotate(an); for (const [o, col] of [[1.1, 'rgba(235,235,240,.34)'], [0, 'rgba(0,0,0,.55)']]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(-L / 2, o); x.quadraticCurveTo(0, b + o, L / 2, o); x.stroke(); } }); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; })();
-const eMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uW: { value: wear }, uC: aMat.uniforms.uC, uR: aMat.uniforms.uR, uL: aMat.uniforms.uL, uM: aMat.uniforms.uM, uP: { value: 0 }, uQ: { value: 1 }, uY: { value: 0 } },
+const eMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uW: { value: wear }, uC: aMat.uniforms.uC, uR: aMat.uniforms.uR, uL: aMat.uniforms.uL, uM: aMat.uniforms.uM, uP: { value: 0 }, uQ: { value: 1 }, uY: { value: 0 }, uS: { value: 0 } },
   vertexShader: 'attribute float ln; attribute vec4 eu; varying vec4 vU; varying float vL; uniform float uP; varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vV=-mv.xyz; vN=normalize(normalMatrix*normal); vL=ln; vU=eu; vP=position; gl_Position=projectionMatrix*vec4(mv.xyz*(1.0+uP/length(mv.xyz)),1.0); }',
-  fragmentShader: `uniform sampler2D uW; varying vec4 vU; uniform vec3 uC; uniform float uR; uniform float uL; uniform float uQ; uniform float uM; varying float vL; varying vec3 vN; varying vec3 vV; varying vec3 vP; uniform float uY;
+  fragmentShader: `uniform sampler2D uW; varying vec4 vU; uniform vec3 uC; uniform float uR; uniform float uL; uniform float uQ; uniform float uM; varying float vL; varying vec3 vN; varying vec3 vV; varying vec3 vP; uniform float uY; uniform float uS;
 void main(){ if(vU.y<uY) discard; vec3 n=normalize(vN),v=normalize(vV); if(!gl_FrontFacing) n=-n; vec3 L1=normalize(vec3(0.12,0.8,0.62)); float l=max(dot(n,L1),0.0), sp=pow(max(dot(reflect(-L1,n),v),0.0),24.0);
  float w=texture2D(uW,vU.xy/0.14).r; vec3 c=vec3(0.195,0.190,0.205)*uM*(0.42+0.85*l)*(0.25+2.6*w*w)+uC*sp*0.16*(0.3+1.4*w);
  c*=mix(0.42,1.0,uQ); vec2 q0=vec2((fract(vU.z/0.065)-0.5)*0.065,vU.w-0.0115); float rd=length(q0), aa=fwidth(rd)+1e-5, rv=1.0-smoothstep(0.0022-aa,0.0022+aa,rd); c*=1.0-0.55*(1.0-smoothstep(0.0022,0.0040+aa,rd)); c=mix(c,vec3(0.30,0.28,0.33)*(0.35+0.75*smoothstep(-0.002,0.002,q0.x*0.4-q0.y))*(0.5+l),rv);
+ if(uS>0.5&&uS<1.5){ float a=vU.w, d=min(a,0.034-a); c=vec3(0.150,0.108,0.100)*uM*(0.45+0.95*l)*(0.35+2.2*w*w); c*=1.0-0.45*smoothstep(0.0012,0.0004,abs(d-0.0045)); c*=1.0-0.35*smoothstep(0.0022,0.0,d);
+ }   // ремень: кожа, строчка
+ if(uS>1.5) c=vec3(0.30,0.285,0.32)*uM*(0.30+1.1*l)+uC*sp*0.35;   // пряжка
  float e=smoothstep(0.55,0.72,vL)*uQ, h=uQ*smoothstep(0.0,1.0,vL); c=mix(c,vec3(0.72,0.36,0.98)*(0.45+0.55*uL),e); c+=uC*h*h*0.22*uL;
  c+=uC*pow(1.0-max(dot(n,v),0.0),3.2)*uR*0.34; if(!gl_FrontFacing) c*=0.12; gl_FragColor=vec4(c,1.0);}` });
 let AS = null;
@@ -85,18 +90,33 @@ function build() {
   { const N = e0.attributes.normal.array, c = N.slice(), mp = new Map(); for (let i = 0; i < ep.length; i += 3) { const k = Math.round(ep[i] * 1e4) + ',' + Math.round(ep[i+1] * 1e4) + ',' + Math.round(ep[i+2] * 1e4), o = mp.get(k); if (o === undefined) { mp.set(k, i); continue; } if (c[i]*c[o]+c[i+1]*c[o+1]+c[i+2]*c[o+2] < .5) continue; let x = c[i]+c[o], y = c[i+1]+c[o+1], z = c[i+2]+c[o+2]; const L = Math.hypot(x, y, z); x /= L; y /= L; z /= L; N[i] = N[o] = x; N[i+1] = N[o+1] = y; N[i+2] = N[o+2] = z; } }   // шов пластины по кругу
   const cut = (g, ix, pc, k, names, mat) => { const i = []; for (let t = 0; t < pc.length; t++) if (pc[t] === k) i.push(ix[t*3], ix[t*3+1], ix[t*3+2]); const r = new THREE.BufferGeometry(); for (const a of names) r.setAttribute(a, g.attributes[a]); r.setIndex(i); const m = new THREE.Mesh(r, mat); scene.add(m); return m; };
   AS = []; for (let k = 0; k < 4; k++) { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); const o = { m, e: null }; if (k !== 1) o.e = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); if (o.e) for (const u of ['uC', 'uR', 'uL', 'uM']) o.e.material.uniforms[u] = aMat.uniforms[u]; AS.push(o); }
+  { const m = cut(g0, ix, pc, 13, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); AS.push({ m, e: null }); }   // 4 — наплечники
   // обрезки на стыках: видны, только когда надеты обе соседние части; кромки среза — когда соседней нет
-  AS.x = [[4, 0, 1], [9, 0, 1], [5, 1, 3], [7, 1, 3], [10, 1, 2]].map(([k, p, r]) => { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); return { m, on: o => o(p) && o(r) }; })
-    .concat([[5, 1, 3], [6, 1, 0]].map(([k, p, r]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM']) m.material.uniforms[u] = aMat.uniforms[u]; return { m, on: o => o(p) && !o(r) }; }), [(() => { const m = cut(e0, ei, ec, 8, ['position', 'normal', 'ln', 'eu'], (() => { const q = AS[2].e.material.clone(); for (const u of ['uC', 'uR', 'uL', 'uM', 'uP', 'uQ', 'uW']) q.uniforms[u] = AS[2].e.material.uniforms[u]; return q; })()); return { m, on: o => o(1) && o(2) }; })()]);
+  AS.x = [[4, 0, 1], [9, 0, 1], [5, 4, 3], [7, 4, 3], [10, 1, 2], [17, 1, 4], [29, 1, 4], [25, 1, 4], [30, 4, 3]].map(([k, p, r]) => { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); return { m, on: k === 29 || k === 30 ? o => o(p) && !o(r) : k === 25 ? o => false : o => o(p) && o(r) }; })
+    .concat([[5, 4, 3, 0], [6, 1, 0, 0], [9, 1, 4, 0], [10, 1, -1, 0], [11, 4, 1, 1], [14, 4, 3, 1]].map(([k, p, r, s]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM', 'uW']) m.material.uniforms[u] = (aMat.uniforms[u] || eMat.uniforms[u]); m.material.uniforms.uS.value = s; return { m, on: o => o(p) && !o(r) }; }), [(() => { const m = cut(e0, ei, ec, 8, ['position', 'normal', 'ln', 'eu'], (() => { const q = AS[2].e.material.clone(); for (const u of ['uC', 'uR', 'uL', 'uM', 'uP', 'uQ', 'uW']) q.uniforms[u] = AS[2].e.material.uniforms[u]; return q; })()); return { m, on: o => o(1) && o(2) }; })()]);
   return AS;
 }
 let az = 28, el = 6, dirty = true, hold = 0, view = 'all';
 const VW = { all: ['Целиком', .92, 1.04, .52], head: ['Голова', 1.57, .27, .27], tor: ['Торс', 1.13, .5, .5], leg: ['Ноги', .36, .44, .4] };
+function show(m) {   // что видно при наборе частей m
+  const on = i => i >= 0 && !!(m & 1 << i);
+  AS.forEach((o, i) => { o.m.visible = on(i); if (o.e) { o.e.visible = on(i); o.e.material.uniforms.uP.value = on(i === 3 ? 4 : 1) ? .05 : 0; o.e.material.uniforms.uQ.value = on(i === 3 ? 4 : 1) ? 0 : 1; if (i === 2) o.e.material.uniforms.uY.value = on(1) ? .05 : 0; } });
+  AS.x.forEach(q => { q.m.visible = q.on(on); }); const hid = [on(0), on(1), on(2), on(3), on(1) || on(2), on(3), on(0) && on(1), on(4) && on(1)];
+  bodyM.forEach((m, i) => { m.visible = !hid[i]; });
+}
 function apply() {
-  build(); const on = i => !!(S.m & 1 << i);
-  AS.forEach((o, i) => { o.m.visible = on(i); if (o.e) { o.e.visible = on(i); o.e.material.uniforms.uP.value = on(1) ? .05 : 0; o.e.material.uniforms.uQ.value = on(1) ? 0 : 1; if (i === 2) o.e.material.uniforms.uY.value = on(1) ? .05 : 0; } });
-  AS.x.forEach(q => { q.m.visible = q.on(on); }); const hid = [on(0), on(1), on(2), on(3), on(1) || on(2), on(1) || on(3), on(0) && on(1)];
-  bodyM.forEach((m, i) => { m.visible = !hid[i]; }); aMat.uniforms.uR.value = S.r; aMat.uniforms.uL.value = S.b; aMat.uniforms.uM.value = S.k; dirty = true;
+  build(); show(S.m); aMat.uniforms.uR.value = S.r; aMat.uniforms.uL.value = S.b; aMat.uniforms.uM.value = S.k; dirty = true;
+}
+// прозрачность: снимок фигуры в доспехе накладывается на фигуру без него — внутренние слои не просвечивают
+let rt = null; const qS = new THREE.Scene(), qC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), qM = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { uT: { value: null }, uO: { value: 1 } },
+  vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.0,1.0); }', fragmentShader: 'uniform sampler2D uT; uniform float uO; varying vec2 vU; void main(){ gl_FragColor=vec4(texture2D(uT,vU).rgb,uO); }' });
+{ const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), qM); q.frustumCulled = false; qS.add(q); }
+function draw() {
+  if (!S.o || !S.m) { R.render(scene, cam); return; }
+  if (S.o >= 100) { show(0); R.render(scene, cam); show(S.m); return; }
+  const z = R.getDrawingBufferSize(new THREE.Vector2()); if (!rt) { rt = new THREE.WebGLRenderTarget(z.x, z.y, { samples: 4 }); qM.uniforms.uT.value = rt.texture; } else if (rt.width !== z.x || rt.height !== z.y) rt.setSize(z.x, z.y);
+  R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null);
+  show(0); R.render(scene, cam); show(S.m); qM.uniforms.uO.value = 1 - S.o / 100; R.autoClear = false; R.render(qS, qC); R.autoClear = true;
 }
 function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; }
 let last = 0, fc = 0, ft = 0, pt = null;
@@ -104,7 +124,7 @@ function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (t - last) / 1000); last = t;
   if (S.a && !pt && t > hold) { az += dt * 15; dirty = true; }
   if (dirty) { dirty = false; const V = VW[view], a = az * Math.PI / 180, e = el * Math.PI / 180, T = Math.tan(Math.PI / 12), d = Math.max(V[2] / T, V[3] / T / cam.aspect) + .25;
-    cam.position.set(d * Math.sin(a) * Math.cos(e), Math.max(.1, V[1] + d * Math.sin(e)), .03 + d * Math.cos(a) * Math.cos(e)); cam.lookAt(0, V[1], .03); R.render(scene, cam); fc++; }
+    cam.position.set(d * Math.sin(a) * Math.cos(e), Math.max(.1, V[1] + d * Math.sin(e)), .03 + d * Math.cos(a) * Math.cos(e)); cam.lookAt(0, V[1], .03); draw(); fc++; }
   if (t - ft > 1000) { $('#fps').textContent = S.a ? 'Кадров в секунду: ' + Math.round(fc * 1000 / (t - ft)) + '.' : 'Без вращения кадры рисуются только при изменениях.'; fc = 0; ft = t; }
 }
 const cv = R.domElement;
