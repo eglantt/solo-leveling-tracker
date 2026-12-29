@@ -280,6 +280,35 @@ recut((PC==1)&(P[I,1].max(1)>1.0),lambda p:wy(p)-p[1],21); _c=P[I].mean(1); PC[(
 
 # третий щиток: сдвиг второго вниз по руке, чуть уже
 def third(Q): q=np.asarray(Q)-EL; t=(q@ax)[...,None]; return EL+(t-.037)*ax+(q-t*ax)*.945
+# юбка: передняя и задняя пластины по контуру рисунка; лохмотья ткани и всё лишнее ниже пояса — убрать (|x|: слева отрицательные)
+KF=[(-.20,1.037),(-.137,1.037),(-.103,1.022),(-.100,1.0),(-.084,.985),(-.099,.900),(-.119,.888),(-.119,.800),(-.099,.790),(-.0975,.770),(-.0935,.737),(0,.6845),(.0935,.737),(.0965,.765),(.0985,.80),(.0945,.84),(.0875,.90),(.084,.930),(.113,.962),(.114,.972),(.103,1.022),(.137,1.037),(.20,1.037),(.20,1.3),(-.20,1.3)]
+KB_=[(.095,1.0),(.0975,.960),(.1035,.900),(.1075,.862),(.1030,.834),(.0915,.803),(.0760,.776),(.0560,.758),(.0300,.747),(0,.738)]
+KB2=[(-.20,1.037),(-.137,1.037),(-.10,1.022)]+[(-x,y) for x,y in KB_]+[(x,y) for x,y in KB_[::-1][1:]]+[(.10,1.022),(.137,1.037),(.20,1.037),(.20,1.3),(-.20,1.3)]
+_kf,_kb=[np.array(q,np.float32)*1000 for q in (KF,KB2)]
+def skp(p): return cv2.pointPolygonTest(_kf if p[2]>.01 else _kb,(float(p[0]*1000),float(p[1]*1000)),True)/1000
+for _ in range(3):
+    m_=(PC==1)&(P[I,1].min(1)<1.045); v=np.array([[skp(P[j]) for j in t] if k else [1,1,1] for t,k in zip(I,m_)]); e=np.max([np.linalg.norm(P[I[:,a]]-P[I[:,(a+1)%3]],axis=1) for a in range(3)],0); subdiv((v.min(1)<0)&(v.max(1)>0)&(e>.012)&m_)
+recut((PC==1)&(P[I,1].min(1)<1.045),skp,25)
+_c=P[I].mean(1); PC[(PC==1)&(_c[:,1]<1.02)&(np.abs(_c[:,2]-.01)<.045)&(np.abs(_c[:,0])<.125)]=25
+for s_ in (1,-1):   # внутренние слои — целиком закрытые наружным
+    _c=P[I].mean(1); k_=np.where((PC==1)&(_c[:,1]<1.02)&((_c[:,2]-.01)*s_>0))[0]; m_=trimesh.Trimesh(P,I[(PC==1)&(P[I,1].min(1)<1.05)],process=False); hid=np.ones(len(k_),bool)
+    for w_ in ((1/3,)*3,(.9,.05,.05),(.05,.9,.05),(.05,.05,.9)): O=np.einsum('k,ikj->ij',np.array(w_),P[I[k_]])+[0,0,s_*.0025]; hid&=m_.ray.intersects_any(O,np.tile([0,0,float(s_)],(len(O),1)))
+    PC[k_[hid]]=25; print('юбка: внутренний слой',hid.sum())
+
+
+# мелкие обрывки
+_i=np.where((PC==1)&(P[I].mean(1)[:,1]<1.03))[0]; _u,_w=np.unique(np.round(P*1e4).astype(int),axis=0,return_inverse=True); _w=_w.ravel(); from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+_t=_w[I[_i]]; _ed=np.vstack([_t[:,[0,1]],_t[:,[1,2]]]); _n,_l=connected_components(coo_matrix((np.ones(len(_ed)),(_ed[:,0],_ed[:,1])),shape=(len(_u),)*2),directed=False); _ar=np.linalg.norm(np.cross(P[I[_i,1]]-P[I[_i,0]],P[I[_i,2]]-P[I[_i,0]]),axis=1)/2; _s=np.bincount(_l[_t[:,0]],_ar,_n); _m=_s[_l[_t[:,0]]]<.0006; PC[_i[_m]]=25; print('юбка: обрывков',_m.sum())
+# правый край передней пластины в модели ступенькой — выровнять по плавной поверхности
+_c=P[I].mean(1); k_=np.where((PC==1)&(_c[:,1]<.90)&(_c[:,2]>.03)&(_c[:,0]>.015)&(_c[:,0]<.105))[0]; m_=trimesh.Trimesh(P,I[k_],process=False); gx,gy=np.meshgrid(np.linspace(.02,.093,30),np.linspace(.70,.89,50)); O=np.column_stack([gx.ravel(),gy.ravel(),np.full(gx.size,1.)]); z=1-cast(m_,O,np.tile([0,0,-1.],(len(O),1)),False); ok=~np.isnan(z)
+fx=lambda p:np.column_stack([np.ones(len(p)),p[:,0]*10,p[:,1]*10-8,(p[:,0]*10)**2,(p[:,1]*10-8)**2,(p[:,0]*10)*(p[:,1]*10-8),(p[:,0]*10)**3]); A_=fx(O[ok]); w=np.ones(ok.sum())
+for _ in range(8): cf=np.linalg.lstsq(A_*w[:,None],z[ok]*w,rcond=None)[0]; rs_=z[ok]-A_@cf; w=np.where(rs_>0,1.,.3)
+u=np.unique(I[k_]); t=np.clip((P[u,0]-.045)/.02,0,1)*np.clip((.89-P[u,1])/.03,0,1); P[u,2]=P[u,2]*(1-t)+(fx(P[u])@cf)*t; print('юбка: край выровнен, вершин',(t>0).sum())
+# лоскуты позади передней и задней пластин (торцы, загибы) — убрать
+for s_ in (1,-1):
+    _c=P[I].mean(1); k_=np.where((PC==1)&(_c[:,1]<(.96 if s_>0 else .985))&((_c[:,2]-.01)*s_>0)&(np.abs(_c[:,0])<.118))[0]; m_=trimesh.Trimesh(P,I[k_],process=False); O=np.column_stack([_c[k_][:,:2],np.full(len(k_),s_*1.)]); z=1-cast(m_,O,np.tile([0,0,-float(s_)],(len(O),1)),False)
+    nn=np.cross(P[I[k_,1]]-P[I[k_,0]],P[I[k_,2]]-P[I[k_,0]]); nn/=np.linalg.norm(nn,axis=1)[:,None]+1e-12; bad=(z-_c[k_][:,2]*s_>.006)|((nn[:,2]*s_<.12)&(s_<0)); PC[k_[bad]]=25; print('юбка: позади',bad.sum(),'из',len(k_))
+
 # кромка щитков
 for sg in (1,-1):
     S_=np.array([sg,1,1]); k_=(LC[:,0]>=-79)&(LC[:,0]<=80); L_=LC[k_]*[1,1]; sc=np.column_stack([L_[:,0]/57.3*.075,L_[:,1]]); d_=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(sc,axis=0),axis=1))]); u=np.linspace(0,d_[-1],90); ff=np.radians(np.interp(u,d_,L_[:,0])); tt=np.interp(u,d_,L_[:,1])
@@ -391,7 +420,7 @@ def wrap(tr,S,kind):
         if kind=='u': q[:,1]=np.minimum(q[:,1],833-.55*np.abs(q[:,0]-1283))   # торцы под третьей пластиной — её же кромкой
         if kind=='l': q[:,1]=np.maximum(q[:,1],800); q[:,0]=np.clip(q[:,0],1188,1384)
     P=np.vstack([P,P[u]]); uvF=np.vstack([uvF,uvF[u]]); uvB=np.vstack([uvB,uvB[u]]); uvS=np.vstack([uvS,q+[X0['n'],0]]); vs=np.concatenate([vs,np.ones(len(u))])
-vs=np.minimum(vs*200/255,200/255); wrap(up_&~rgt,SU,'u'); wrap(up_&rgt,SUr,'u'); wrap(lo_&~rgt,SD,'l'); wrap(lo_&rgt,SDr,'l'); wrap(cl_,None,'c'); print('skirt tris',up_.sum(),lo_.sum(),cl_.sum(),'verts',len(P))
+PC[up_|lo_|cl_]=25; vs=np.minimum(vs*200/255,200/255); print('skirt tris',up_.sum(),lo_.sum(),cl_.sum(),'verts',len(P))
 # --- 29.12 (137): верх кирасы — рисунок source/cuirass_three_views.jpg (спереди, сбоку, сзади), выше линии пояса; по парам одинаковых точек «прежний рисунок → новый»
 TP=lambda A_,B_,s=.5:RBFInterpolator(np.array(A_,float),np.array(B_,float),kernel='thin_plate_spline',degree=1,smoothing=s)
 O2N=[(0,398,0,500),(43,371,68,465),(83,354,130,433),(0,463,0,597),(33,437,45,562),(60,447,90,573),(83,484,130,629),(118,520,188,682),(96,385,153,478),(115,447,177,570),(65,470,100,611),(40,600,60,805),(98,500,155,656),(78,580,125,772),(118,570,184,752),(58,588,90,783),(0,618,0,830),(0,350,0,422),(0,328,0,392),(0,302,0,376),(48,312,65,372),(48,342,75,403)]
@@ -437,7 +466,105 @@ print('новый рисунок: треугольников',tr.sum(),'накл
 # щитки рукава: только боковой рисунок — без границы между видами
 c_=P[I].mean(1); k_=np.array([c in (5,13,30) and p[1]>.9 and p[1]<1.5 and (lambda f:abs(f[0])<108 and f[1]<.158+.022*min(1,abs(f[0]-6)/60) and f[2]<.14)(aph(p)) for p,c in zip(c_,PC)]); T_=I[k_]; u=np.unique(T_); mp={v:len(P)+i for i,v in enumerate(u)}
 I[k_]=np.vectorize(mp.get)(T_); P=np.vstack([P,P[u]]); uvF=np.vstack([uvF,uvF[u]]); uvS=np.vstack([uvS,uvS[u]]); uvB=np.vstack([uvB,uvB[u]]); vs=np.concatenate([vs,np.ones(len(u))]); print('щитки: боковой рисунок',k_.sum())
+# 29.12 (138): боковые щитки юбки — новые, по рисунку пользователя (source/cuirass_three_views.jpg, вид сбоку); расклёш — как в прежней модели
+PXS=.32857; px_=lambda c:(1073.3+c[...,0]*PXS,737.9+c[...,1]*PXS)      # точки контура (крупный кадр) → точки рисунка
+tx0,tx1,ty0,ty1=1118,1452,765,1290; c=nim[ty0:ty1,tx0:tx1]; wh=(c.min(2)>205).astype(np.uint8); lb=cv2.connectedComponents(wh,connectivity=4)[1]; e_=set(np.unique(lb[0]))|set(np.unique(lb[:,0]))|set(np.unique(lb[:,-1]))|set(np.unique(lb[-1]))
+bad=cv2.dilate(np.isin(lb,[v for v in e_ if v]).astype(np.uint8),np.ones((3,3),np.uint8),iterations=2)>0; _,ij=distance_transform_edt(bad,return_indices=True); c=np.where(bad[...,None],c[ij[0],ij[1]],c)*NG
+TK=1.0; col=np.zeros((at.shape[0],int((tx1-tx0)*TK),3)); c=c.astype(np.float32); col[:c.shape[0],:c.shape[1]]=c; T0=at.shape[1]; at=np.concatenate([at,col],1); W=at.shape[1]; cv2.imwrite('work/atlas.jpg',at,[cv2.IMWRITE_JPEG_QUALITY,90])
+tuv=lambda c:np.column_stack([(np.clip(px_(c)[0],tx0+1,tx1-2)-tx0)+T0,np.clip(px_(c)[1],ty0+1,ty1-2)-ty0])
+# контуры: верх и низ слева направо, бока сверху вниз; слева — перёд
+LM=[dict(o=.0045,t=[(222,392),(350,312),(470,264),(540,217),(600,167),(658,140),(720,174),(800,234),(940,287),(1062,350)],b=[(236,562),(330,580),(660,590),(985,552),(1066,526)],l=[(222,392),(236,562)],r=[(1062,350),(1066,526)],c=(658,672)),
+ dict(o=.0125,t=[(246,710),(292,642),(352,562),(432,492),(550,427),(661,378),(780,432),(888,487),(968,552),(1028,622),(1078,686)],b=[(246,710),(340,743),(410,780),(500,793),(590,838),(673,893),(760,838),(820,793),(930,763),(1000,720),(1078,686)],l=None,r=None,c=(661,673)),
+ dict(o=.0070,t=[(318,700),(420,730),(673,820),(900,720),(1002,690)],b=[(294,1038),(440,1078),(560,1153),(682,1240),(800,1153),(900,1068),(1040,1021)],l=[(318,700),(314,800),(306,920),(294,1038)],r=[(1002,690),(1010,800),(1022,920),(1040,1021)],c=(675,682)),
+ dict(o=.0015,t=[(364,1000),(480,1040),(681,1160),(860,1040),(978,980)],b=[(328,1355),(470,1457),(580,1545),(689,1630),(780,1552),(880,1467),(1020,1343)],l=[(364,1000),(364,1100),(352,1230),(328,1355)],r=[(978,980),(980,1080),(995,1200),(1020,1343)],c=(681,689))]
+YT,YK=1.043,.405/1500; DEG=.1300; CPH=-3.
+RY=np.array([(1.06,.128),(1.03,.128),(.99,.136),(.95,.148),(.91,.161),(.87,.170),(.83,.176),(.79,.181),(.75,.183),(.71,.185),(.67,.188),(.62,.191)])[::-1]
+_d=np.array([(1.03,12),(1.0,18),(.97,21),(.94,22),(.91,23),(.88,21),(.85,20),(.82,17),(.79,15),(.76,15),(.73,13),(.70,12),(.67,10)])[::-1]; RY[:,1]-=np.interp(RY[:,0],_d[:,0],_d[:,1])/1e3   # ширина — как у прежних щитков
+def fr(f,Y): d=f-CPH; return np.interp(Y,RY[:,0],RY[:,1])*np.where(d<0,1-.21*(np.abs(d)/54)**1.25,1-.27*(np.abs(d)/54)**1.2)
+def rs(pl,u): pl=np.array(pl,float); return np.column_stack([np.interp(u,np.linspace(0,1,len(pl)) if 0 else (pl[:,0]-pl[0,0])/(pl[-1,0]-pl[0,0]),pl[:,k]) for k in (0,1)])
+def rv(pl,v): pl=np.array(pl,float); q=(pl[:,1]-pl[0,1])/(pl[-1,1]-pl[0,1]); return np.column_stack([np.interp(v,q,pl[:,k]) for k in (0,1)])
+# центральные пластины — только свой вид: боковой оставлял пурпурные пятна у края
+c_=P[I].mean(1); k_=(PC==1)&(c_[:,1]<1.0); T_=I[k_]; u=np.unique(T_); mp={v:len(P)+i for i,v in enumerate(u)}; I[k_]=np.vectorize(mp.get)(T_); P=np.vstack([P,P[u]]); uvF=np.vstack([uvF,uvF[u]]); uvS=np.vstack([uvS,uvS[u]]); uvB=np.vstack([uvB,uvB[u]]); vs=np.concatenate([vs,np.zeros(len(u))])
+SP=[]; nU,nV=48,14
+for li,L in enumerate(LM):
+    t_,b_=np.array(L['t'],float),np.array(L['b'],float); tip=max(L['b'],key=lambda p:p[1]) if li else (658,140)
+    ub=np.interp(np.linspace(0,1,nU+1),[0,.5,1],[0,(tip[0]-b_[0,0])/(b_[-1,0]-b_[0,0]),1]) if li else np.linspace(0,1,nU+1)
+    ut=np.interp(np.linspace(0,1,nU+1),[0,.5,1],[0,(L['c'][0]-t_[0,0])/(t_[-1,0]-t_[0,0]),1])
+    if not li: ub=ut
+    T_,B_=rs(t_,ut),rs(b_,ub); vv=np.linspace(0,1,nV+1); s_=np.linspace(0,1,nU+1)[None,:,None]; v_=vv[:,None,None]; G=(1-v_)*T_[None]+v_*B_[None]
+    if L['l']:
+        l_,r_=rv(L['l'],vv),rv(L['r'],vv); G+=(1-s_)*(l_[:,None]-((1-v_)*T_[None,:1]+v_*B_[None,:1]))+s_*(r_[:,None]-((1-v_)*T_[None,-1:]+v_*B_[None,-1:]))
+    cx=(1-vv)*L['c'][0]+vv*L['c'][1]; f=CPH+(G[...,0]-cx[:,None])*DEG; Y=YT-(G[...,1]-140)*YK
+    k=1-np.abs(np.linspace(-1,1,nU+1)); r=fr(f,Y)+(.014*np.clip((Y-.985)/.03,0,1) if li==0 else 0)+L['o']+(vv[:,None]-.5)*.008+.007*np.maximum(k,0)[None]**1.0; SP.append((G,f,Y,r))
+kill=(PC==1)&(up_K if 'up_K' in globals() else False); print('старых щитков',kill.sum()); PC[kill]=25
+for sg in (1,-1):
+    for G,f,Y,r in SP:
+        a=np.radians(f); mk=lambda dr:np.stack([sg*(.05+(r-dr)*np.cos(a)),Y,.03-(r-dr)*np.sin(a)],-1)
+        for dr,fl in ((0,1),):
+            Q=mk(0); n_,m_=Q.shape[:2]; o=len(P); q=[]
+            for i in range(n_-1):
+                for j in range(m_-1): A_,B2,C_,D_=i*m_+j,i*m_+j+1,(i+1)*m_+j,(i+1)*m_+j+1; q+=[[A_,B2,C_],[B2,D_,C_]] if sg<0 else [[A_,C_,B2],[B2,C_,D_]]
+            uvt=tuv(G.reshape(-1,2)); Qa=[Q.reshape(-1,3)]; Ua=[uvt]
+            # торец: край пластины загнут внутрь на 5 мм
+            Qi=mk(.005); ed=[(0,j) for j in range(m_)]+[(i,m_-1) for i in range(1,n_)]+[(n_-1,j) for j in range(m_-2,-1,-1)]+[(i,0) for i in range(n_-2,0,-1)]; e0=n_*m_; Ne=len(ed)
+            Qa+=[np.array([Q[e] for e in ed]),np.array([Qi[e] for e in ed])]; Ua+=[np.array([uvt[e[0]*m_+e[1]] for e in ed])]*2
+            for j in range(Ne): A_,B2=e0+j,e0+(j+1)%Ne; C_,D_=A_+Ne,B2+Ne; q+=[[A_,C_,B2],[B2,C_,D_]] if sg>0 else [[A_,B2,C_],[B2,D_,C_]]
+            q=np.array(q); Qa=np.vstack(Qa); Ua=np.vstack(Ua)
+            nn=np.cross(Qa[q[:,1]]-Qa[q[:,0]],Qa[q[:,2]]-Qa[q[:,0]]); nq=2*(n_-1)*(m_-1); s0=np.sign((nn[:nq,0]*sg).sum()); 
+            if s0<0: q=q[:,[0,2,1]]
+            P=np.vstack([P,Qa]); uvF=np.vstack([uvF,Ua]); uvS=np.vstack([uvS,Ua]); uvB=np.vstack([uvB,Ua]); vs=np.concatenate([vs,np.ones(len(Qa))]); I=np.vstack([I,q+o]); PC=np.concatenate([PC,np.full(len(q),1,PC.dtype)])
+        # внутренняя сторона — тёмный металл
+        Qn=mk(.005)[::2,::3]; n_,m_=Qn.shape[:2]; UVE=np.stack([np.broadcast_to(np.linspace(0,.28,m_),(n_,m_)),np.broadcast_to(np.linspace(0,.1,n_)[:,None],(n_,m_)),np.zeros((n_,m_)),np.full((n_,m_),.03)],-1); grid(Qn,np.zeros((n_,m_)),15,UVE,flip=(sg<0),wrapc=False)
+print('новые щитки: вершин',len(P))
+# ровная кромка задней пластины — на месте нарисованной
+from scipy.ndimage import median_filter as _mf
+_q=np.array([(-x,y) for x,y in KB_]+KB_[::-1][1:]); _d=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(_q,axis=0),axis=1))]); u=np.linspace(0,_d[-1],150); xy=np.column_stack([np.interp(u,_d,_q[:,k]) for k in (0,1)]); xy=np.vstack([xy[:1],gaussian_filter1d(xy,1.6,axis=0,mode='nearest')[1:-1],xy[-1:]])
+bk_=trimesh.Trimesh(P,I[(PC==1)&(P[I,2].mean(1)<.0)&(P[I,1].mean(1)<1.05)],process=False); z_=[]
+for x,y in xy*[.965,1]+[0,.003]:
+    h,_,_=bk_.ray.intersects_location([[x,y,-1.]],[[0,0,1.]]); z_.append(h[:,2].min() if len(h) else np.nan)
+z_=np.array(z_); ok=~np.isnan(z_); z_=gaussian_filter1d(_mf(np.interp(u,u[ok],z_[ok]),9),2.5)-.0006; C=np.column_stack([xy,z_]); T_=np.gradient(C,axis=0); T_/=np.linalg.norm(T_,axis=1)[:,None]; N_=np.array([0,0,-1.])-T_*(-T_[:,2:]); N_/=np.linalg.norm(N_,axis=1)[:,None]; B_=np.cross(T_,N_)
+G=np.stack([C+.0020*(np.cos(a)*N_+np.sin(a)*B_) for a in np.arange(7)/6*2*np.pi]); grid(G,[1]*7,15,np.concatenate([np.zeros(G.shape[:2]+(3,)),np.ones(G.shape[:2]+(1,))],-1),flip=True,wrapc=False)
+# подложка у края пластины: в модели там выщерблины
+_ce=np.array([0,.87]); _in=xy+(_ce-xy)/np.linalg.norm(_ce-xy,axis=1)[:,None]*.030; zi=[]
+for x,y in _in:
+    h,_,_=bk_.ray.intersects_location([[x,y,-1.]],[[0,0,1.]]); zi.append(h[:,2].min() if len(h) else np.nan)
+zi=np.array(zi); ok=~np.isnan(zi); zi=gaussian_filter1d(_mf(np.interp(u,u[ok],zi[ok]),9),3)
+_s=np.linspace(0,1,5)[:,None]; G=np.stack([np.column_stack([xy+(_in-xy)*t,z_+(zi-z_)*t+.0022+.004*t]) for t in _s[:,0]]); UVE=np.stack([np.stack([u,0*u+t*.03,0*u,0*u+.03],-1) for t in _s[:,0]]); grid(G,[0]*5,15,UVE,flip=True,wrapc=False)
+# ткань под щитками: ровная юбка со складками
+from scipy.spatial import ConvexHull
+nC2=168; th=np.arange(nC2)/nC2*2*np.pi; Ys=np.linspace(1.056,.716,15); D=np.column_stack([np.sin(th),0*th,np.cos(th)]); c0=np.array([0,0,.012])
+thg=np.vstack([B[(B[:,1]>.6)&(B[:,1]<1.08)&(np.abs(B[:,0])<.24)&~st('hand','finger','wrist','lowerarm','upperarm','metacarpal')], P[np.unique(I[np.isin(PC,[2,10])])]]); thg=thg[thg[:,1]>.6]
+ot=trimesh.Trimesh(P,I[(PC==1)&(P[I,1].mean(1)<1.06)],process=False); R_=[]
+for Yy in Ys:
+    s=thg[np.abs(thg[:,1]-Yy)<.018][:,[0,2]]-c0[[0,2]]; h=s[ConvexHull(s).vertices]; h=np.vstack([h,h[:1]]); ri=np.zeros(nC2)
+    for a,b_ in zip(h[:-1],h[1:]):
+        den=D[:,0]*(b_-a)[1]-D[:,2]*(b_-a)[0]; t=(a[0]*(b_-a)[1]-a[1]*(b_-a)[0])/np.where(np.abs(den)<1e-9,1e-9,den); q=D[:,[0,2]]*t[:,None]; w=((q-a)@(b_-a))/((b_-a)@(b_-a)); ri=np.where((w>=-1e-6)&(w<=1+1e-6)&(t>0),np.maximum(ri,t),ri)
+    R_.append(ri)
+R_=np.maximum.accumulate(np.array(R_),0); R_=gaussian_filter1d(gaussian_filter1d(R_,3,axis=1,mode='wrap'),1.2,axis=0)+.006
+q=np.linspace(0,1,15)[:,None]; fold=(.0005+.0085*q)*(np.cos(17*th+.6*np.sin(3*th))+.45*np.cos(29*th+1.3))[None]; Rd=R_+.010*q+fold
+yy=Ys[:,None]+(np.linspace(0,1,15)**3)[:,None]*(.006*np.cos(5*th+.7)+.003*np.cos(17*th))[None]
+O=np.stack([c0[0]+D[None,:,0]*.6,yy,c0[2]+D[None,:,2]*.6],-1) if 0 else np.stack([np.broadcast_to(D[:,0]*.6,yy.shape),yy,np.broadcast_to(c0[2]+D[:,2]*.6,yy.shape)],-1)
+ro=.6-cast(ot,O.reshape(-1,3),np.tile(-D,(15,1)),False).reshape(15,nC2); ro=np.where(np.isnan(ro)|(ro<R_-.050),9,ro)
+from scipy.ndimage import minimum_filter as _mn
+lim=_mn(ro,(3,9),mode=('nearest','wrap'))-.007; Rc=np.minimum(Rd,lim)
+for i_ in range(1,15): Rc[i_]=np.minimum(Rc[i_],Rc[i_-1]+.010)   # подол не выбивается из-под пластин
+Rc=gaussian_filter1d(Rc,1.0,axis=1,mode='wrap'); print('ткань: сжата щитками, мм',((Rd-Rc).max()*1e3).round(1),'внутрь ноги',((R_-.006-Rc).max()*1e3).round(1))
+G=np.stack([D[None,:,0]*Rc,yy,c0[2]+D[None,:,2]*Rc],-1); # пояс под ремнём — металл до низа верхнего щитка
+_rb=[0,1,2,3,4]; Gb=np.stack([np.stack([D[:,0]*(Rc[i]+.0022),yy[i],c0[2]+D[:,2]*(Rc[i]+.0022)],-1) for i in _rb]+[np.stack([D[:,0]*(Rc[4]-.004),yy[4],c0[2]+D[:,2]*(Rc[4]-.004)],-1)]); jj=np.arange(nC2+1)/nC2; grid(Gb,[0]*6,15,np.stack([np.stack([jj*1.12,0*jj+.03*i,0*jj,0*jj+.05],-1) for i in range(6)]),flip=True)
+Gf=np.cos(17*th+.6*np.sin(3*th))+.45*np.cos(29*th+1.3); Gf=np.append(Gf,Gf[0]); UVE=np.stack([np.stack([jj*1.12,0*jj+(1.04-y),np.clip(.5+.5*Gf/1.2,0,1),0*jj],-1) for y in Ys]); grid(G,[0]*15,16,UVE,flip=True)
+# пластина бедра под подолом (кираса и поножи): в модели там дыра
+lg=trimesh.Trimesh(P,I[np.isin(PC,[2,10])],process=False); nT=61; at_=np.radians(np.linspace(-115,115,nT)); yt=np.linspace(.735,.6195,9)
+for sg in (1,-1):
+    q=P[np.unique(I[np.isin(PC,[2,10])])]; q=q[(q[:,0]*sg>.01)&(q[:,1]>.61)&(q[:,1]<.70)]; cx,cz=(np.percentile(q[:,0],2)+np.percentile(q[:,0],98))/2,(np.percentile(q[:,2],2)+np.percentile(q[:,2],98))/2; Dt=np.column_stack([np.sin(at_)*sg,0*at_,np.cos(at_)]); rw=[]; _t=I[np.isin(PC,[2,10])]; lg=trimesh.Trimesh(P,_t[(P[_t][:,:,0]*sg).min(1)>-.02],process=False)
+    for y in np.minimum(yt,.70):
+        O=np.array([cx,y,cz])+Dt*.25; a=.25-cast(lg,O,-Dt,False); a=np.where((a<.03)|(a>.118),np.nan,a); rw.append(a)
+    rw=np.array(rw); a=np.nanmax(rw,0); ok=~np.isnan(a); a=np.interp(np.arange(nT),np.arange(nT)[ok],a[ok]); from scipy.ndimage import maximum_filter1d as _mx
+    a=gaussian_filter1d(_mx(a,5),3)+.0045; rr=np.stack([a+.001*(.735-y)/.1 for y in yt]); rr-=(np.clip((np.abs(at_)-1.6)/.4,0,1)*.016)[None]
+    G=np.stack([np.column_stack([cx+Dt[:,0]*rr[i],np.full(nT,y)-.004*np.cos(at_)*(i/8),cz+Dt[:,2]*rr[i]]) for i,y in enumerate(yt)]+[np.column_stack([cx+Dt[:,0]*(rr[-1]-.004),np.full(nT,yt[-1])-.004*np.cos(at_),cz+Dt[:,2]*(rr[-1]-.004)])]); UVE=np.stack([np.stack([np.linspace(0,.3,nT),0*at_+.01*i,0*at_,0*at_+.05],-1) for i in range(10)]); grid(G,[0]*10,8,UVE,flip=(sg>0),wrapc=False); print('пластина бедра r',a.min().round(3),a.max().round(3),'центр',cx.round(3),cz.round(3))
+# убрать то, что никогда не показывается, и лишние вершины (номера — 16 бит)
+_k=PC!=25; I,PC=I[_k],PC[_k]; _a=np.column_stack([np.round(P*1e4),np.round(uvF*8),np.round(uvS*8),np.round(uvB*8),np.round(vs*255)]).astype(np.int64); _u,_f,_n=np.unique(_a,axis=0,return_index=True,return_inverse=True); I=_n.ravel()[I]; P,uvF,uvS,uvB,vs=P[_f],uvF[_f],uvS[_f],uvB[_f],vs[_f]
+_u,_n=np.unique(I,return_inverse=True); I=_n.reshape(-1,3); P,uvF,uvS,uvB,vs=P[_u],uvF[_u],uvS[_u],uvB[_u],vs[_u]; assert len(P)<65536,len(P)
 b64=lambda a:base64.b64encode(a.tobytes()).decode(); q16=lambda a,s:np.clip(np.round(a*s),0,65535).astype(np.uint16)
-uv=np.column_stack([uvF/[W,H],uvS/[W,H],uvB/[W,H]]); e=dict(np.load('work/ext.npz')); e['idx']=np.concatenate([e['idx']]+[q+len(e['pos']) for q in RM['idx']]); e['pos']=np.concatenate([e['pos']]+RM['pos']); e['pc']=np.concatenate([e['pc']]+RM['pc']); e['ln']=np.concatenate([e['ln']]+RM['ln']); e['uv']=np.vstack([e['uv'],np.zeros((len(e['pos'])-len(e['uv']),4))]); e['idx']=np.concatenate([e['idx']]+[q+len(e['pos']) for q in XE['idx']]); e['pos']=np.concatenate([e['pos']]+XE['pos']); [e.__setitem__(k,np.concatenate([e[k]]+XE[k])) for k in ('pc','ln')]; e['uv']=np.vstack([e['uv']]+XE['uv']); print('всего',len(P),len(I),len(e['pos']),len(e['idx']))
+uv=np.column_stack([uvF/[W,H],uvS/[W,H],uvB/[W,H]]); e=dict(np.load('work/ext.npz')); k8=e['pc']!=8; e['idx'],e['pc']=e['idx'][k8],e['pc'][k8]; e['idx']=np.concatenate([e['idx']]+[q+len(e['pos']) for q in RM['idx']]); e['pos']=np.concatenate([e['pos']]+RM['pos']); e['pc']=np.concatenate([e['pc']]+RM['pc']); e['ln']=np.concatenate([e['ln']]+RM['ln']); e['uv']=np.vstack([e['uv'],np.zeros((len(e['pos'])-len(e['uv']),4))]); e['idx']=np.concatenate([e['idx']]+[q+len(e['pos']) for q in XE['idx']]); e['pos']=np.concatenate([e['pos']]+XE['pos']); [e.__setitem__(k,np.concatenate([e[k]]+XE[k])) for k in ('pc','ln')]; e['uv']=np.vstack([e['uv']]+XE['uv']); print('всего',len(P),len(I),len(e['pos']),len(e['idx']))
 json.dump({'pos':b64(np.round(P*1e4).astype(np.int16)),'idx':b64(I.astype(np.uint16)),'pc':b64(PC),'uv':b64(q16(np.clip(uv,0,1),65535)),'vs':b64((vs*255).astype(np.uint8)),'brg':b64(np.load('work/brg3.npy')),
  'epos':b64(np.round(e['pos']*1e4).astype(np.int16)),'eidx':b64(e['idx'].astype(np.uint16)),'epc':b64(e['pc'].astype(np.uint8)),'euv':b64(np.round(np.clip(e['uv'],0,3.2)*1e4).astype(np.int16)),'eln':b64((e['ln']*255).astype(np.uint8)),'img':'data:image/jpeg;base64,'+base64.b64encode(open('work/atlas.jpg','rb').read()).decode()},open('armor.json','w'),separators=(',',':'))

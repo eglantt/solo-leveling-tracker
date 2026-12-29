@@ -15,5 +15,5 @@ add(P,I[pc==13],C,'pauldrons')
 for c,nm in ((4,'joint_helmet_cuirass_1'),(9,'joint_helmet_cuirass_2'),(5,'joint_pauldrons_gauntlets_1'),(7,'joint_pauldrons_gauntlets_2'),(10,'joint_cuirass_greaves'),(17,'joint_cuirass_pauldrons'),(29,'cuirass_shoulder_plate'),(30,'pauldrons_third_lame')): add(P,I[pc==c],C,nm)   # обрезки на стыках
 P=d('epos',np.int16).reshape(-1,3)*1e-4; I=d('eidx',np.uint16).reshape(-1,3).astype(int); pc=d('epc',np.uint8); l=d('eln',np.uint8)[:,None]/255; C=(np.array([[28,27,31]])*(1-l)+np.array([[184,77,255]])*l).astype(np.uint8)
 for i in (0,2,3): add(P,I[pc==i],C,N[i]+'_ext')
-for c,nm in ((5,'rim_pauldrons'),(6,'rim_collar'),(8,'greaves_ext_under_skirt'),(9,'cuirass_armhole'),(10,'cuirass_collar_inner'),(11,'straps_chest'),(14,'straps_arm')): add(P,I[pc==c],C,nm)
+for c,nm in ((5,'rim_pauldrons'),(6,'rim_collar'),(8,'greaves_thigh_under_skirt'),(15,'cuirass_skirt_details'),(16,'cuirass_skirt_cloth'),(9,'cuirass_armhole'),(10,'cuirass_collar_inner'),(11,'straps_chest'),(14,'straps_arm')): add(P,I[pc==c],C,nm)
 sc.export('armor_master.glb'); print({g:len(m.faces) for g,m in sc.geometry.items()})

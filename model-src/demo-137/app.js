@@ -13,7 +13,7 @@ function sync() {
   [...$('#pcs').children].forEach((b, i) => { const on = !!(S.m & 1 << ORD[i]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.body.className = S.t + (document.body.classList.contains('panel') ? ' panel' : '');
   $('#app').style.maxWidth = S.w ? S.w + 'px' : ''; $('#app').style.maxHeight = S.w ? '780px' : '';
-  $('#out').textContent = 'Сборка 137 — тема: ' + label('t') + '; металл: ' + label('k') + '; контур: ' + label('r') + '; яркость кромок: ' + label('b') + '; прозрачность: ' + S.o + '%; надето: ' + (ORD.filter(i => S.m & 1 << i).map(i => PN[i]).join(', ') || 'ничего') + '.';
+  $('#out').textContent = 'Сборка 137a — тема: ' + label('t') + '; металл: ' + label('k') + '; контур: ' + label('r') + '; яркость кромок: ' + label('b') + '; прозрачность: ' + S.o + '%; надето: ' + (ORD.filter(i => S.m & 1 << i).map(i => PN[i]).join(', ') || 'ничего') + '.';
   $('#op').value = S.o; $('#opv').textContent = S.o + '%'; $('#op').setAttribute('aria-valuetext', S.o + '%'); $('#op').style.setProperty('--f', S.o + '%');
   if (G) G.apply();
 }
@@ -42,11 +42,13 @@ const host = $('#h'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCame
 const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(P, 3)); bg.setIndex(new THREE.BufferAttribute(IDX, 1)); bg.computeVertexNormals();
 const brg = new Uint8Array(buf(A.brg)), bi = [[], [], [], [], [], [], [], []];
 for (let i = 0; i < N; i++) if (brg[i] === 1 && P[i*3+1] > 1.43 && Math.abs(P[i*3]) < .065) brg[i] = 6;   // основание шеи видно в вороте
+for (let i = 0; i < N; i++) if (brg[i] === 4 && P[i*3+1] < .77) brg[i] = 2;   // низ бедра под подолом — виден без поножей
 for (let t = 0; t < IDX.length; t += 3) { const p = brg[IDX[t]], q = brg[IDX[t+1]], r = brg[IDX[t+2]]; bi[p === q || p === r ? p : q === r ? q : p].push(IDX[t], IDX[t+1], IDX[t+2]); }
 const VS = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vV = -mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }';
-const bMat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ vec3 n = normalize(vN); float f = 1.0 - abs(dot(n, normalize(vV))); float l = 0.5 + 0.5 * dot(n, normalize(vec3(0.3, 0.8, 0.5)));
+const bMat = new THREE.ShaderMaterial({ uniforms: { uY: { value: 9 } }, vertexShader: VS.replace('void main(){', 'varying float vH; void main(){ vH = position.y;'), fragmentShader: `varying vec3 vN; varying vec3 vV; varying float vH; uniform float uY; void main(){ if (vH > uY) discard; vec3 n = normalize(vN); float f = 1.0 - abs(dot(n, normalize(vV))); float l = 0.5 + 0.5 * dot(n, normalize(vec3(0.3, 0.8, 0.5)));
  gl_FragColor = vec4(vec3(0.018, 0.036, 0.055) * (0.6 + 0.6 * l) + vec3(0.251,0.753,1.0) * (pow(f, 3.2) * 1.5), 1.0); }` });
-const bodyM = bi.map(ix => { const g = new THREE.BufferGeometry(); g.setAttribute('position', bg.attributes.position); g.setAttribute('normal', bg.attributes.normal); g.setIndex(ix); const m = new THREE.Mesh(g, bMat); scene.add(m); return m; });
+const bMat2 = bMat.clone();   // нога: под юбкой выше подола не рисуется
+const bodyM = bi.map((ix, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', bg.attributes.position); g.setAttribute('normal', bg.attributes.normal); g.setIndex(ix); const m = new THREE.Mesh(g, k === 2 ? bMat2 : bMat); scene.add(m); return m; });
 scene.add(new THREE.Mesh(new THREE.PlaneGeometry(5, 5).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `varying vec2 vP; float gl(vec2 p, float s, float w){ vec2 g = abs(fract(p / s - 0.5) - 0.5) * s / fwidth(p); return 1.0 - min(min(g.x, g.y) / w, 1.0); }
@@ -71,7 +73,7 @@ void main(){ if(vU.y<uY) discard; vec3 n=normalize(vN),v=normalize(vV); if(!gl_F
  c*=mix(0.42,1.0,uQ); vec2 q0=vec2((fract(vU.z/0.065)-0.5)*0.065,vU.w-0.0115); float rd=length(q0), aa=fwidth(rd)+1e-5, rv=1.0-smoothstep(0.0022-aa,0.0022+aa,rd); c*=1.0-0.55*(1.0-smoothstep(0.0022,0.0040+aa,rd)); c=mix(c,vec3(0.30,0.28,0.33)*(0.35+0.75*smoothstep(-0.002,0.002,q0.x*0.4-q0.y))*(0.5+l),rv);
  if(uS>0.5&&uS<1.5){ float a=vU.w, d=min(a,0.034-a); c=vec3(0.150,0.108,0.100)*uM*(0.45+0.95*l)*(0.35+2.2*w*w); c*=1.0-0.45*smoothstep(0.0012,0.0004,abs(d-0.0045)); c*=1.0-0.35*smoothstep(0.0022,0.0,d);
  }   // ремень: кожа, строчка
- if(uS>1.5) c=vec3(0.30,0.285,0.32)*uM*(0.30+1.1*l)+uC*sp*0.35;   // пряжка
+ if(uS>1.5){ c=vec3(0.115,0.098,0.118)*uM*(0.22+1.05*l)*(0.75+0.5*w)*(0.35+1.15*vU.z); }   // ткань юбки
  float e=smoothstep(0.55,0.72,vL)*uQ, h=uQ*smoothstep(0.0,1.0,vL); c=mix(c,vec3(0.72,0.36,0.98)*(0.45+0.55*uL),e); c+=uC*h*h*0.22*uL;
  c+=uC*pow(1.0-max(dot(n,v),0.0),3.2)*uR*0.34; if(!gl_FrontFacing) c*=0.12; gl_FragColor=vec4(c,1.0);}` });
 let AS = null;
@@ -93,7 +95,7 @@ function build() {
   { const m = cut(g0, ix, pc, 13, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); AS.push({ m, e: null }); }   // 4 — наплечники
   // обрезки на стыках: видны, только когда надеты обе соседние части; кромки среза — когда соседней нет
   AS.x = [[4, 0, 1], [9, 0, 1], [5, 4, 3], [7, 4, 3], [10, 1, 2], [17, 1, 4], [29, 1, 4], [25, 1, 4], [30, 4, 3]].map(([k, p, r]) => { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); return { m, on: k === 29 || k === 30 ? o => o(p) && !o(r) : k === 25 ? o => false : o => o(p) && o(r) }; })
-    .concat([[5, 4, 3, 0], [6, 1, 0, 0], [9, 1, 4, 0], [10, 1, -1, 0], [11, 4, 1, 1], [14, 4, 3, 1]].map(([k, p, r, s]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM', 'uW']) m.material.uniforms[u] = (aMat.uniforms[u] || eMat.uniforms[u]); m.material.uniforms.uS.value = s; return { m, on: o => o(p) && !o(r) }; }), [(() => { const m = cut(e0, ei, ec, 8, ['position', 'normal', 'ln', 'eu'], (() => { const q = AS[2].e.material.clone(); for (const u of ['uC', 'uR', 'uL', 'uM', 'uP', 'uQ', 'uW']) q.uniforms[u] = AS[2].e.material.uniforms[u]; return q; })()); return { m, on: o => o(1) && o(2) }; })()]);
+    .concat([[5, 4, 3, 0], [6, 1, 0, 0], [9, 1, 4, 0], [10, 1, -1, 0], [11, 4, 1, 1], [14, 4, 3, 1], [15, 1, -1, 0], [16, 1, -1, 2], [8, 1, 2, 0, 1]].map(([k, p, r, s, both]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM', 'uW']) m.material.uniforms[u] = (aMat.uniforms[u] || eMat.uniforms[u]); m.material.uniforms.uS.value = s; if (both) m.material.uniforms.uQ.value = 0; return { m, on: both ? o => o(p) && o(r) : o => o(p) && !o(r) }; }));
   return AS;
 }
 let az = 28, el = 6, dirty = true, hold = 0, view = 'all';
@@ -102,7 +104,7 @@ function show(m) {   // что видно при наборе частей m
   const on = i => i >= 0 && !!(m & 1 << i);
   AS.forEach((o, i) => { o.m.visible = on(i); if (o.e) { o.e.visible = on(i); o.e.material.uniforms.uP.value = on(i === 3 ? 4 : 1) ? .05 : 0; o.e.material.uniforms.uQ.value = on(i === 3 ? 4 : 1) ? 0 : 1; if (i === 2) o.e.material.uniforms.uY.value = on(1) ? .05 : 0; } });
   AS.x.forEach(q => { q.m.visible = q.on(on); }); const hid = [on(0), on(1), on(2), on(3), on(1) || on(2), on(3), on(0) && on(1), on(4) && on(1)];
-  bodyM.forEach((m, i) => { m.visible = !hid[i]; });
+  bodyM.forEach((m, i) => { m.visible = !hid[i]; }); bMat2.uniforms.uY.value = on(1) ? .706 : 9;
 }
 function apply() {
   build(); show(S.m); aMat.uniforms.uR.value = S.r; aMat.uniforms.uL.value = S.b; aMat.uniforms.uM.value = S.k; dirty = true;
