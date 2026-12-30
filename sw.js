@@ -18,7 +18,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v8-2-34';
+const CACHE_VERSION = 'v8-2-35';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -73,6 +73,18 @@ const ASSET_REFRESHES = [
   { id: 'v8-2-17', files: [
     './icons/items/effect_limit_break.png',
     './icons/items-s/effect_limit_break.png'
+  ] },
+  { id: 'v8-2-35', files: [
+    './icons/items/amulet_will.png',
+    './icons/items/amulet_continuity.png',
+    './icons/items/crystal_speed.png',
+    './icons/items/crystal_insight.png',
+    './icons/items/crystal_shadow.png',
+    './icons/items-s/amulet_will.png',
+    './icons/items-s/amulet_continuity.png',
+    './icons/items-s/crystal_speed.png',
+    './icons/items-s/crystal_insight.png',
+    './icons/items-s/crystal_shadow.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);

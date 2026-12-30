@@ -169,6 +169,20 @@ for (const a of X) for (const b of X) {
   check('DB6 описания', T[0] === 'Увеличивает получаемый опыт на 10% до следующего сброса.' && T[1] === 'Увеличивает получаемый опыт на 15% до следующего сброса.' && T[2] === 'Увеличивает получаемый опыт на 25% до следующего сброса.'
     && T[3] === 'Полностью восстанавливает опыт от последнего штрафа и увеличивает получаемый опыт на 10% до следующего сброса.' && T[4] === 'Увеличивает получаемый опыт на 20% и получаемые кредиты на 40% до следующего сброса.', JSON.stringify(T)); }
 
+// ===== TB. v8.2.35: титул и артефакты умножают фактическую награду =====
+{ const w = fresh(); E(w, "data.expBoostToday=0; data.equippedArtifacts=[null,null,null,null]; for (const k in data.stats) data.stats[k]=10;");
+  const TT = { 'Новичок': [0, ''], 'Пробужденный': [.03, ''], 'Целеустремлённый': [.05, ''], 'Бегущий': [.10, 'steps'], 'Марафонец': [.20, 'steps'], 'Покоритель горизонта': [.30, 'steps'], 'Неутомимый': [.10, 'pushups'], 'Несокрушимый': [.20, 'pushups'], 'Сокрушитель': [.30, 'pushups'], 'Непреклонный': [0, ''], 'Преодолевший предел': [0, ''], 'Покоритель предела': [0, ''], 'Торговец Врат': [0, ''] };
+  const AA = [[[], 0], [['crystal_insight'], .08], [['crystal_shadow'], .05], [['crystal_insight', 'crystal_shadow'], .13], [['amulet_will', 'crystal_speed'], 0], [['amulet_continuity'], 0]];
+  const bad = []; let n = 0;
+  for (const L of [1, 10, 40, 70, 100]) for (const t in TT) for (const [ar, ab] of AA) for (const [id, b] of [['pushups', 80], ['squats', 90], ['steps', 150]]) for (const k of [0, .25]) {
+    const d = !TT[t][1] || TT[t][1] === id ? TT[t][0] * (t === 'Целеустремлённый' && ar.includes('amulet_continuity') ? 1.5 : 1) : 0;
+    const got = E(w, `data.activeTitle='${t}'; data.equippedArtifacts=${JSON.stringify([...ar, null, null, null, null].slice(0, 4))}; data.expBoostToday=${k}; getDynamicExp(${b}, ${L}, '${id}')`), want = Math.floor(b * (1 + (L - 1) * .05) * (1 + d + ab) * (1 + k) + 1e-9); n++; if (Math.abs(got - want) > 0) bad.push([L, t, ar.join('+'), id, k, got, want]);
+  }
+  check('TB1 все титулы × артефакты × расходник на 1 / 10 / 40 / 70 / 100-м уровнях: награда ×(1 + сумма) (' + n + ' сочетаний)', !bad.length, JSON.stringify(bad.slice(0, 4)));
+  const r = JSON.parse(E(w, "data.expBoostToday=0; data.activeTitle='Целеустремлённый'; data.equippedArtifacts=['crystal_insight','crystal_shadow',null,null]; data.stats.int=50; data.stats.str=70; data.stats.sta=60; data.activeScroll='renunciation'; const rr=getDynamicExp(80,40,'pushups'); data.activeScroll=null; const aa=getDynamicExp(80,40,'pushups'); data.isGoalMet=true; const lim=getDynamicExp(80,40,'pushups'); data.isGoalMet=false; JSON.stringify([rr,aa,lim])"));
+  const base = 1 + 39 * .05; check('TB2 Отречение: ни титула, ни артефактов; без него — с Интеллектом, Силой, Выносливостью; в Пределе — тоже множителем', r[0] === Math.floor(80 * base + 1e-9) && r[1] === Math.floor(80 * (base + .4) * 1.18 * 1.09 * 1.05 + 1e-9) && r[2] === Math.floor(80 * (base + .4 + 1) * 1.18 * 1.09 + 1e-9), JSON.stringify(r));
+  check('TB3 Кодекс: «Преодолевший предел» — кредиты во время Преодоления предела', E(w, 'CODEX_CHAPTERS.title_preodolevshy_predel.content').endsWith('Кредиты во время Преодоления предела начисляются щедрее обычного.')); }
+
 // ===== E. Заморозка =====
 { const w = fresh(); complete(w); const u = use(w,'scroll_freeze');
   check('E Заморозка после выполнения (без Предела): в очереди', u.notice === 'Заморозка вступит в силу со следующего цикла.' && E(w,'data.pendingScroll')==='freeze' && E(w,'data.activeScroll')===null, u.notice);
