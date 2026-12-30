@@ -38,6 +38,7 @@ body.theme-sys .ek-row span { border-radius: 0; }
 #dmP { position: fixed; right: 8px; top: 56px; z-index: 9000; width: 272px; max-height: calc(100vh - 70px); overflow: auto; box-sizing: border-box; padding: 10px 12px 14px; background: #02060c; border: 1px solid #1d5c86; border-radius: 6px; color: #cfe8ff; font: 13px/1.4 'Exo 2 Text', sans-serif; display: none; }
 #dmP.on { display: block; } #dmP .lb { color: #9cc3e0; margin: 11px 0 5px; } #dmP .lb:first-child { margin-top: 0; } #dmP .rw { display: flex; gap: 5px; flex-wrap: wrap; }
 #dmP button { flex: 1 1 30%; min-height: 40px; margin: 0; padding: 5px 4px; font: 13px 'Exo 2 Text', sans-serif; letter-spacing: 0; text-transform: none; text-shadow: none; background: #061a2a; color: #9fd8ff; border: 1px solid #1d5c86; border-radius: 4px; cursor: pointer; } #dmP button.on { background: #0e3c5c; color: #fff; border-color: #40c0ff; }
+#dmP .d2 button { flex: 1 1 45%; }
 #dmP .dq button { flex: 1 1 21%; }
 #dmP .ds { font-size: 12px; color: #8fb7d6; margin-top: 5px; } #dmO { user-select: text; }
 @media (min-width: 900px) { #dmP { display: block; } #dmG { display: none; } #dmP { top: 8px; } }
