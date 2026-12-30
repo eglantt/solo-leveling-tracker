@@ -1,0 +1,38 @@
+/* ---------- Окно «Экипировка» ---------- */
+:is(#ekOv, [data-gid="ekOv"]) .ek-stage { position: relative; height: clamp(300px, calc(100vh - 366px), 400px); height: clamp(300px, calc(100dvh - 366px), 400px); border: 1px solid rgba(64,192,255,.28); border-radius: 6px; overflow: hidden; background: #03080f; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-3d, :is(#ekOv, [data-gid="ekOv"]) .ek-3d canvas { position: absolute; inset: 0; display: block; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-snap { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Exo 2 Text', sans-serif; opacity: .7; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-col { position: absolute; top: 10px; bottom: 10px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-col.l { left: 10px; } :is(#ekOv, [data-gid="ekOv"]) .ek-col.r { right: 10px; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-b { pointer-events: auto; width: 56px; height: 56px; box-sizing: border-box; border: 1px solid rgba(64,192,255,.3); border-radius: 8px; background: rgba(2,8,18,.72); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color .3s, box-shadow .3s; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-b img { width: 46px; height: 46px; opacity: .55; transition: opacity .3s; pointer-events: none; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-b[data-i="s"] img { width: 53px; height: 53px; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-b.on { border-color: #a855f7; box-shadow: 0 0 9px rgba(168,85,247,.55), inset 0 0 10px rgba(168,85,247,.28); }
+:is(#ekOv, [data-gid="ekOv"]) .ek-b.on img { opacity: 1; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-b.no { background: rgba(2,8,18,.5); border-color: rgba(64,192,255,.16); }
+:is(#ekOv, [data-gid="ekOv"]) .ek-b.no img { filter: brightness(0) invert(.55) sepia(1) hue-rotate(170deg); opacity: .2; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-b.sel { outline: 1px solid #e9d5ff; outline-offset: 2px; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-set { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Exo 2 Text', sans-serif; font-size: 14px; margin: 10px 2px 8px; color: #cfe8ff; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-set b { font-family: 'Orbitron', sans-serif; font-size: 13px; color: #c78bff; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-it { display: flex; gap: 10px; align-items: center; border: 1px solid rgba(64,192,255,.28); border-radius: 6px; padding: 9px 10px; min-height: 66px; box-sizing: border-box; background: rgba(3,9,20,.45); text-align: left; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-it .t { flex: 1; font-family: 'Exo 2 Text', sans-serif; font-size: 13px; line-height: 17px; color: #a8d8ff; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-it .t b { display: block; font-size: 15px; line-height: 20px; color: #fff; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-it button { flex: none; width: 92px; margin: 0; padding: 0; height: 42px; font-size: 11px; font-family: 'Orbitron', 'Exo 2', sans-serif; letter-spacing: 1px; background: rgba(64,192,255,.08); border: 1px solid #40c0ff; border-radius: 6px; color: #40c0ff; cursor: pointer; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-it button:disabled { opacity: .35; }
+body.theme-sys :is(#ekOv, [data-gid="ekOv"]) .ek-stage, body.theme-sys :is(#ekOv, [data-gid="ekOv"]) .ek-b, body.theme-sys :is(#ekOv, [data-gid="ekOv"]) .ek-it, body.theme-sys :is(#ekOv, [data-gid="ekOv"]) .ek-it button { border-radius: 0; }
+body.ek-open .system-container { visibility: hidden !important; }
+body.ek-open :is(#ekOv, [data-gid="ekOv"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0,4,12,.82) !important; }
+@media (max-width: 379px) { :is(#ekOv, [data-gid="ekOv"]) .ek-b { width: 50px; height: 50px; } :is(#ekOv, [data-gid="ekOv"]) .ek-b img { width: 41px; height: 41px; } :is(#ekOv, [data-gid="ekOv"]) .ek-b[data-i="s"] img { width: 47px; height: 47px; } :is(#ekOv, [data-gid="ekOv"]) .ek-col.l { left: 7px; } :is(#ekOv, [data-gid="ekOv"]) .ek-col.r { right: 7px; } }
+/* строка в «Статусе» */
+.ek-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; cursor: pointer; }
+.ek-row span { aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(64,192,255,.22); border-radius: 6px; }
+.ek-row img { width: 82%; height: 82%; opacity: .45; } .ek-row span.on { border-color: #a855f7; } .ek-row span.on img { opacity: 1; } .ek-row span.no img { filter: brightness(0) invert(.55) sepia(1) hue-rotate(170deg); opacity: .18; }
+body.theme-sys .ek-row span { border-radius: 0; }
+/* панель демо */
+#dmG { position: fixed; right: 8px; top: 8px; z-index: 9001; width: 42px; height: 42px; font-size: 20px; background: #061a2a; color: #9fd8ff; border: 1px solid #40c0ff; border-radius: 6px; padding: 0; margin: 0; }
+#dmP { position: fixed; right: 8px; top: 56px; z-index: 9000; width: 272px; max-height: calc(100vh - 70px); overflow: auto; box-sizing: border-box; padding: 10px 12px 14px; background: #02060c; border: 1px solid #1d5c86; border-radius: 6px; color: #cfe8ff; font: 13px/1.4 'Exo 2 Text', sans-serif; display: none; }
+#dmP.on { display: block; } #dmP .lb { color: #9cc3e0; margin: 11px 0 5px; } #dmP .lb:first-child { margin-top: 0; } #dmP .rw { display: flex; gap: 5px; flex-wrap: wrap; }
+#dmP button { flex: 1 1 30%; min-height: 40px; margin: 0; padding: 5px 4px; font: 13px 'Exo 2 Text', sans-serif; letter-spacing: 0; text-transform: none; text-shadow: none; background: #061a2a; color: #9fd8ff; border: 1px solid #1d5c86; border-radius: 4px; cursor: pointer; } #dmP button.on { background: #0e3c5c; color: #fff; border-color: #40c0ff; }
+#dmP .ds { font-size: 12px; color: #8fb7d6; margin-top: 5px; } #dmO { user-select: text; }
+@media (min-width: 900px) { #dmP { display: block; } #dmG { display: none; } #dmP { top: 8px; } }
