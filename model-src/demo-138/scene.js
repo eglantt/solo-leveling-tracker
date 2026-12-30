@@ -219,7 +219,7 @@ function along(k) {   // точка пути света: грудь → плеч
 
 // ---------- состояние ----------
 const T = { mid: 45, on: 1500, fin: 1500, off: 1200, up: 1200, down: 1200, light: 1300, glint: 1100, res: 3000 };   // неполный комплект — 45%; часть 1,5 с; доспех целиком 1,5 с, затем свет 1,3 с; снятие 1,2 с; рука 1,2 с; проблеск меча 1,1 с
-const S = { m: 0, o: T.mid, sword: false, res: false, lite: false };   // res — резонанс действует
+const S = { m: 0, o: T.mid, sword: false, res: false };   // res — резонанс действует
   //   // меч появляется из ладони (0), исчезает чёрным дымом (1); передумал на полпути — тем же способом обратно   // m — надетые части (биты); o — прозрачность доспеха, %
 let LS = [{ m: 0, t0: -1e9, k: 1 }], BA = null, full = false, AR = { p: 1, to: 0, t0: 0, qs: q0 }, SW_ = { k: 0, to: 0, t0: 0, how: 0 }, FX = null, GL = null, RS = null; const ev = (n, i) => { if (cb && cb.ev) cb.ev(n, i); };
 const now = () => self.EKNOW ? self.EKNOW() : performance.now();
@@ -280,7 +280,7 @@ const fresh = (k, sM) => { const r = ST_.get(sM ? (k & ~32) | 256 : k); return !
 function ahead(...l) { if (drag) return; for (const k of l) if (!fresh(k, true)) { base(k, true); R.setRenderTarget(null); return; } }   // не больше одной отрисовки за кадр
 function fig(k, target) {
   armSet(AR.p < 1 ? 2 : AR.to);
-  const c = cam.layers.mask, z = R.getDrawingBufferSize(new THREE.Vector2()), aM = AR.p < 1, sM = !!(k & 32) && (SW_.k !== SW_.to || !!GL || !!RS || SW_.k < 1);   // движется рука (слой 1) или меняется меч (слой 2)
+  const c = cam.layers.mask, z = R.getDrawingBufferSize(new THREE.Vector2()), aM = AR.p < 1, sM = !!(k & 32 || SW_.to) && (SW_.k !== SW_.to || !!GL || !!RS || SW_.k < 1);   // движется рука (слой 1) или меняется меч (слой 2)
   if ((!aM && !sM) || drag) { setView(k); R.setRenderTarget(target); R.render(scene, cam); stat.r++; return; }
   const r = base(k, sM);
   setView(k); mBase.uniforms.uT.value = r.t.texture; mBase.uniforms.uD.value = r.t.depthTexture; R.setRenderTarget(target); const ac = R.autoClear; R.autoClear = false; R.clear(); R.render(sBase, qC); cam.layers.set(sM ? 2 : 1); R.render(scene, cam); R.autoClear = ac; cam.layers.mask = c;
@@ -296,6 +296,7 @@ function draw(t) {
   const c = 1 - S.o / 100, W = new Map(), add = (k, w) => { if (w > .002) W.set(k, (W.get(k) || 0) + w); };
   const A1 = new Map([[0, 1 - c]]); LS.forEach((l, k) => { let w = c * l.k; for (let j = k + 1; j < LS.length; j++) w *= 1 - LS[j].k; A1.set(l.m, (A1.get(l.m) || 0) + w); });
   const s = SW_.k > 0 ? 32 : 0; for (const [m, w] of A1) add(m | s, w);
+  if (AR.to === 1 && AR.p > .25 && AR.p < 1 && S.sword && LS.length === 1 && !BA) { armSet(1); ahead(...[...W.keys()].map(k => k | 32)); }   // место руки «вверху» известно заранее: фон для появления меча готов до того, как она встанет
   if (FX && S.sword && SW_.k >= 1 && t - FX.t0 > 150 || RS && !RS.n || S.m === 31 && !full && !BA && SW_.to && SW_.k > .15 && SW_.k < 1) ahead(63, 127);   // к удару всё готово заранее
   // финал: свет один раз пробегает по кромкам снизу вверх, когда доспех стал непрозрачным
   let gw = 0; const sb = s, V = mGl.uniforms, u = FX ? (t - FX.t0 - T.fin) / T.light : -1;
@@ -315,11 +316,9 @@ let az = 0, el = 7, dirty = true, raf = 0, active = false, drag = null, inert = 
 function camera() { if (self.EKCAM) { const [x, y, z, r] = self.EKCAM, a = az * Math.PI / 180, e = el * Math.PI / 180, d = r / Math.tan(Math.PI / 12); cam.position.set(x + d * Math.sin(a) * Math.cos(e), y + d * Math.sin(e), z + d * Math.cos(a) * Math.cos(e)); cam.lookAt(x, y, z); cam.updateMatrixWorld(); return; }
   const CX = -.05, CY = .865, a = az * Math.PI / 180, e = el * Math.PI / 180, K = Math.tan(Math.PI / 12), d = Math.max(1.075 / K, .53 / K / cam.aspect) + .3;
   cam.position.set(CX + d * Math.sin(a) * Math.cos(e), Math.max(.1, CY + d * Math.sin(e)), .03 + d * Math.cos(a) * Math.cos(e)); cam.lookAt(CX, CY, .03); cam.updateMatrixWorld(); }
-let PR = 0; const PR0 = R.getPixelRatio();
-function sharp() { const q = drag && drag.m && S.lite ? Math.max(1, PR0 * .75) : PR0; if (q === PR) return; PR = q; R.setPixelRatio(q); ver++; verV++; }
 function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); camera(); ver++; verV++; kick(); }
 function kick() { dirty = true; if (active && !raf) { raf = requestAnimationFrame(frame); stat.f = 0; stat.r = 0; stat.max = 0; stat.last = 0; stat.sum = 0; stat.n = 0; stat.t = 0; stat.on = false; } }
-function frame() { raf = 0; if (!active) return; const w = performance.now(); if (stat.on) { const d = w - stat.last; stat.sum += d; stat.max = Math.max(stat.max, d); } stat.last = w; const t = now(), live = tick(t); if (live || dirty) { dirty = false; sharp(); draw(t); stat.f++; stat.n++; stat.t = w; } stat.on = live || w - stat.t < 100;   // нарисованные кадры за время движения; палец стоит дольше 0,1 с — время не идёт
+function frame() { raf = 0; if (!active) return; const w = performance.now(); if (stat.on) { const d = w - stat.last; stat.sum += d; stat.max = Math.max(stat.max, d); } stat.last = w; const t = now(), live = tick(t); if (live || dirty) { dirty = false; draw(t); stat.f++; stat.n++; stat.t = w; } stat.on = live || w - stat.t < 100;   // нарисованные кадры за время движения; палец стоит дольше 0,1 с — время не идёт
   
  
   if (live || dirty || drag) raf = requestAnimationFrame(frame); else if (stat.f > 5) { const q = { fps: Math.round(stat.n * 1000 / Math.max(1, stat.sum)), max: Math.round(stat.max), n: stat.f, r: stat.r }; if (cb && cb.fps) cb.fps(q); } }
@@ -328,6 +327,13 @@ cv.addEventListener('pointerdown', e => { if (drag) return; drag = { i: e.pointe
 cv.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.i) return; az -= (e.clientX - drag.x) * .5; el = Math.max(0, Math.min(50, el + (e.clientY - drag.y) * .3)); drag.x = e.clientX; drag.y = e.clientY; drag.m = 1; camera(); ver++; verV++; dirty = true; });
 const up = e => { if (drag && e.pointerId === drag.i) { drag = null; dirty = true; } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 host.append(cv); new ResizeObserver(size).observe(host); pose(1, true, q1); bakeArm(); pose(1, false, q0); size(); still(); armSet(2); swordState(.5, 1, -1); aura.visible = flash.visible = true; setView(63); R.compile(scene, cam); armSet(1); R.compile(scene, cam); for (const k of [31 | 32, 26, 21, 13, 0]) snap(k); swordState(0, 0, -1); ver++;
+// Репетиция за надписью «Загрузка...»: каждый приём отрисовки выполняется один раз, иначе видеокарта готовит его в первый миг анимации (пауза 169 мс на телефоне)
+{ const z = [S.m, S.sword, S.o]; S.m = 31; S.sword = true; S.o = 0; LS = [{ m: 31, t0: -1e9, k: 1 }];
+  const go = () => { ver++; draw(1e6); R.getContext().readPixels(0, 0, 1, 1, R.getContext().RGBA, R.getContext().UNSIGNED_BYTE, new Uint8Array(4)); };
+  AR = { p: .5, to: 1, t0: 0, qs: q0 }; pose(.5, true, q0); go();   // рука движется
+  AR = { p: 1, to: 1, t0: 0, qs: q1 }; pose(1, true, q1); for (const how of [0, 1]) { SW_ = { k: .5, to: 1, t0: 0, how }; swordState(.5, how, -1); go(); }   // меч из ладони и дым
+  SW_ = { k: 1, to: 1, t0: 0, how: 0 }; RS = { t0: 0, d: T.res, n: 1 }; for (const u of [.2, HIT + .08, .8]) { resState(u); go(); } RS = null; LW0(); swordState(1, 0, -1); go();   // резонанс и покой
+  [S.m, S.sword, S.o] = z; for (const o of ST_.values()) o.v = -1; still(); }
 return { S, T, put, takeSword, still, start() { active = true; size(); kick(); }, stop() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; }, front() { az = 0; el = 7; camera(); ver++; verV++; kick(); }, view(a, e) { az = a; el = e; camera(); ver++; verV++; kick(); },
   snapshot() { const t = now(); draw(t); return cv.toDataURL('image/jpeg', .9); }, set(m, sw) { S.m = m; S.sword = sw; still(); }, dbg: () => ({ o: S.o, L: LS.map(l => [l.m, +l.k.toFixed(3)]), arm: AR.p, to: AR.to, sw: SW_.k, gl: !!GL, wr: b.wp('wrist.R').toArray(), kn: b.wp('finger3-1.R').toArray(), wo: b.wp('lowerarm01.R').toArray(), fx: FX ? now() - FX.t0 : -1, rs: RS ? +((now() - RS.t0) / RS.d).toFixed(3) : -1, res: S.res, live: !!raf }), info: R.info, R, _scene: scene, _cam: cam, _k: kMat, _floor: scene.children.find(m => m.material === fMat), _setView: setView, _sw: swordState, _armSet: armSet, _arms: ARMS };
 }
