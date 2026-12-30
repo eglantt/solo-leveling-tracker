@@ -65,8 +65,8 @@ const bodyM = bi.map((ix, k) => { const g = new THREE.BufferGeometry(); g.setAtt
 // каменный пол — готовая картинка 3,8 × 3,8 м (bake_floor.py); формула камня в каждом кадре стоила больше доспеха
 const load = u => new Promise((ok, no) => { const t = new THREE.TextureLoader().load(u, () => ok(t), undefined, no); });
 const fT = await load(E.floor); fT.anisotropy = 4; fT.flipY = true;
-const fMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: fT }, uSw: { value: new THREE.Vector3(0, 0, 0) } }, vertexShader: 'varying vec2 vP; void main(){ vP=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: `uniform sampler2D uT; uniform vec3 uSw; varying vec2 vP; void main(){ vec3 c=texture2D(uT,vP/3.8+0.5).rgb*0.5; float a=clamp(c.g*4.0,0.0,1.0), r=length(vP-uSw.xy); r*=r; c*=1.0-0.6*uSw.z*exp(-r*900.0); c+=vec3(0.50,0.20,0.95)*uSw.z*(0.34*exp(-r*55.0)+0.07*exp(-r*7.0))*(0.35+0.9*a); gl_FragColor=vec4(c,1.0-smoothstep(0.75,1.9,length(vP*vec2(1.0,0.9)))); }` });
+const fMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: fT } }, vertexShader: 'varying vec2 vP; void main(){ vP=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D uT; varying vec2 vP; void main(){ vec3 c=texture2D(uT,vP/3.8+0.5).rgb*0.5; gl_FragColor=vec4(c,1.0-smoothstep(0.75,1.9,length(vP*vec2(1.0,0.9)))); }` });
 { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4).rotateX(-Math.PI / 2), fMat); scene.add(m); }
 const tex = await new Promise((r, j) => { const t = new THREE.TextureLoader().load(A.img, () => r(t), undefined, j); t.flipY = false; t.anisotropy = 4; });
 const aMat = new THREE.ShaderMaterial({ side: THREE.FrontSide, uniforms: { uT: { value: tex }, uFix, uC: { value: new THREE.Color(0xb84dff) }, uR: { value: 1.1 }, uL: { value: .7 }, uM: { value: 1 } },
@@ -112,18 +112,6 @@ function build() {
     .concat([[5, 4, -1, 0], [6, 1, 0, 0], [9, 1, 4, 0], [10, 1, -1, 0], [11, 4, 1, 1], [14, 4, -1, 1], [18, 3, -1, 0], [19, 4, 3, 2], [15, 1, -1, 0], [16, 1, -1, 2]].map(([k, p, r, s]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu', 'bi', 'bw'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM', 'uW']) m.material.uniforms[u] = (aMat.uniforms[u] || eMat.uniforms[u]); m.material.uniforms.uS.value = s; return { m, on: k === 19 ? o => o(p) && o(r) : o => o(p) && !o(r) }; }));
   return AS;
 }
-const makeSword = async function(THREE, A) {
-  const buf = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer, g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf(A.p)), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf(A.n)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(buf(A.u)), 2, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf(A.i)), 1));
-  const t = await new Promise((r, j) => { const q = new THREE.TextureLoader().load(A.img, () => r(q), undefined, j); q.flipY = false; q.anisotropy = 8; });
-  return new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.FrontSide, uniforms: { uT: { value: t }, uG: { value: 0 }, uFix },
-    vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec2 vU; varying float vS; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vV=-mv.xyz; vN=normalize(normalMatrix*normal); vU=uv; gl_Position=projectionMatrix*mv; }',
-    fragmentShader: LT + `uniform sampler2D uT; uniform float uG; varying vec3 vN; varying vec3 vV; varying vec2 vU;
-void main(){ vec3 n=normalize(vN), v=normalize(vV), L=pick(n,normalize(vec3(0.12,0.8,0.62))), L2=pick(n,normalize(vec3(-0.75,0.25,0.55))); vec3 c=texture2D(uT,vU).rgb;
- float mx=max(c.r,max(c.g,c.b)), pu=smoothstep(0.10,0.38,min(c.r,c.b)-c.g)*smoothstep(0.3,0.7,mx);   // свечение — пурпурные места рисунка
- float d=max(dot(n,L),0.0)*0.45+max(dot(n,L2),0.0)*0.25, s=pow(max(dot(reflect(-L,n),v),0.0),22.0)+0.6*pow(max(dot(reflect(-L2,n),v),0.0),22.0);
- vec3 m=c*(0.62+d)+vec3(0.55,0.42,0.72)*s*0.18; m=mix(m,c*1.08,pu); m+=vec3(0.72,0.30,1.0)*pow(1.0-max(dot(n,v),0.0),3.0)*0.28; m+=uG*(c*0.85+vec3(0.50,0.24,0.85)*(0.18+0.9*pu+0.5*pow(1.0-max(dot(n,v),0.0),2.0))); gl_FragColor=vec4(m,1.0); }` }));
-};
 function show(m) {   // что видно при наборе частей m
   const on = i => i >= 0 && !!(m & 1 << i);
   AS.forEach((o, i) => { o.m.visible = on(i); if (o.e) { o.e.visible = on(i); o.e.material.uniforms.uP.value = on(i === 3 ? 4 : 1) ? .05 : 0; o.e.material.uniforms.uQ.value = on(i === 3 ? 4 : 1) ? 0 : 1; if (i === 2) o.e.material.uniforms.uY.value = on(1) ? .05 : 0; } });
@@ -138,12 +126,61 @@ function split(m) { const g = m.geometry, ix = g.index.array, w = g.attributes.b
   const G1 = geo(a); m.geometry = G1; kids.forEach(k => { k.geometry = G1; k.frustumCulled = false; }); m.frustumCulled = false; }
 build(); [bMat, bMat2, bMat3].forEach(m => { m.uniforms.uFix = uFix; }); AS.concat(AS.x).forEach(o => { if (o.e) o.e.material.uniforms.uFix = uFix; if (o.m && o.m.material !== aMat) o.m.material.uniforms.uFix = uFix; });
 AS.concat(AS.x).forEach(o => { if (o.m) split(o.m); if (o.e) split(o.e); }); bodyM.forEach(split);
-const sword = await makeSword(THREE, E.sword); sword.position.set(E.grip.ax[0], 0, E.grip.ax[2]); sword.visible = false; scene.add(sword); fMat.uniforms.uSw.value.set(sword.position.x, sword.position.z, 0);
+// ---------- меч: появление «из ладони» и «чёрный дым», проблеск, отсвет и кольцо на полу ----------
+// Всё, что меняется с мечом, — на слое 2: остальная фигура в это время — готовый снимок.
+const SD = { on: [1800, 2400], off: [1500, 2000] }, HY = 1.272, FBS = `float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); } float fb(vec2 p){ return 0.53*ns(p)+0.29*ns(p*2.1+3.7)+0.18*ns(p*4.3+9.1); }`;
+const sU = { uT: { value: null }, uFix, uMode: { value: 0 }, uS: { value: 0 }, uA: { value: new THREE.Vector4(9, 9, 9, 9) }, uB: { value: new THREE.Vector2(0, 0) } };
+const sword = new THREE.Group(); sword.position.set(E.grip.ax[0], 0, E.grip.ax[2]); sword.visible = false; scene.add(sword);
+const swordG = await (async A => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf(A.p)), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf(A.n)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(buf(A.u)), 2, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf(A.i)), 1));
+  const t = await load(A.img); t.flipY = false; t.anisotropy = 8; sU.uT.value = t; return g; })(E.sword);
+const swordV = 'varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec2 vU; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vV=-mv.xyz; vN=normalize(normalMatrix*normal); vU=uv; vP=position; gl_Position=projectionMatrix*mv; }';
+const swordM = new THREE.ShaderMaterial({ side: THREE.FrontSide, transparent: true, depthWrite: false, uniforms: sU, vertexShader: swordV, fragmentShader: LT + FBS + `
+uniform sampler2D uT; uniform float uMode, uS; uniform vec4 uA; uniform vec2 uB; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec2 vU;
+void main(){ vec3 n=normalize(vN), v=normalize(vV), L=pick(n,normalize(vec3(0.12,0.8,0.62))), L2=pick(n,normalize(vec3(-0.75,0.25,0.55))); vec3 c=texture2D(uT,vU).rgb;
+ float mx=max(c.r,max(c.g,c.b)), pu=smoothstep(0.10,0.38,min(c.r,c.b)-c.g)*smoothstep(0.3,0.7,mx), rim=1.0-max(dot(n,v),0.0);   // pu — пурпурные места рисунка
+ float d=max(dot(n,L),0.0)*0.45+max(dot(n,L2),0.0)*0.25, s=pow(max(dot(reflect(-L,n),v),0.0),22.0)+0.6*pow(max(dot(reflect(-L2,n),v),0.0),22.0);
+ vec3 m=c*(0.62+d)+vec3(0.55,0.42,0.72)*s*0.18; m=mix(m,c*1.08,pu); m+=vec3(0.72,0.30,1.0)*pow(rim,3.0)*0.28;
+ float b=(vP.y-uB.x)/0.17; b=uB.y*exp(-b*b); m+=b*1.5*(c*0.85+vec3(0.50,0.24,0.85)*(0.18+0.9*pu+0.5*rim*rim));   // бегущий проблеск
+ if(uMode<0.5){ gl_FragColor=vec4(m,1.0); return; }
+ float yd=vP.y-${HY.toFixed(3)}, up=step(0.0,yd), a=abs(yd), x=vP.x+vP.z*0.7, f1=mix(uA.y,uA.x,up)-a, f2=mix(uA.w,uA.z,up)-a;   // a — расстояние от ладони; f1, f2 — сколько до края
+ if(uMode<1.5){   // из ладони: рваный, как пламя, край; за ним — сразу металл
+  float k=fb(vec2(x*42.0,a*11.0-uS*4.2)), q=f1-(k-0.28)*0.15; if(q<-0.075) discard;
+  float fl=smoothstep(-0.075*(0.35+k),-0.004,q); vec3 hot=mix(vec3(0.58,0.20,1.0),vec3(1.0,0.90,1.0),smoothstep(-0.035,0.012,q)*exp(-max(q,0.0)*30.0)); m+=hot*(1.25*exp(-max(q,0.0)*26.0)+0.30*exp(-max(q,0.0)*6.0))*(0.75+0.5*k);
+  float e=smoothstep(-0.004,0.004,q); gl_FragColor=vec4(mix(hot*(0.55+0.75*fl),m,e),mix(fl,1.0,e)); return; }
+ // чёрный дым: контура нет — тень-дым течёт из ладони, заполняет невидимую форму меча и густеет в металл
+ vec2 w=vec2(fb(vec2(x*20.0,a*6.0-uS*1.1)),fb(vec2(x*17.0+5.0,a*5.0-uS*0.8))); float k=fb(vec2(x*30.0,a*8.0-uS*1.9)+w*1.7), z=fb(vec2(x*46.0+3.0,a*15.0-uS*2.6)+w*1.3);
+ float sm=smoothstep(0.0,0.20,f1-(k-0.30)*0.42), me=smoothstep(0.0,0.30,f2-(z*0.5+k*0.5-0.38)*0.42);
+ vec3 sc=mix(vec3(0.016,0.011,0.026),vec3(0.270,0.235,0.340),pow(smoothstep(0.34,0.78,k),1.5))+vec3(0.44,0.17,0.85)*pow(smoothstep(0.46,0.80,z),2.0)*0.60; sc+=vec3(0.45,0.18,0.80)*0.30*exp(-pow((f1-0.08)/0.07,2.0));
+vec3 o=mix(sc,m+vec3(0.50,0.20,0.95)*0.7*me*(1.0-me),me); float al=max(me,sm*(0.90+0.10*k)); if(al<0.004) discard; gl_FragColor=vec4(o,al); }` });
+const L2_ = (m, o) => { m.layers.set(2); m.frustumCulled = false; m.renderOrder = o; sword.add(m); return m; };
+L2_(new THREE.Mesh(swordG, new THREE.ShaderMaterial({ transparent: true, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, vertexShader: swordV, fragmentShader: 'void main(){ gl_FragColor=vec4(0.0); }' })), 2); L2_(new THREE.Mesh(swordG, swordM), 3);
+// отсвет у острия и кольцо света
+const gU = { uT: { value: fT }, uO: { value: new THREE.Vector2(sword.position.x, sword.position.z) }, uZ: { value: 1 }, uR: { value: new THREE.Vector2(0, 0) } };
+L2_(new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4).rotateX(-Math.PI / 2).translate(0, .001, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: gU, vertexShader: 'varying vec2 vP; void main(){ vP=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: 'uniform sampler2D uT; uniform vec2 uO, uR; uniform float uZ; varying vec2 vP; void main(){ vec2 g=vP+uO; float a=clamp(texture2D(uT,g/3.8+0.5).g*2.0,0.0,1.0), l=length(vP), r=l*l, k=(l-uR.x)/(0.022+0.05*uR.x), t=step(l,uR.x)*exp((l-uR.x)*7.0); vec3 c=vec3(0.50,0.20,0.95)*uZ*(0.34*exp(-r*55.0)+0.07*exp(-r*7.0))*(0.35+0.9*a); c+=mix(vec3(0.50,0.20,0.95),vec3(0.85,0.65,1.0),exp(-k*k))*uR.y*(exp(-k*k)+0.22*t)*(0.25+1.1*a); gl_FragColor=vec4(c*(1.0-smoothstep(0.75,1.9,length(g*vec2(1.0,0.9)))),1.0); }' })), 1);
+// дым вокруг меча и свет в кулаке — плоскости, повёрнутые к зрителю
+const face = m => { m.onBeforeRender = (r, s, c) => { m.rotation.y = Math.atan2(c.position.x - sword.position.x, c.position.z - sword.position.z); m.updateMatrixWorld(true); m.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse, m.matrixWorld); }; return m; };
+const aura = face(L2_(new THREE.Mesh(new THREE.PlaneGeometry(.80, 1.75).translate(0, .84, -.045), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uS: sU.uS, uA: sU.uA, uK: { value: 0 } }, vertexShader: 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: FBS + `uniform float uS,uK; uniform vec4 uA; varying vec2 vP; void main(){ float yd=vP.y-${HY.toFixed(3)}, up=step(0.0,yd), a=abs(yd), f=mix(uA.y,uA.x,up)-a, g=mix(uA.w,uA.z,up)-a; vec2 w=vec2(fb(vec2(vP.x*5.0,a*3.2-uS*0.9)),fb(vec2(vP.x*5.5+4.0,a*3.0-uS*0.7)))-0.5; float x=vP.x+w.x*0.20; float n=fb(vec2(x*13.0,a*4.6-uS*1.7)+w*1.6);
+ float bd=0.055+0.075*smoothstep(0.0,0.5,f)+0.05*w.y, col=1.0-smoothstep(bd*0.35,bd*1.35,abs(x)), run=smoothstep(-0.04,0.12,f+0.25*w.y)*(1.0-smoothstep(0.02,0.42,g)), hand=exp(-(x*x*90.0+yd*yd*70.0))*1.2; float d=smoothstep(0.34,0.72,n+0.10*hand)*max(col*run,min(hand,1.0)*0.9)*uK*smoothstep(-0.03,0.05,vP.y); float e=d*(1.0-d)*4.0;
+ vec3 c=vec3(0.012,0.008,0.020)+vec3(0.36,0.14,0.70)*e*0.46; float al=d*0.86; if(al<0.004) discard; gl_FragColor=vec4(c,al); }` })), 4));
+const flash = face(L2_(new THREE.Mesh(new THREE.PlaneGeometry(.7, .7).translate(0, HY, .11), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uS: sU.uS, uK: { value: 0 } }, vertexShader: 'varying vec2 vP; void main(){ vP=uv-0.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: FBS + 'uniform float uS,uK; varying vec2 vP; void main(){ float r=length(vP)*2.0, an=atan(vP.y,vP.x); float ray=fb(vec2(an*3.2,uS*2.2))*0.9+0.35; vec3 c=vec3(0.56,0.22,1.0)*(0.62*exp(-r*r*26.0)+0.20*exp(-r*r*5.0)*ray)+vec3(1.0,0.86,1.0)*0.75*exp(-r*r*150.0); gl_FragColor=vec4(c*uK*(1.0-smoothstep(0.8,1.0,r)),1.0); }' })), 5));
+function swordState(k, how, g) {   // k — доля появления 0…1, how — способ, g — ход проблеска 0…1 или −1
+  const eo = x => 1 - (1 - cl(x)) ** 2.2, A = sU.uA.value, grow = k > 0 && k < 1; sU.uMode.value = grow ? how + 1 : 0; aura.visible = flash.visible = false; gU.uR.value.set(0, 0); sU.uB.value.set(0, 0);
+  if (grow) { const t = k * SD.on[how] / 1000; sU.uS.value = t;
+    if (!how) { A.x = -.12 + .50 * eo((t - .16) / .46); A.y = t < .62 ? -.12 + .34 * eo((t - .16) / .46) : .22 + 1.20 * cl((t - .62) / 1.18) ** 1.55; gU.uZ.value = sm(.95, 1.40, A.y);
+      flash.visible = true; flash.material.uniforms.uK.value = sm(0, .17, t) * (1 - .55 * sm(.2, .6, t)) * (1 - sm(1.0, 1.7, t)); }
+    else { A.x = -.03 + .71 * sm(0, 1.05, t); A.y = -.03 + 1.66 * sm(0, 1.65, t); A.z = -.25 + .90 * sm(1.00, 1.90, t); A.w = -.25 + 2.00 * sm(1.00, 2.39, t); gU.uZ.value = sm(1.5, 2.35, t);
+      aura.visible = true; aura.material.uniforms.uK.value = sm(0, .30, t) * (1 - sm(1.9, 2.4, t)); } }
+  else gU.uZ.value = 1;
+  if (g >= 0) { sU.uB.value.set(-.10 + 1.80 * g, sm(0, .10, g) * (1 - sm(.88, 1, g))); if (!how) gU.uZ.value = 1 + 2.6 * Math.exp(-g * 9); if (S.ring) { const x = cl(g / .75); gU.uR.value.set(.04 + .92 * eo(x), (how ? .30 : .62) * (1 - x) ** 1.4); } }
+}
 
 // ---------- состояние ----------
-const T = { mid: 45, on: 1500, fin: 1500, off: 1200, up: 1500, down: 1500, sw: 2000, light: 1300, glint: 1100 };   // неполный комплект — 45%; часть 1,5 с; доспех целиком 1,5 с, затем свет 1,3 с; проблеск меча 1,1 с; снятие 1,2 с; рука 1,5 с; меч 2 с
-const S = { m: 0, o: T.mid, sword: false };   // m — надетые части (биты); o — прозрачность доспеха, %
-let LS = [{ m: 0, t0: -1e9, k: 1 }], BA = null, full = false, AR = { p: 1, to: 0, t0: 0, qs: q0 }, SW_ = { k: 0, to: 0, t0: 0 }, FX = null, GL = null; const ev = (n, i) => { if (cb && cb.ev) cb.ev(n, i); };
+const T = { mid: 45, on: 1500, fin: 1500, off: 1200, up: 1200, down: 1200, light: 1300, glint: 1100 };   // неполный комплект — 45%; часть 1,5 с; доспех целиком 1,5 с, затем свет 1,3 с; снятие 1,2 с; рука 1,2 с; проблеск меча 1,1 с
+const S = { m: 0, o: T.mid, sword: false, how: 0, ring: true };   // how — появление меча: 0 из ладони, 1 чёрный дым; ring — кольцо света на полу   // m — надетые части (биты); o — прозрачность доспеха, %
+let LS = [{ m: 0, t0: -1e9, k: 1 }], BA = null, full = false, AR = { p: 1, to: 0, t0: 0, qs: q0 }, SW_ = { k: 0, to: 0, t0: 0, how: 0 }, FX = null, GL = null; const ev = (n, i) => { if (cb && cb.ev) cb.ev(n, i); };
 const now = () => self.EKNOW ? self.EKNOW() : performance.now();
 function glide(to, d) { BA = Math.abs(S.o - to) < .01 ? null : { a: S.o, b: to, t0: now(), d }; }
 function put(i, on) {
@@ -153,21 +190,21 @@ function put(i, on) {
   S.m |= q; LS.push({ m: S.m, t0: now(), k: 0 }); ev('on', i); full = S.m === 31; glide(T.mid, T.off); kick();
 }
 function moveArm(to) { if (AR.to === to) return; AR = { p: 0, to, t0: now(), qs: qNow() }; ev(to ? 'armUp' : 'armDown'); }
-function takeSword(on) {   // меч: рука поднялась → меч проявляется; снятие — в обратном порядке: меч угасает → рука опускается
+function takeSword(on) {   // меч: рука поднялась → меч появляется; снятие — в обратном порядке: меч уходит в ладонь → рука опускается
   if (S.sword === on) return; S.sword = on;
-  if (on) { if (AR.to === 1 && AR.p >= 1) { SW_ = { k: SW_.k, to: 1, t0: now() - T.sw * SW_.k }; ev('swordOn'); } else moveArm(1); }
-  else if (SW_.k > 0) { GL = null; SW_ = { k: SW_.k, to: 0, t0: now() - T.sw * (1 - SW_.k) }; ev('swordOff'); } else moveArm(0);
+  if (on) { if (AR.to === 1 && AR.p >= 1) { SW_ = { k: SW_.k, to: 1, t0: now() - SD.on[SW_.k > 0 ? SW_.how : S.how] * SW_.k, how: SW_.k > 0 ? SW_.how : S.how }; ev('swordOn', SW_.how); } else moveArm(1); }
+  else if (SW_.k > 0) { GL = null; const how = SW_.k < 1 ? SW_.how : S.how; SW_ = { k: SW_.k, to: 0, t0: now() - SD.off[how] * (1 - SW_.k), how }; ev('swordOff', how); } else moveArm(0);
   kick();
 }
-function still() { LS = [{ m: S.m, t0: -1e9, k: 1 }]; BA = null; full = false; FX = null; GL = null; S.o = S.m === 31 ? 0 : T.mid; const x = S.sword ? 1 : 0; AR = { p: 1, to: x, t0: 0, qs: x ? q1 : q0 }; SW_ = { k: x, to: x, t0: 0 }; pose(1, !!x, AR.qs); ver++; kick(); }
+function still() { LS = [{ m: S.m, t0: -1e9, k: 1 }]; BA = null; full = false; FX = null; GL = null; S.o = S.m === 31 ? 0 : T.mid; const x = S.sword ? 1 : 0; AR = { p: 1, to: x, t0: 0, qs: x ? q1 : q0 }; SW_ = { k: x, to: x, t0: 0, how: S.how }; pose(1, !!x, AR.qs); swordState(x, S.how, -1); ver++; kick(); }
 function tick(t) {   // true — ещё что-то движется
   let live = false;
   LS.forEach((l, k) => { l.k = k ? ease((t - l.t0) / T.on) : 1; }); for (let k = LS.length - 1; k > 0; k--) if (LS[k].k >= 1) { LS = LS.slice(k); break; } if (LS.length > 1) live = true;
   if (BA) { const x = (t - BA.t0) / BA.d; S.o = BA.a + (BA.b - BA.a) * ease(x); if (x >= 1) { S.o = BA.b; BA = null; } live = true; }
   if (full && !BA && LS.length === 1) { full = false; glide(0, T.fin); FX = { t0: t }; ev('full'); live = true; }
-  if (AR.p < 1) { AR.p = Math.min(1, (t - AR.t0) / (AR.to ? T.up : T.down)); pose(AR.p, !!AR.to, AR.qs); ver++; live = true; if (AR.p >= 1 && AR.to && S.sword) { SW_ = { k: 0, to: 1, t0: t }; ev('swordOn'); } }
-  else if (SW_.k !== SW_.to) { const x = Math.min(1, (t - SW_.t0) / T.sw); SW_.k = SW_.to ? x : 1 - x; live = true; if (x >= 1) { if (SW_.to) { GL = { t0: t }; ev('glint'); } else moveArm(0); } }
-  if (GL) { if (t - GL.t0 > T.glint) GL = null; live = true; }
+  if (AR.p < 1) { AR.p = Math.min(1, (t - AR.t0) / (AR.to ? T.up : T.down)); pose(AR.p, !!AR.to, AR.qs); ver++; live = true; if (AR.p >= 1 && AR.to && S.sword) { SW_ = { k: 0, to: 1, t0: t, how: S.how }; ev('swordOn', S.how); } }
+  else if (SW_.k !== SW_.to) { const x = Math.min(1, (t - SW_.t0) / SD[SW_.to ? 'on' : 'off'][SW_.how]); SW_.k = SW_.to ? x : 1 - x; live = true; if (x >= 1) { if (SW_.to) { GL = { t0: t }; ev('glint', SW_.how); } else moveArm(0); } swordState(SW_.k, SW_.how, SW_.k >= 1 ? 0 : -1); ver++; }
+  else if (GL) { const x = (t - GL.t0) / T.glint; if (x >= 1) GL = null; swordState(1, SW_.how, x >= 1 ? -1 : x); ver++; live = true; }
   if (FX) { if (t - FX.t0 > T.fin + T.light + 100) FX = null; live = true; }
   return live;
 }
@@ -181,21 +218,17 @@ const mMix = new THREE.ShaderMaterial(Object.assign(bl(THREE.OneFactor, THREE.On
   fragmentShader: 'uniform sampler2D a,b,c,d; uniform vec4 w; varying vec2 vU; void main(){ gl_FragColor=vec4(texture2D(a,vU).rgb*w.x+texture2D(b,vU).rgb*w.y+texture2D(c,vU).rgb*w.z+texture2D(d,vU).rgb*w.w,1.0); }' })), sMix = one(mMix);
 const mGl = new THREE.ShaderMaterial(Object.assign(bl(THREE.OneFactor, THREE.OneFactor), { uniforms: { a: { value: null }, b: { value: null }, uO: { value: 1 }, uY: { value: new THREE.Vector2() } }, vertexShader: qV,   // свет доспеха: только разница «яркий − обычный», фон не трогает
   fragmentShader: 'uniform sampler2D a,b; uniform float uO; uniform vec2 uY; varying vec2 vU; void main(){ float w=uO; if(uY.y>0.0){ float d=(vU.y-uY.x)/uY.y; w*=exp(-d*d); } gl_FragColor=vec4(max(texture2D(a,vU).rgb-texture2D(b,vU).rgb,0.0)*w,1.0); }' })), sGl = one(mGl);
-// Подробность фигуры (lod.json, собирает lod.py): 0 полная, 1 средняя, 2 лёгкая. Одна и та же в покое и в движении — иначе блики скачут.
-const LM = []; scene.traverse(m => { if (m.isMesh && m.material !== fMat && m.material !== kMat && !(SK.get(kMat) === m.material)) LM.push(m); });
-LM.forEach((m, i) => { const hi = m.geometry, q = E.lod && E.lod[i], g = [hi, hi, hi]; if (q && q.n === hi.index.count) [q.i, q.j].forEach((d, l) => { const lo = new THREE.BufferGeometry(); for (const k in hi.attributes) lo.setAttribute(k, hi.attributes[k]); lo.setIndex(new THREE.BufferAttribute(new Uint16Array(buf(d)), 1)); g[l + 1] = lo; }); m.userData.g = g; });
-let lev = 0; const setLevel = q => { if (lev === q) return; lev = q; ver++; verV++; LM.forEach(m => { const g = m.userData.g[q]; m.geometry = g; m.children.forEach(c => { if (c.material === kMat || c.material === SK.get(kMat)) c.geometry = g; }); }); kick(); };
-function setView(k) { show(k & 31); const sw = !!(k & 32), gl = !!(k & 64); sword.material.uniforms.uG.value = k & 128 ? 1 : 0; sword.visible = sw; fMat.uniforms.uSw.value.z = sw ? 1 : 0; aMat.uniforms.uR.value = gl ? 2.6 : 1.1; aMat.uniforms.uL.value = gl ? 1.7 : .7; }
+function setView(k) { show(k & 31); const sw = !!(k & 32), gl = !!(k & 64); sword.visible = sw; aMat.uniforms.uR.value = gl ? 2.6 : 1.1; aMat.uniforms.uL.value = gl ? 1.7 : .7; }
 // Пока движется рука, всё неподвижное — один готовый снимок (цвет и глубина), заново рисуется только рука. Сетка полная: блики не меняются.
 const ST_ = new Map(), mBase = new THREE.ShaderMaterial({ depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth, uniforms: { uT: { value: null }, uD: { value: null } }, vertexShader: qV, fragmentShader: 'uniform sampler2D uT; uniform highp sampler2D uD; varying vec2 vU; void main(){ gl_FragColor=vec4(texture2D(uT,vU).rgb,1.0); gl_FragDepth=texture2D(uD,vU).r; }' }), sBase = one(mBase);
 cam.layers.enableAll();
 function fig(k, target) {
-  const c = cam.layers.mask, z = R.getDrawingBufferSize(new THREE.Vector2());
-  if (AR.p >= 1 || drag) { setView(k); R.setRenderTarget(target); R.render(scene, cam); stat.r++; return; }
-  let r = ST_.get(k); if (!r) { for (const [q, o] of ST_) if (ST_.size > 1 && o.v !== verV) { ST_.delete(q); o.t.dispose(); o.t.depthTexture.dispose(); } const t = new THREE.WebGLRenderTarget(z.x, z.y, { samples: 4 }); t.depthTexture = new THREE.DepthTexture(z.x, z.y); t.depthTexture.type = THREE.UnsignedIntType; ST_.set(k, r = { t, v: -1 }); }
+  const c = cam.layers.mask, z = R.getDrawingBufferSize(new THREE.Vector2()), aM = AR.p < 1, sM = !!(k & 32) && (SW_.k !== SW_.to || !!GL || SW_.k < 1);   // движется рука (слой 1) или меняется меч (слой 2)
+  if ((!aM && !sM) || drag) { setView(k); R.setRenderTarget(target); R.render(scene, cam); stat.r++; return; }
+  const key = sM ? (k & ~32) | 256 : k; let r = ST_.get(key); if (!r) { while (ST_.size >= 4) { const [q, o] = ST_.entries().next().value; ST_.delete(q); o.t.depthTexture.dispose(); o.t.dispose(); } const t = new THREE.WebGLRenderTarget(z.x, z.y, { samples: 4 }); t.depthTexture = new THREE.DepthTexture(z.x, z.y); t.depthTexture.type = THREE.UnsignedIntType; ST_.set(key, r = { t, v: -1 }); }
   if (r.t.width !== z.x || r.t.height !== z.y) { r.t.setSize(z.x, z.y); r.v = -1; }
-  setView(k); if (r.v !== verV) { cam.layers.set(0); R.setRenderTarget(r.t); R.render(scene, cam); r.v = verV; stat.r++; }
-  mBase.uniforms.uT.value = r.t.texture; mBase.uniforms.uD.value = r.t.depthTexture; R.setRenderTarget(target); const ac = R.autoClear; R.autoClear = false; R.clear(); R.render(sBase, qC); cam.layers.set(1); R.render(scene, cam); R.autoClear = ac; cam.layers.mask = c;
+  setView(k); if (r.v !== verV) { cam.layers.mask = sM ? 3 : 1; R.setRenderTarget(r.t); R.render(scene, cam); r.v = verV; stat.r++; }
+  mBase.uniforms.uT.value = r.t.texture; mBase.uniforms.uD.value = r.t.depthTexture; R.setRenderTarget(target); const ac = R.autoClear; R.autoClear = false; R.clear(); R.render(sBase, qC); cam.layers.set(sM ? 2 : 1); R.render(scene, cam); R.autoClear = ac; cam.layers.mask = c;
 }
 function snap(k) {
   let r = RT.get(k); const z = R.getDrawingBufferSize(new THREE.Vector2());
@@ -207,18 +240,15 @@ let useN = 0; const stat = { r: 0, f: 0, t0: 0, list: [] };
 function draw(t) {
   const c = 1 - S.o / 100, W = new Map(), add = (k, w) => { if (w > .002) W.set(k, (W.get(k) || 0) + w); };
   const A1 = new Map([[0, 1 - c]]); LS.forEach((l, k) => { let w = c * l.k; for (let j = k + 1; j < LS.length; j++) w *= 1 - LS[j].k; A1.set(l.m, (A1.get(l.m) || 0) + w); });
-  const s = ease(SW_.k); for (const [m, w] of A1) { add(m, w * (1 - s)); add(m | 32, w * s); }
+  const s = SW_.k > 0 ? 32 : 0; for (const [m, w] of A1) add(m | s, w);
   // финал: свет один раз пробегает по кромкам снизу вверх, когда доспех стал непрозрачным
-  let gw = 0, band = null; const sb = s > .5 ? 32 : 0, u = FX ? (t - FX.t0 - T.fin) / T.light : -1;
+  let gw = 0, band = null; const sb = s, u = FX ? (t - FX.t0 - T.fin) / T.light : -1;
   if (u > -.08 && u < 1) { gw = sm(-.08, .1, u) * (1 - sm(.82, 1, u)); band = [.05 + .95 * (u + .08) / 1.08, .14]; }
   if (FX) { snap(31 | sb | 64); snap(31 | sb); }   // снимки для света — заранее, чтобы не было задержки
-  // проблеск по мечу, когда он проявился полностью
-  let gs = 0, bS = null; if (GL) { const x = (t - GL.t0) / T.glint; gs = sm(0, .12, x) * (1 - sm(.85, 1, x)); bS = [.02 + .92 * x, .11]; } const pre = S.sword && SW_.k > .5 && (SW_.k < 1 || GL); if (pre) { snap(S.m | 32 | 128); snap(S.m | 32); }
-  if (W.size === 1 && !gw && !gs) { fig([...W.keys()][0], null); R.setRenderTarget(null); return; }
+  if (W.size === 1 && !gw) { fig([...W.keys()][0], null); R.setRenderTarget(null); return; }
   const sum = [...W.values()].reduce((a, x) => a + x, 0), imgs = [...W].map(([k, w]) => [snap(k), w / sum]); const gl = gw > .003 ? snap(31 | sb | 64) : null, bs = gl ? snap(31 | sb) : null;
   R.setRenderTarget(null); R.autoClear = false; R.setClearColor(0, 1); R.clear();
   const U = mMix.uniforms, z0 = imgs[0][0]; for (let i = 0; i < imgs.length; i += 4) { const g = k => imgs[i + k] || [z0, 0]; U.a.value = g(0)[0]; U.b.value = g(1)[0]; U.c.value = g(2)[0]; U.d.value = g(3)[0]; U.w.value.set(g(0)[1], g(1)[1], g(2)[1], g(3)[1]); R.render(sMix, qC); }
-  if (gs > .003) { const a = snap(S.m | 32 | 128), c0 = snap(S.m | 32); R.setRenderTarget(null); mGl.uniforms.a.value = a; mGl.uniforms.b.value = c0; mGl.uniforms.uO.value = gs * 1.5; mGl.uniforms.uY.value.set(bS[0], bS[1]); R.render(sGl, qC); }
   if (gl) { mGl.uniforms.a.value = gl; mGl.uniforms.b.value = bs; mGl.uniforms.uO.value = gw * 1.9; mGl.uniforms.uY.value.set(band[0], band[1]); R.render(sGl, qC); }
   R.setClearColor(0x03080f, 1); R.autoClear = true;
 }
@@ -238,7 +268,7 @@ const cv = R.domElement; cv.style.touchAction = 'none';
 cv.addEventListener('pointerdown', e => { if (drag) return; drag = { i: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} kick(); });
 cv.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.i) return; az -= (e.clientX - drag.x) * .5; el = Math.max(0, Math.min(50, el + (e.clientY - drag.y) * .3)); drag.x = e.clientX; drag.y = e.clientY; drag.m = 1; camera(); ver++; verV++; dirty = true; });
 const up = e => { if (drag && e.pointerId === drag.i) { drag = null; dirty = true; } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-host.append(cv); new ResizeObserver(size).observe(host); pose(1, false, q0); setLevel(1); size(); still(); for (const k of [31 | 32, 26, 21, 13, 0]) snap(k); ver++;
+host.append(cv); new ResizeObserver(size).observe(host); pose(1, false, q0); size(); still(); swordState(.5, 1, -1); aura.visible = flash.visible = true; for (const k of [31 | 32, 26, 21, 13, 0]) snap(k); swordState(0, 0, -1); ver++;
 return { S, T, put, takeSword, still, start() { active = true; size(); kick(); }, stop() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; }, front() { az = 0; el = 7; camera(); ver++; verV++; kick(); }, view(a, e) { az = a; el = e; camera(); ver++; verV++; kick(); },
-  snapshot() { const t = now(); draw(t); return cv.toDataURL('image/jpeg', .9); }, set(m, sw) { S.m = m; S.sword = sw; still(); }, dbg: () => ({ o: S.o, L: LS.map(l => [l.m, +l.k.toFixed(3)]), arm: AR.p, to: AR.to, sw: SW_.k, gl: !!GL, wr: b.wp('wrist.R').toArray(), kn: b.wp('finger3-1.R').toArray(), wo: b.wp('lowerarm01.R').toArray(), fx: FX ? now() - FX.t0 : -1, live: !!raf }), info: R.info, R, _scene: scene, _cam: cam, _k: kMat, _floor: scene.children.find(m => m.material === fMat), _setView: setView, _LM: LM, _level: setLevel, level(q) { setLevel(q); }, light(on) { uFix.value = on ? 1 : 0; ver++; verV++; kick(); } };
+  snapshot() { const t = now(); draw(t); return cv.toDataURL('image/jpeg', .9); }, set(m, sw) { S.m = m; S.sword = sw; still(); }, dbg: () => ({ o: S.o, L: LS.map(l => [l.m, +l.k.toFixed(3)]), arm: AR.p, to: AR.to, sw: SW_.k, gl: !!GL, wr: b.wp('wrist.R').toArray(), kn: b.wp('finger3-1.R').toArray(), wo: b.wp('lowerarm01.R').toArray(), fx: FX ? now() - FX.t0 : -1, live: !!raf }), info: R.info, R, _scene: scene, _cam: cam, _k: kMat, _floor: scene.children.find(m => m.material === fMat), _setView: setView, _sw: swordState };
 }
