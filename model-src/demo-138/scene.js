@@ -130,18 +130,18 @@ AS.forEach((o, i) => { split(o.m, i === 4); if (o.e) split(o.e); }); AS.x.forEac
 // ---------- меч: появление «из ладони» и «чёрный дым», проблеск, отсвет и кольцо на полу ----------
 // Всё, что меняется с мечом, — на слое 2: остальная фигура в это время — готовый снимок.
 const SD = { on: [1800, 2400], off: [1500, 2000] }, HY = 1.272, FBS = `float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); } float fb(vec2 p){ return 0.53*ns(p)+0.29*ns(p*2.1+3.7)+0.18*ns(p*4.3+9.1); }`;
-const sU = { uT: { value: null }, uFix, uMode: { value: 0 }, uS: { value: 0 }, uA: { value: new THREE.Vector4(9, 9, 9, 9) }, uB: { value: new THREE.Vector2(0, 0) } };
+const sU = { uT: { value: null }, uFix, uMode: { value: 0 }, uS: { value: 0 }, uA: { value: new THREE.Vector4(9, 9, 9, 9) }, uB: { value: new THREE.Vector2(0, 0) }, uG: { value: 0 } };
 const sword = new THREE.Group(); sword.position.set(E.grip.ax[0], 0, E.grip.ax[2]); sword.visible = false; scene.add(sword);
 const swordG = await (async A => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf(A.p)), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf(A.n)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(buf(A.u)), 2, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf(A.i)), 1));
   const t = await load(A.img); t.flipY = false; t.anisotropy = 8; sU.uT.value = t; return g; })(E.sword);
 const swordV = 'varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec2 vU; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vV=-mv.xyz; vN=normalize(normalMatrix*normal); vU=uv; vP=position; gl_Position=projectionMatrix*mv; }';
 const swordM = new THREE.ShaderMaterial({ side: THREE.FrontSide, transparent: true, depthWrite: false, uniforms: sU, vertexShader: swordV, fragmentShader: LT + FBS + `
-uniform sampler2D uT; uniform float uMode, uS; uniform vec4 uA; uniform vec2 uB; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec2 vU;
+uniform sampler2D uT; uniform float uMode, uS; uniform vec4 uA; uniform vec2 uB; uniform float uG; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec2 vU;
 void main(){ vec3 n=normalize(vN), v=normalize(vV), L=pick(n,normalize(vec3(0.12,0.8,0.62))), L2=pick(n,normalize(vec3(-0.75,0.25,0.55))); vec3 c=texture2D(uT,vU).rgb;
  float mx=max(c.r,max(c.g,c.b)), pu=smoothstep(0.10,0.38,min(c.r,c.b)-c.g)*smoothstep(0.3,0.7,mx), rim=1.0-max(dot(n,v),0.0);   // pu — пурпурные места рисунка
  float d=max(dot(n,L),0.0)*0.45+max(dot(n,L2),0.0)*0.25, s=pow(max(dot(reflect(-L,n),v),0.0),22.0)+0.6*pow(max(dot(reflect(-L2,n),v),0.0),22.0);
  vec3 m=c*(0.62+d)+vec3(0.55,0.42,0.72)*s*0.18; m=mix(m,c*1.08,pu); m+=vec3(0.72,0.30,1.0)*pow(rim,3.0)*0.28;
- float b=(vP.y-uB.x)/0.17; b=uB.y*exp(-b*b); m+=b*1.5*(c*0.85+vec3(0.50,0.24,0.85)*(0.18+0.9*pu+0.5*rim*rim));   // бегущий проблеск
+ float b=(vP.y-uB.x)/0.17; b=uB.y*exp(-b*b)+uG; m+=b*1.5*(c*0.85+vec3(0.50,0.24,0.85)*(0.18+0.9*pu+0.5*rim*rim));   // бегущий проблеск
  if(uMode<0.5){ gl_FragColor=vec4(m,1.0); return; }
  float yd=vP.y-${HY.toFixed(3)}, up=step(0.0,yd), a=abs(yd), x=vP.x+vP.z*0.7, f1=mix(uA.y,uA.x,up)-a, f2=mix(uA.w,uA.z,up)-a;   // a — расстояние от ладони; f1, f2 — сколько до края
  if(uMode<1.5){   // из ладони: рваный, как пламя, край; за ним — сразу металл
@@ -168,44 +168,75 @@ const aura = face(L2_(new THREE.Mesh(new THREE.PlaneGeometry(.80, 1.75).translat
 const flash = face(L2_(new THREE.Mesh(new THREE.PlaneGeometry(.7, .7).translate(0, HY, -.012), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uS: sU.uS, uK: { value: 0 } }, vertexShader: 'varying vec2 vP; void main(){ vP=uv-0.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader: FBS + 'uniform float uS,uK; varying vec2 vP; void main(){ float r=length(vP)*2.0, an=atan(vP.y,vP.x); float ray=fb(vec2(an*3.2,uS*2.2))*0.9+0.35; vec3 c=vec3(0.56,0.22,1.0)*(0.42*exp(-r*r*24.0)+0.13*exp(-r*r*5.0)*ray); gl_FragColor=vec4(c*uK*(1.0-smoothstep(0.8,1.0,r)),1.0); }' })), 1.6));   // рисуются до меча: форма, которой ещё нет, на их фоне не проступает
 function swordState(k, how, g) {   // k — доля появления 0…1, how — способ, g — ход проблеска 0…1 или −1
-  const eo = x => 1 - (1 - cl(x)) ** 2.2, A = sU.uA.value, grow = k > 0 && k < 1; sU.uMode.value = grow ? how + 1 : 0; aura.visible = flash.visible = false; gU.uR.value.set(0, 0); sU.uB.value.set(0, 0);
+  const eo = x => 1 - (1 - cl(x)) ** 2.2, A = sU.uA.value, grow = k > 0 && k < 1; sU.uMode.value = grow ? how + 1 : 0; aura.visible = flash.visible = false; gU.uR.value.set(0, 0); sU.uB.value.set(0, 0); sU.uG.value = 0;
   if (grow) { const t = k * SD.on[how] / 1000; sU.uS.value = t;
     if (!how) { A.x = -.12 + .50 * eo((t - .16) / .46); A.y = t < .62 ? -.12 + .34 * eo((t - .16) / .46) : .22 + 1.20 * cl((t - .62) / 1.18) ** 1.55; gU.uZ.value = sm(.95, 1.40, A.y);
       flash.visible = true; flash.material.uniforms.uK.value = sm(0, .17, t) * (1 - .55 * sm(.2, .6, t)) * (1 - sm(1.0, 1.7, t)); }
     else { A.x = -.03 + .71 * sm(0, 1.05, t); A.y = -.03 + 1.66 * sm(0, 1.65, t); A.z = -.25 + .90 * sm(1.00, 1.90, t); A.w = -.25 + 2.00 * sm(1.00, 2.39, t); gU.uZ.value = sm(1.5, 2.35, t);
       aura.visible = true; aura.material.uniforms.uK.value = sm(0, .30, t) * (1 - sm(1.9, 2.4, t)); } }
   else gU.uZ.value = 1;
-  if (g >= 0) { sU.uB.value.set(-.10 + 1.80 * g, sm(0, .10, g) * (1 - sm(.88, 1, g))); if (!how) gU.uZ.value = 1 + 2.6 * Math.exp(-g * 9); { const x = cl(g / .75); gU.uR.value.set(.04 + .92 * eo(x), (how ? .30 : .62) * (1 - x) ** 1.4); } }
+  if (g >= 0) { sU.uB.value.set(-.10 + 1.80 * g, sm(0, .10, g) * (1 - sm(.88, 1, g))); if (!how) gU.uZ.value = 1 + 2.6 * Math.exp(-g * 9); }   // кольцо — только при резонансе (resState)
+}
+
+// ---------- резонанс: меч в руке и полный доспех ----------
+// Свет доспеха — вес разницы «яркий − обычный» снимок: uW = (полоса по высоте, поток по руке, фронт от острия, ровно).
+// v: 0 — «Отклик меча» (доспех → рука → клинок → удар → ответ снизу вверх), 1 — «Волна» (от острия во все стороны), 2 — «Биение» (два удара, всё разом).
+const HIT = [.46, .10, .12], BEAT = .42;   // момент удара — доля длительности; если меч взят последним, эффект начинается прямо с удара
+const LW = { band: 0, y: 0, path: 0, a: 0, b: 0, front: 0, r: 0, flat: 0 }, LW0 = () => { for (const k in LW) LW[k] = 0; };
+function resState(v, u) {   // u — доля длительности 0…1; возвращает true, если меняется меч или пол
+  const h = HIT[v], eo = x => 1 - (1 - cl(x)) ** 2.2, ringAt = (x, k) => { if (x > 0 && x < 1) gU.uR.value.set(.04 + .98 * eo(x), k * (1 - x) ** 1.3); }; LW0(); swordState(1, 0, -1);
+  const w = (u - h) / (1 - h);   // после удара
+  if (!v) {
+    if (u < h) { const q = u / h; LW.path = sm(0, .10, q) * (1 - sm(.66, .78, q)); LW.b = cl((q - .12) / .54); LW.a = cl((q - .28) / .48); const d = cl((q - .60) / .40); if (d > 0) { sU.uB.value.set(1.45 - 1.45 * d ** 1.25, 1.25 * sm(0, .15, d)); gU.uZ.value = 1 + 1.6 * d ** 6; } return q > .58; }
+    gU.uZ.value = 1 + 3.2 * Math.exp(-w * 11); ringAt(w / .62, .85); const q = cl((w - .06) / .72); LW.band = sm(0, .08, q) * (1 - sm(.86, 1, q)); LW.y = .05 + .95 * q; if (q > 0 && q < 1) sU.uB.value.set(-.12 + 2.05 * q, 1.1 * sm(0, .08, q));
+    const f = Math.exp(-(((w - .84) / .085) ** 2)); LW.flat = .55 * f; sU.uG.value = .50 * f; }
+  else if (v === 1) {
+    if (u < h) { const q = u / h; sU.uB.value.set(.02, 1.4 * q * q); gU.uZ.value = 1 + 2 * q * q; return true; }
+    gU.uZ.value = 1 + 3.2 * Math.exp(-w * 10); ringAt(w / .86, .85); const q = cl(w / .86), rr = 1 - (1 - q) ** 1.35; LW.r = 1.22 * rr; LW.front = sm(0, .05, q) * (1 - sm(.80, 1, q)); if (q < 1) sU.uB.value.set(2.0 * rr - .05, 1.1 * (1 - sm(.8, 1, q))); const f = sm(.45, .80, w) * (1 - sm(.84, 1, w)); LW.flat = .38 * f; sU.uG.value = .34 * f; }
+  else {
+    const beat = (x, k) => { if (x < -.12) return 0; return k * (x < 0 ? sm(-.12, 0, x) : Math.exp(-x * 7.5)); }, x1 = u - h, x2 = u - h - BEAT, f = beat(x1, .62) + beat(x2, 1); LW.flat = f; sU.uG.value = .75 * f; gU.uZ.value = 1 + 2.4 * f;
+    if (x2 >= 0) ringAt(x2 / (1 - h - BEAT), .85); else ringAt(x1 / BEAT, .50); }
+  return true;
+}
+const PTS = ['upperarm01.R', 'lowerarm01.R', 'wrist.R', 'finger3-1.R'], _v = new THREE.Vector3(), prj = (x, y, z) => { _v.set(x, y, z).project(cam); return [_v.x * .5 + .5, _v.y * .5 + .5]; };
+function along(k) {   // точка пути света: грудь → плечо → локоть → запястье → кулак, k 0…1 по длине
+  const p = [[0, 1.30, .10], ...PTS.map(n => { const q = b.wp(n); return [q.x, q.y - MY, q.z]; })], d = []; let L = 0; for (let i = 1; i < p.length; i++) { d.push(Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1], p[i][2] - p[i-1][2])); L += d[i-1]; }
+  let s = k * L; for (let i = 0; i < d.length; i++) { if (s <= d[i] || i === d.length - 1) { const f = Math.min(1, s / d[i]), a = p[i], c = p[i+1]; return prj(a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, a[2] + (c[2] - a[2]) * f); } s -= d[i]; }
 }
 
 // ---------- состояние ----------
-const T = { mid: 45, on: 1500, fin: 1500, off: 1200, up: 1200, down: 1200, light: 1300, glint: 1100 };   // неполный комплект — 45%; часть 1,5 с; доспех целиком 1,5 с, затем свет 1,3 с; снятие 1,2 с; рука 1,2 с; проблеск меча 1,1 с
-const S = { m: 0, o: T.mid, sword: false };   // меч появляется из ладони (0), исчезает чёрным дымом (1); передумал на полпути — тем же способом обратно   // m — надетые части (биты); o — прозрачность доспеха, %
-let LS = [{ m: 0, t0: -1e9, k: 1 }], BA = null, full = false, AR = { p: 1, to: 0, t0: 0, qs: q0 }, SW_ = { k: 0, to: 0, t0: 0, how: 0 }, FX = null, GL = null; const ev = (n, i) => { if (cb && cb.ev) cb.ev(n, i); };
+const T = { mid: 45, on: 1500, fin: 1500, off: 1200, up: 1200, down: 1200, light: 1300, glint: 1100, res: 3000 };   // неполный комплект — 45%; часть 1,5 с; доспех целиком 1,5 с, затем свет 1,3 с; снятие 1,2 с; рука 1,2 с; проблеск меча 1,1 с
+const S = { m: 0, o: T.mid, sword: false, res: false, rv: 0 };   // res — резонанс действует, rv — вид эффекта
+  //   // меч появляется из ладони (0), исчезает чёрным дымом (1); передумал на полпути — тем же способом обратно   // m — надетые части (биты); o — прозрачность доспеха, %
+let LS = [{ m: 0, t0: -1e9, k: 1 }], BA = null, full = false, AR = { p: 1, to: 0, t0: 0, qs: q0 }, SW_ = { k: 0, to: 0, t0: 0, how: 0 }, FX = null, GL = null, RS = null; const ev = (n, i) => { if (cb && cb.ev) cb.ev(n, i); };
 const now = () => self.EKNOW ? self.EKNOW() : performance.now();
+function resOff() { if (RS) { RS = null; LW0(); swordState(SW_.k, SW_.how, -1); ver++; ev('resStop'); } if (S.res) { S.res = false; ev('res', 0); } }
+function resGo(t, hit) { FX = null; GL = null; RS = { t0: hit ? t - HIT[S.rv] * T.res : t, v: S.rv, d: T.res, n: 0 }; if (!hit && !S.rv) ev('resFlow', T.res * HIT[0] / 1000); }   // hit — меч взят последним: сразу удар
 function glide(to, d) { BA = Math.abs(S.o - to) < .01 ? null : { a: S.o, b: to, t0: now(), d }; }
 function put(i, on) {
   const q = 1 << i; if (!!(S.m & q) === on) return;
-  if (!on) { ev('off', i); S.m &= ~q; full = false; FX = null; LS.forEach(l => { l.m &= ~q; }); LS = LS.filter((l, k) => !k || l.m !== LS[k-1].m); if (S.m) glide(T.mid, T.off); else { LS = [{ m: 0, t0: -1e9, k: 1 }]; BA = null; S.o = T.mid; } kick(); return; }
+  if (!on) { resOff(); ev('off', i); S.m &= ~q; full = false; FX = null; LS.forEach(l => { l.m &= ~q; }); LS = LS.filter((l, k) => !k || l.m !== LS[k-1].m); if (S.m) glide(T.mid, T.off); else { LS = [{ m: 0, t0: -1e9, k: 1 }]; BA = null; S.o = T.mid; } kick(); return; }
   if (!S.m) { LS = [{ m: 0, t0: -1e9, k: 1 }]; BA = null; S.o = T.mid; }
   S.m |= q; LS.push({ m: S.m, t0: now(), k: 0 }); ev('on', i); full = S.m === 31; glide(T.mid, T.off); kick();
 }
 function moveArm(to) { if (AR.to === to) return; AR = { p: 0, to, t0: now(), qs: qNow() }; ev(to ? 'armUp' : 'armDown'); }
 function takeSword(on) {   // меч: рука поднялась → меч появляется; снятие — в обратном порядке: меч уходит в ладонь → рука опускается
-  if (S.sword === on) return; S.sword = on;
+  if (S.sword === on) return; S.sword = on; if (!on) resOff();
   if (on) { if (AR.to === 1 && AR.p >= 1) { const how = SW_.k > 0 ? SW_.how : 0; SW_ = { k: SW_.k, to: 1, t0: now() - SD.on[how] * SW_.k, how }; ev('swordOn', how); } else moveArm(1); }
   else if (SW_.k > 0) { GL = null; const how = SW_.k < 1 ? SW_.how : 1; SW_ = { k: SW_.k, to: 0, t0: now() - SD.off[how] * (1 - SW_.k), how }; ev('swordOff', how); } else moveArm(0);
   kick();
 }
-function still() { LS = [{ m: S.m, t0: -1e9, k: 1 }]; BA = null; full = false; FX = null; GL = null; S.o = S.m === 31 ? 0 : T.mid; const x = S.sword ? 1 : 0; AR = { p: 1, to: x, t0: 0, qs: x ? q1 : q0 }; SW_ = { k: x, to: x, t0: 0, how: 0 }; pose(1, !!x, AR.qs); swordState(x, 0, -1); ver++; kick(); }
+function still() { LS = [{ m: S.m, t0: -1e9, k: 1 }]; BA = null; full = false; FX = null; GL = null; RS = null; LW0(); S.res = S.m === 31 && S.sword; ev('res', S.res ? 1 : 0); S.o = S.m === 31 ? 0 : T.mid; const x = S.sword ? 1 : 0; AR = { p: 1, to: x, t0: 0, qs: x ? q1 : q0 }; SW_ = { k: x, to: x, t0: 0, how: 0 }; pose(1, !!x, AR.qs); swordState(x, 0, -1); ver++; kick(); }
 function tick(t) {   // true — ещё что-то движется
   let live = false;
   LS.forEach((l, k) => { l.k = k ? ease((t - l.t0) / T.on) : 1; }); for (let k = LS.length - 1; k > 0; k--) if (LS[k].k >= 1) { LS = LS.slice(k); break; } if (LS.length > 1) live = true;
   if (BA) { const x = (t - BA.t0) / BA.d; S.o = BA.a + (BA.b - BA.a) * ease(x); if (x >= 1) { S.o = BA.b; BA = null; } live = true; }
-  if (full && !BA && LS.length === 1) { full = false; glide(0, T.fin); FX = { t0: t }; ev('full'); live = true; }
+  if (full && !BA && LS.length === 1) { full = false; glide(0, T.fin); FX = { t0: t }; ev('full', S.sword && SW_.k >= 1 ? 1 : 0); live = true; }
   if (AR.p < 1) { AR.p = Math.min(1, (t - AR.t0) / (AR.to ? T.up : T.down)); pose(AR.p, !!AR.to, AR.qs); ver++; live = true; if (AR.p >= 1 && AR.to && S.sword) { SW_ = { k: 0, to: 1, t0: t, how: 0 }; ev('swordOn', 0); } }
-  else if (SW_.k !== SW_.to) { const x = Math.min(1, (t - SW_.t0) / SD[SW_.to ? 'on' : 'off'][SW_.how]); SW_.k = SW_.to ? x : 1 - x; live = true; if (x >= 1) { if (SW_.to) { GL = { t0: t }; ev('glint', SW_.how); } else moveArm(0); } swordState(SW_.k, SW_.how, SW_.k >= 1 ? 0 : -1); ver++; }
+  else if (SW_.k !== SW_.to) { const x = Math.min(1, (t - SW_.t0) / SD[SW_.to ? 'on' : 'off'][SW_.how]); SW_.k = SW_.to ? x : 1 - x; live = true; if (x >= 1) { if (!SW_.to) moveArm(0); else if (S.m === 31 && !full && !BA && LS.length === 1) resGo(t, true); else { GL = { t0: t }; ev('glint', SW_.how); } } swordState(SW_.k, SW_.how, SW_.k >= 1 ? 0 : -1); ver++; }
   else if (GL) { const x = (t - GL.t0) / T.glint; if (x >= 1) GL = null; swordState(1, SW_.how, x >= 1 ? -1 : x); ver++; live = true; }
+  if (FX && t - FX.t0 >= T.fin && S.sword && SW_.k >= 1 && !GL) resGo(t, false);   // последним надет доспех, меч уже в руке
+  if (RS) { const u = (t - RS.t0) / RS.d; live = true; if (RS.n < 1 && u >= HIT[RS.v]) { RS.n = 1; S.res = true; ev('res', 1); ev('resHit', RS.v === 2 ? .6 : 1); } if (RS.n < 2 && RS.v === 2 && u >= HIT[2] + BEAT) { RS.n = 2; ev('resHit', 1); } if (u >= 1) { RS = null; LW0(); swordState(1, 0, -1); ver++; } else if (resState(RS.v, u)) ver++; }
   if (FX) { if (t - FX.t0 > T.fin + T.light + 100) FX = null; live = true; }
   return live;
 }
@@ -217,14 +248,18 @@ const one = (m) => { const s = new THREE.Scene(), q = new THREE.Mesh(quad, m); q
 const bl = (a, c) => ({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: a, blendDst: c });
 const mMix = new THREE.ShaderMaterial(Object.assign(bl(THREE.OneFactor, THREE.OneFactor), { uniforms: { a: { value: null }, b: { value: null }, c: { value: null }, d: { value: null }, w: { value: new THREE.Vector4() } }, vertexShader: qV,   // до четырёх снимков за один проход
   fragmentShader: 'uniform sampler2D a,b,c,d; uniform vec4 w; varying vec2 vU; void main(){ gl_FragColor=vec4(texture2D(a,vU).rgb*w.x+texture2D(b,vU).rgb*w.y+texture2D(c,vU).rgb*w.z+texture2D(d,vU).rgb*w.w,1.0); }' })), sMix = one(mMix);
-const mGl = new THREE.ShaderMaterial(Object.assign(bl(THREE.OneFactor, THREE.OneFactor), { uniforms: { a: { value: null }, b: { value: null }, uO: { value: 1 }, uY: { value: new THREE.Vector2() } }, vertexShader: qV,   // свет доспеха: только разница «яркий − обычный», фон не трогает
-  fragmentShader: 'uniform sampler2D a,b; uniform float uO; uniform vec2 uY; varying vec2 vU; void main(){ float w=uO; if(uY.y>0.0){ float d=(vU.y-uY.x)/uY.y; w*=exp(-d*d); } gl_FragColor=vec4(max(texture2D(a,vU).rgb-texture2D(b,vU).rgb,0.0)*w,1.0); }' })), sGl = one(mGl);
+const mGl = new THREE.ShaderMaterial(Object.assign(bl(THREE.OneFactor, THREE.OneFactor), { uniforms: { a: { value: null }, b: { value: null }, uO: { value: 1 }, uW: { value: new THREE.Vector4() }, uY: { value: new THREE.Vector2(0, .14) }, uE: { value: new THREE.Vector4() }, uF: { value: new THREE.Vector3() }, uX: { value: 1 } }, vertexShader: qV,   // свет доспеха: только разница «яркий − обычный», фон не трогает
+  fragmentShader: `uniform sampler2D a,b; uniform float uO, uX; uniform vec4 uW, uE; uniform vec2 uY; uniform vec3 uF; varying vec2 vU;
+void main(){ float d=(vU.y-uY.x)/uY.y, w=uW.x*exp(-d*d)+uW.w; vec2 p=vec2(vU.x*uX,vU.y);
+ if(uW.y>0.0){ vec2 A=vec2(uE.x*uX,uE.y), B=vec2(uE.z*uX,uE.w), e=B-A, q=p-A; float k=clamp(dot(q,e)/max(dot(e,e),1e-6),0.0,1.0), l=length(q-e*k)/0.085; w+=uW.y*exp(-l*l)*(0.45+0.55*k); }
+ if(uW.z>0.0){ float l=(length((p-vec2(uF.x*uX,uF.y))*vec2(1.0,0.8))-uF.z)/0.10; w+=uW.z*exp(-l*l); }
+ gl_FragColor=vec4(max(texture2D(a,vU).rgb-texture2D(b,vU).rgb,0.0)*w*uO,1.0); }` })), sGl = one(mGl);
 function setView(k) { show(k & 31); const sw = !!(k & 32), gl = !!(k & 64); sword.visible = sw; aMat.uniforms.uR.value = gl ? 2.6 : 1.1; aMat.uniforms.uL.value = gl ? 1.7 : .7; }
 // Пока движется рука, всё неподвижное — один готовый снимок (цвет и глубина), заново рисуется только рука. Сетка полная: блики не меняются.
 const ST_ = new Map(), mBase = new THREE.ShaderMaterial({ depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth, uniforms: { uT: { value: null }, uD: { value: null } }, vertexShader: qV, fragmentShader: 'uniform sampler2D uT; uniform highp sampler2D uD; varying vec2 vU; void main(){ gl_FragColor=vec4(texture2D(uT,vU).rgb,1.0); gl_FragDepth=texture2D(uD,vU).r; }' }), sBase = one(mBase);
 cam.layers.enableAll();
 function fig(k, target) {
-  const c = cam.layers.mask, z = R.getDrawingBufferSize(new THREE.Vector2()), aM = AR.p < 1, sM = !!(k & 32) && (SW_.k !== SW_.to || !!GL || SW_.k < 1);   // движется рука (слой 1) или меняется меч (слой 2)
+  const c = cam.layers.mask, z = R.getDrawingBufferSize(new THREE.Vector2()), aM = AR.p < 1, sM = !!(k & 32) && (SW_.k !== SW_.to || !!GL || !!RS || SW_.k < 1);   // движется рука (слой 1) или меняется меч (слой 2)
   if ((!aM && !sM) || drag) { setView(k); R.setRenderTarget(target); R.render(scene, cam); stat.r++; return; }
   const key = sM ? (k & ~32) | 256 : k; let r = ST_.get(key); if (!r) { while (ST_.size >= 4) { const [q, o] = ST_.entries().next().value; ST_.delete(q); o.t.depthTexture.dispose(); o.t.dispose(); } const t = new THREE.WebGLRenderTarget(z.x, z.y, { samples: 4 }); t.depthTexture = new THREE.DepthTexture(z.x, z.y); t.depthTexture.type = THREE.UnsignedIntType; ST_.set(key, r = { t, v: -1 }); }
   if (r.t.width !== z.x || r.t.height !== z.y) { r.t.setSize(z.x, z.y); r.v = -1; }
@@ -243,14 +278,15 @@ function draw(t) {
   const A1 = new Map([[0, 1 - c]]); LS.forEach((l, k) => { let w = c * l.k; for (let j = k + 1; j < LS.length; j++) w *= 1 - LS[j].k; A1.set(l.m, (A1.get(l.m) || 0) + w); });
   const s = SW_.k > 0 ? 32 : 0; for (const [m, w] of A1) add(m | s, w);
   // финал: свет один раз пробегает по кромкам снизу вверх, когда доспех стал непрозрачным
-  let gw = 0, band = null; const sb = s, u = FX ? (t - FX.t0 - T.fin) / T.light : -1;
-  if (u > -.08 && u < 1) { gw = sm(-.08, .1, u) * (1 - sm(.82, 1, u)); band = [.05 + .95 * (u + .08) / 1.08, .14]; }
+  let gw = 0; const sb = s, V = mGl.uniforms, u = FX ? (t - FX.t0 - T.fin) / T.light : -1;
+  if (u > -.08 && u < 1) { gw = sm(-.08, .1, u) * (1 - sm(.82, 1, u)); V.uW.value.set(1, 0, 0, 0); V.uY.value.x = .05 + .95 * (u + .08) / 1.08; }
+  if (RS) { gw = Math.max(LW.band, LW.path, LW.front, LW.flat); if (gw > .003) { V.uW.value.set(LW.band, 2.1 * LW.path, LW.front, LW.flat); V.uY.value.x = LW.y; if (LW.path) V.uE.value.set(...along(LW.a), ...along(LW.b)); if (LW.front) V.uF.value.set(...prj(sword.position.x, .02, sword.position.z), LW.r); gw = 1; } else gw = 0; }
   if (FX) { snap(31 | sb | 64); snap(31 | sb); }   // снимки для света — заранее, чтобы не было задержки
   if (W.size === 1 && !gw) { fig([...W.keys()][0], null); R.setRenderTarget(null); return; }
   const sum = [...W.values()].reduce((a, x) => a + x, 0), imgs = [...W].map(([k, w]) => [snap(k), w / sum]); const gl = gw > .003 ? snap(31 | sb | 64) : null, bs = gl ? snap(31 | sb) : null;
   R.setRenderTarget(null); R.autoClear = false; R.setClearColor(0, 1); R.clear();
   const U = mMix.uniforms, z0 = imgs[0][0]; for (let i = 0; i < imgs.length; i += 4) { const g = k => imgs[i + k] || [z0, 0]; U.a.value = g(0)[0]; U.b.value = g(1)[0]; U.c.value = g(2)[0]; U.d.value = g(3)[0]; U.w.value.set(g(0)[1], g(1)[1], g(2)[1], g(3)[1]); R.render(sMix, qC); }
-  if (gl) { mGl.uniforms.a.value = gl; mGl.uniforms.b.value = bs; mGl.uniforms.uO.value = gw * 1.9; mGl.uniforms.uY.value.set(band[0], band[1]); R.render(sGl, qC); }
+  if (gl) { mGl.uniforms.a.value = gl; mGl.uniforms.b.value = bs; V.uX.value = cam.aspect; V.uO.value = gw * 1.9; R.render(sGl, qC); }
   R.setClearColor(0x03080f, 1); R.autoClear = true;
 }
 
@@ -271,5 +307,5 @@ cv.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.i) r
 const up = e => { if (drag && e.pointerId === drag.i) { drag = null; dirty = true; } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 host.append(cv); new ResizeObserver(size).observe(host); pose(1, false, q0); size(); still(); swordState(.5, 1, -1); aura.visible = flash.visible = true; for (const k of [31 | 32, 26, 21, 13, 0]) snap(k); swordState(0, 0, -1); ver++;
 return { S, T, put, takeSword, still, start() { active = true; size(); kick(); }, stop() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; }, front() { az = 0; el = 7; camera(); ver++; verV++; kick(); }, view(a, e) { az = a; el = e; camera(); ver++; verV++; kick(); },
-  snapshot() { const t = now(); draw(t); return cv.toDataURL('image/jpeg', .9); }, set(m, sw) { S.m = m; S.sword = sw; still(); }, dbg: () => ({ o: S.o, L: LS.map(l => [l.m, +l.k.toFixed(3)]), arm: AR.p, to: AR.to, sw: SW_.k, gl: !!GL, wr: b.wp('wrist.R').toArray(), kn: b.wp('finger3-1.R').toArray(), wo: b.wp('lowerarm01.R').toArray(), fx: FX ? now() - FX.t0 : -1, live: !!raf }), info: R.info, R, _scene: scene, _cam: cam, _k: kMat, _floor: scene.children.find(m => m.material === fMat), _setView: setView, _sw: swordState };
+  snapshot() { const t = now(); draw(t); return cv.toDataURL('image/jpeg', .9); }, set(m, sw) { S.m = m; S.sword = sw; still(); }, dbg: () => ({ o: S.o, L: LS.map(l => [l.m, +l.k.toFixed(3)]), arm: AR.p, to: AR.to, sw: SW_.k, gl: !!GL, wr: b.wp('wrist.R').toArray(), kn: b.wp('finger3-1.R').toArray(), wo: b.wp('lowerarm01.R').toArray(), fx: FX ? now() - FX.t0 : -1, rs: RS ? +((now() - RS.t0) / RS.d).toFixed(3) : -1, res: S.res, live: !!raf }), info: R.info, R, _scene: scene, _cam: cam, _k: kMat, _floor: scene.children.find(m => m.material === fMat), _setView: setView, _sw: swordState };
 }

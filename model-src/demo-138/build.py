@@ -1,11 +1,11 @@
-# Сборка демо 138g: приложение 8.2.33 + окно «Экипировка» одним файлом. Запуск: python3 build.py [куда.html]
+# Сборка демо 138h: приложение 8.2.33 + окно «Экипировка» одним файлом. Запуск: python3 build.py [куда.html]
 import base64,io,json,re,sys,os
 from PIL import Image
 R=os.environ.get('APP','../../'); rd=lambda p:open(p,encoding='utf-8').read(); s=rd(R+'index.html')
 def r(a,b,n=1):
     global s; assert s.count(a)==n,(a,s.count(a)); s=s.replace(a,b)
 s=re.sub(r"url\('fonts/([^']+)'\)",lambda m:"url(data:font/woff2;base64,%s)"%base64.b64encode(open(R+'fonts/'+m[1],'rb').read()).decode(),s)
-s=re.sub(r'\s*<link rel="(manifest|icon|apple-touch-icon)"[^>]*>','',s); s=re.sub(r'<title>[^<]*</title>','<title>Демо 138g — окно «Экипировка»</title>',s,count=1)
+s=re.sub(r'\s*<link rel="(manifest|icon|apple-touch-icon)"[^>]*>','',s); s=re.sub(r'<title>[^<]*</title>','<title>Демо 138h — окно «Экипировка»</title>',s,count=1)
 r("if ('serviceWorker' in navigator) {","if (false) {"); s=re.sub(r"const LEADERBOARD_URL = '[^']*'","const LEADERBOARD_URL = ''",s)
 # демо не трогает сохранение приложения на том же адресе и никуда ничего не отправляет
 shim="<script>(function(){const m=new Map(),L={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};Object.defineProperty(window,'localStorage',{value:L,configurable:true});window.fetch=()=>new Promise(()=>{});})();</script>"
@@ -25,4 +25,4 @@ function dmTheme(t){setTheme(t);} function dmStatus(){try{updateStatusUI();fillS
 data='const EK_IC=%s,EK_BIG=%s,EK_APP=%s;\nconst EK_DATA={floor:%s,armor:%s,frag:%s,sword:%s,skin:%s,grip:%s};'%(json.dumps(IC),json.dumps(BIG),json.dumps(APP),json.dumps('data:image/webp;base64,'+base64.b64encode(open('floor.webp','rb').read()).decode()),rd('../master/sldt_armor_master.json'),json.dumps(rd('../demo-137/armor.frag')),rd('../master/sldt_sword_master.json'),rd('../master/sldt_equipment_skin.json'),rd('../master/sldt_equipment_grip.json'))
 tail=''.join('<script>%s</script>\n'%x for x in (rd(R+'tech/three.min.js'),rd(R+'tech/model.js'),rd('../demo-137/body.js'),data,rd('sound.js'),rd('scene.js'),stubs,rd('win.js')+'\nsetTimeout(()=>{document.querySelectorAll(".status-overlay").forEach(e=>{e.style.display="none"});ekOpen();},400);'))
 i=s.rindex('</body>'); s=s[:i]+tail+s[i:]
-o=sys.argv[1] if len(sys.argv)>1 else '../../demo/demo_138g_equipment.html'; open(o,'w',encoding='utf-8').write(s); print(o,len(s)//1024,'КБ')
+o=sys.argv[1] if len(sys.argv)>1 else '../../demo/demo_138h_equipment.html'; open(o,'w',encoding='utf-8').write(s); print(o,len(s)//1024,'КБ')
