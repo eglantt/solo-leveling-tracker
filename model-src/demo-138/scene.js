@@ -20,7 +20,8 @@ const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: !!se
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 20);
 // правая рука двигается на видеокарте: 26 костей, у остальных точек — вес 0 (стоят на месте)
 const AB = E.skin.bones, NB_ = AB.length, uBn = { value: Array.from({ length: NB_ * 3 }, () => new THREE.Vector4()) }, amap = new Int16Array(D.bones.length).fill(-1);
-AB.forEach((n, k) => { amap[b.idx[n]] = k; });
+AB.forEach((n, k) => { if (!/clav|shoulder/.test(n)) amap[b.idx[n]] = k; });   // ключица неподвижна: иначе по нагруднику идёт шов между «рукой» и корпусом
+const still0 = d => { const i = new Uint8Array(buf(d[0])), w = new Uint8Array(buf(d[1])); for (let k = 0; k < i.length; k++) if (i[k] && /clav|shoulder/.test(AB[i[k] - 1])) { i[k] = 0; w[k] = 0; } return [i, w]; }, skA = still0(E.skin.a), skE = still0(E.skin.e);
 const BI = new Uint8Array(N * 4), BW = new Uint8Array(N * 4); for (let i = 0; i < N * 4; i++) { const k = amap[SI[i]], v = i & ~3, W = SW[v] + SW[v+1] + SW[v+2] + SW[v+3]; if (k >= 0 && SW[i]) { BI[i] = k + 1; BW[i] = Math.round(SW[i] * 255 / W); } }
 const HEAD = `attribute vec4 bi; attribute vec4 bw; uniform vec4 uBn[${NB_ * 3}];
 void ek(int k, float w, vec3 p, vec3 n, inout vec3 P, inout vec3 M){ if (w > 0.0) { int o = (k - 1) * 3; vec4 a = uBn[o], b = uBn[o + 1], c = uBn[o + 2], q = vec4(p, 1.0); P += w * (vec3(dot(a, q), dot(b, q), dot(c, q)) - p); M += w * (vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n)) - n); } }
@@ -100,16 +101,16 @@ function build() {
   for (const l of mp.values()) if (l.length > 1) for (const i of l) { let x = 0, y = 0, z = 0; const lim = Math.abs(pos[i]) < .012 && pos[i+1] > .72 && pos[i+1] < 1.46 ? -.3 : .45;
     for (const j of l) if (cp[i]*cp[j]+cp[i+1]*cp[j+1]+cp[i+2]*cp[j+2] > lim) { x += cp[j]; y += cp[j+1]; z += cp[j+2]; } const L = Math.hypot(x, y, z) || 1; na[i] = x/L; na[i+1] = y/L; na[i+2] = z/L; }
   const a = new Float32Array(n * 4), b3 = new Float32Array(n * 3); for (let i = 0; i < n; i++) { for (let j = 0; j < 4; j++) a[i*4+j] = uv[i*6+j] / 65535; b3[i*3] = uv[i*6+4] / 65535; b3[i*3+1] = uv[i*6+5] / 65535; b3[i*3+2] = vs[i] / 200; }
-  g0.setAttribute('uA', new THREE.BufferAttribute(a, 4)); g0.setAttribute('uB', new THREE.BufferAttribute(b3, 3)); g0.setAttribute('bi', new THREE.BufferAttribute(new Uint8Array(buf(E.skin.a[0])), 4)); g0.setAttribute('bw', new THREE.BufferAttribute(new Uint8Array(buf(E.skin.a[1])), 4, true));
+  g0.setAttribute('uA', new THREE.BufferAttribute(a, 4)); g0.setAttribute('uB', new THREE.BufferAttribute(b3, 3)); g0.setAttribute('bi', new THREE.BufferAttribute(skA[0], 4)); g0.setAttribute('bw', new THREE.BufferAttribute(skA[1], 4, true));
   const ep = Float32Array.from(new Int16Array(buf(A.epos)), v => v * 1e-4), ei = new Uint16Array(buf(A.eidx)), ec = new Uint8Array(buf(A.epc)), el = Float32Array.from(new Uint8Array(buf(A.eln)), v => v / 255);
-  const e0 = new THREE.BufferGeometry(); e0.setAttribute('position', new THREE.BufferAttribute(ep, 3)); e0.setAttribute('ln', new THREE.BufferAttribute(el, 1)); e0.setAttribute('eu', new THREE.BufferAttribute(Float32Array.from(new Int16Array(buf(A.euv)), v => v * 1e-4), 4)); e0.setAttribute('bi', new THREE.BufferAttribute(new Uint8Array(buf(E.skin.e[0])), 4)); e0.setAttribute('bw', new THREE.BufferAttribute(new Uint8Array(buf(E.skin.e[1])), 4, true)); e0.setIndex(new THREE.BufferAttribute(ei, 1)); e0.computeVertexNormals();
+  const e0 = new THREE.BufferGeometry(); e0.setAttribute('position', new THREE.BufferAttribute(ep, 3)); e0.setAttribute('ln', new THREE.BufferAttribute(el, 1)); e0.setAttribute('eu', new THREE.BufferAttribute(Float32Array.from(new Int16Array(buf(A.euv)), v => v * 1e-4), 4)); e0.setAttribute('bi', new THREE.BufferAttribute(skE[0], 4)); e0.setAttribute('bw', new THREE.BufferAttribute(skE[1], 4, true)); e0.setIndex(new THREE.BufferAttribute(ei, 1)); e0.computeVertexNormals();
   { const N = e0.attributes.normal.array, c = N.slice(), mp = new Map(); for (let i = 0; i < ep.length; i += 3) { const k = Math.round(ep[i] * 1e4) + ',' + Math.round(ep[i+1] * 1e4) + ',' + Math.round(ep[i+2] * 1e4), o = mp.get(k); if (o === undefined) { mp.set(k, i); continue; } if (c[i]*c[o]+c[i+1]*c[o+1]+c[i+2]*c[o+2] < .5) continue; let x = c[i]+c[o], y = c[i+1]+c[o+1], z = c[i+2]+c[o+2]; const L = Math.hypot(x, y, z); x /= L; y /= L; z /= L; N[i] = N[o] = x; N[i+1] = N[o+1] = y; N[i+2] = N[o+2] = z; } }   // шов пластины по кругу
   const cut = (g, ix, pc, k, names, mat) => { const i = []; for (let t = 0; t < pc.length; t++) if (pc[t] === k) i.push(ix[t*3], ix[t*3+1], ix[t*3+2]); const r = new THREE.BufferGeometry(); for (const a of names) r.setAttribute(a, g.attributes[a]); r.setIndex(i); const m = new THREE.Mesh(r, mat); scene.add(m); return m; };
   AS = []; for (let k = 0; k < 4; k++) { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB', 'bi', 'bw'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); const o = { m, e: null }; if (k === 0) o.e = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu', 'bi', 'bw'], eMat.clone()); if (o.e) for (const u of ['uC', 'uR', 'uL', 'uM']) o.e.material.uniforms[u] = aMat.uniforms[u]; AS.push(o); }
   { const m = cut(g0, ix, pc, 13, ['position', 'normal', 'uA', 'uB', 'bi', 'bw'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); AS.push({ m, e: null }); }   // 4 — наплечники
   // обрезки на стыках: видны, только когда надеты обе соседние части; кромки среза — когда соседней нет
-  AS.x = [[4, 0, 1], [9, 0, 1], [10, 1, 2], [8, 1, 2], [31, 2, 1], [17, 1, 4], [29, 1, 4], [25, 1, 4], [30, 4, -1]].map(([k, p, r]) => { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB', 'bi', 'bw'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); return { m, on: k === 29 || k === 30 || k === 31 ? o => o(p) && !o(r) : k === 25 ? o => false : o => o(p) && o(r) }; })
-    .concat([[5, 4, -1, 0], [6, 1, 0, 0], [9, 1, 4, 0], [10, 1, -1, 0], [11, 4, 1, 1], [14, 4, -1, 1], [18, 3, -1, 0], [19, 4, 3, 2], [15, 1, -1, 0], [16, 1, -1, 2]].map(([k, p, r, s]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu', 'bi', 'bw'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM', 'uW']) m.material.uniforms[u] = (aMat.uniforms[u] || eMat.uniforms[u]); m.material.uniforms.uS.value = s; return { m, on: k === 19 ? o => o(p) && o(r) : o => o(p) && !o(r) }; }));
+  AS.x = [[4, 0, 1], [9, 0, 1], [10, 1, 2], [8, 1, 2], [31, 2, 1], [17, 1, 4], [29, 1, 4], [25, 1, 4], [30, 4, -1]].map(([k, p, r]) => { const m = cut(g0, ix, pc, k, ['position', 'normal', 'uA', 'uB', 'bi', 'bw'], aMat); m.add(new THREE.Mesh(m.geometry, kMat)); return { m, k, p, on: k === 29 || k === 30 || k === 31 ? o => o(p) && !o(r) : k === 25 ? o => false : o => o(p) && o(r) }; })
+    .concat([[5, 4, -1, 0], [6, 1, 0, 0], [9, 1, 4, 0], [10, 1, -1, 0], [11, 4, 1, 1], [14, 4, -1, 1], [18, 3, -1, 0], [19, 4, 3, 2], [15, 1, -1, 0], [16, 1, -1, 2]].map(([k, p, r, s]) => { const m = cut(e0, ei, ec, k, ['position', 'normal', 'ln', 'eu', 'bi', 'bw'], eMat.clone()); for (const u of ['uC', 'uR', 'uL', 'uM', 'uW']) m.material.uniforms[u] = (aMat.uniforms[u] || eMat.uniforms[u]); m.material.uniforms.uS.value = s; return { m, k, p, on: k === 19 ? o => o(p) && o(r) : o => o(p) && !o(r) }; }));
   return AS;
 }
 function show(m) {   // что видно при наборе частей m
@@ -120,12 +121,12 @@ function show(m) {   // что видно при наборе частей m
 }
 // Рука — отдельными сетками с материалом, который умеет гнуться; всё остальное рисуется обычным, лёгким материалом
 const SK = new Map(), skinned = m => { if (!SK.has(m)) { const c = m.clone(); c.uniforms = Object.assign({}, m.uniforms); SK.set(m, arm(c)); } return SK.get(m); };
-function split(m) { const g = m.geometry, ix = g.index.array, w = g.attributes.bw.array, a = [], c = []; for (let t = 0; t < ix.length; t += 3) { const q = [ix[t], ix[t+1], ix[t+2]], mv = q.some(v => w[v*4] + w[v*4+1] + w[v*4+2] + w[v*4+3] > 0); (mv ? c : a).push(...q); }
+function split(m, side) { const g = m.geometry, ix = g.index.array, w = g.attributes.bw.array, P0 = g.attributes.position.array, a = [], c = []; for (let t = 0; t < ix.length; t += 3) { const q = [ix[t], ix[t+1], ix[t+2]], mv = q.some(v => w[v*4] + w[v*4+1] + w[v*4+2] + w[v*4+3] > 0) || (side && P0[q[0]*3] + P0[q[1]*3] + P0[q[2]*3] < 0); (mv ? c : a).push(...q); }
   const geo = l => { const n = new THREE.BufferGeometry(); for (const k in g.attributes) n.setAttribute(k, g.attributes[k]); n.setIndex(l); return n; }, kids = m.children.slice();
   if (c.length) { const G2 = geo(c), h = new THREE.Mesh(G2, skinned(m.material)); h.frustumCulled = false; h.layers.set(1); kids.forEach(k => { const x = new THREE.Mesh(G2, skinned(k.material)); x.frustumCulled = false; x.layers.set(1); h.add(x); }); m.add(h); }
   const G1 = geo(a); m.geometry = G1; kids.forEach(k => { k.geometry = G1; k.frustumCulled = false; }); m.frustumCulled = false; }
 build(); [bMat, bMat2, bMat3].forEach(m => { m.uniforms.uFix = uFix; }); AS.concat(AS.x).forEach(o => { if (o.e) o.e.material.uniforms.uFix = uFix; if (o.m && o.m.material !== aMat) o.m.material.uniforms.uFix = uFix; });
-AS.concat(AS.x).forEach(o => { if (o.m) split(o.m); if (o.e) split(o.e); }); bodyM.forEach(split);
+AS.forEach((o, i) => { split(o.m, i === 4); if (o.e) split(o.e); }); AS.x.forEach(o => split(o.m, o.p === 4 && o.k !== 11)); bodyM.forEach(m => split(m));   // правый наплечник — целиком с рукой
 // ---------- меч: появление «из ладони» и «чёрный дым», проблеск, отсвет и кольцо на полу ----------
 // Всё, что меняется с мечом, — на слое 2: остальная фигура в это время — готовый снимок.
 const SD = { on: [1800, 2400], off: [1500, 2000] }, HY = 1.272, FBS = `float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); } float fb(vec2 p){ return 0.53*ns(p)+0.29*ns(p*2.1+3.7)+0.18*ns(p*4.3+9.1); }`;
@@ -163,9 +164,9 @@ const face = m => { m.onBeforeRender = (r, s, c) => { m.rotation.y = Math.atan2(
 const aura = face(L2_(new THREE.Mesh(new THREE.PlaneGeometry(.80, 1.75).translate(0, .84, -.045), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uS: sU.uS, uA: sU.uA, uK: { value: 0 } }, vertexShader: 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader: FBS + `uniform float uS,uK; uniform vec4 uA; varying vec2 vP; void main(){ float yd=vP.y-${HY.toFixed(3)}, up=step(0.0,yd), a=abs(yd), f=mix(uA.y,uA.x,up)-a, g=mix(uA.w,uA.z,up)-a; vec2 w=vec2(fb(vec2(vP.x*5.0,a*3.2-uS*0.9)),fb(vec2(vP.x*5.5+4.0,a*3.0-uS*0.7)))-0.5; float x=vP.x+w.x*0.20; float n=fb(vec2(x*13.0,a*4.6-uS*1.7)+w*1.6);
  float bd=0.055+0.075*smoothstep(0.0,0.5,f)+0.05*w.y, col=1.0-smoothstep(bd*0.35,bd*1.35,abs(x)), run=smoothstep(-0.04,0.12,f+0.25*w.y)*(1.0-smoothstep(0.02,0.42,g)), hand=exp(-(x*x*90.0+yd*yd*70.0))*1.2; float d=smoothstep(0.34,0.72,n+0.10*hand)*max(col*run,min(hand,1.0)*0.9)*uK*smoothstep(-0.03,0.05,vP.y); float e=d*(1.0-d)*4.0;
- vec3 c=vec3(0.012,0.008,0.020)+vec3(0.36,0.14,0.70)*e*0.46; float al=d*0.86; if(al<0.004) discard; gl_FragColor=vec4(c,al); }` })), 4));
-const flash = face(L2_(new THREE.Mesh(new THREE.PlaneGeometry(.7, .7).translate(0, HY, .11), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uS: sU.uS, uK: { value: 0 } }, vertexShader: 'varying vec2 vP; void main(){ vP=uv-0.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: FBS + 'uniform float uS,uK; varying vec2 vP; void main(){ float r=length(vP)*2.0, an=atan(vP.y,vP.x); float ray=fb(vec2(an*3.2,uS*2.2))*0.9+0.35; vec3 c=vec3(0.56,0.22,1.0)*(0.62*exp(-r*r*26.0)+0.20*exp(-r*r*5.0)*ray)+vec3(1.0,0.86,1.0)*0.75*exp(-r*r*150.0); gl_FragColor=vec4(c*uK*(1.0-smoothstep(0.8,1.0,r)),1.0); }' })), 5));
+ vec3 c=vec3(0.012,0.008,0.020)+vec3(0.36,0.14,0.70)*e*0.46; float al=d*0.86; if(al<0.004) discard; gl_FragColor=vec4(c,al); }` })), 1.5));
+const flash = face(L2_(new THREE.Mesh(new THREE.PlaneGeometry(.7, .7).translate(0, HY, -.012), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uS: sU.uS, uK: { value: 0 } }, vertexShader: 'varying vec2 vP; void main(){ vP=uv-0.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: FBS + 'uniform float uS,uK; varying vec2 vP; void main(){ float r=length(vP)*2.0, an=atan(vP.y,vP.x); float ray=fb(vec2(an*3.2,uS*2.2))*0.9+0.35; vec3 c=vec3(0.56,0.22,1.0)*(0.42*exp(-r*r*24.0)+0.13*exp(-r*r*5.0)*ray); gl_FragColor=vec4(c*uK*(1.0-smoothstep(0.8,1.0,r)),1.0); }' })), 1.6));   // рисуются до меча: форма, которой ещё нет, на их фоне не проступает
 function swordState(k, how, g) {   // k — доля появления 0…1, how — способ, g — ход проблеска 0…1 или −1
   const eo = x => 1 - (1 - cl(x)) ** 2.2, A = sU.uA.value, grow = k > 0 && k < 1; sU.uMode.value = grow ? how + 1 : 0; aura.visible = flash.visible = false; gU.uR.value.set(0, 0); sU.uB.value.set(0, 0);
   if (grow) { const t = k * SD.on[how] / 1000; sU.uS.value = t;
@@ -174,12 +175,12 @@ function swordState(k, how, g) {   // k — доля появления 0…1, h
     else { A.x = -.03 + .71 * sm(0, 1.05, t); A.y = -.03 + 1.66 * sm(0, 1.65, t); A.z = -.25 + .90 * sm(1.00, 1.90, t); A.w = -.25 + 2.00 * sm(1.00, 2.39, t); gU.uZ.value = sm(1.5, 2.35, t);
       aura.visible = true; aura.material.uniforms.uK.value = sm(0, .30, t) * (1 - sm(1.9, 2.4, t)); } }
   else gU.uZ.value = 1;
-  if (g >= 0) { sU.uB.value.set(-.10 + 1.80 * g, sm(0, .10, g) * (1 - sm(.88, 1, g))); if (!how) gU.uZ.value = 1 + 2.6 * Math.exp(-g * 9); if (S.ring) { const x = cl(g / .75); gU.uR.value.set(.04 + .92 * eo(x), (how ? .30 : .62) * (1 - x) ** 1.4); } }
+  if (g >= 0) { sU.uB.value.set(-.10 + 1.80 * g, sm(0, .10, g) * (1 - sm(.88, 1, g))); if (!how) gU.uZ.value = 1 + 2.6 * Math.exp(-g * 9); { const x = cl(g / .75); gU.uR.value.set(.04 + .92 * eo(x), (how ? .30 : .62) * (1 - x) ** 1.4); } }
 }
 
 // ---------- состояние ----------
 const T = { mid: 45, on: 1500, fin: 1500, off: 1200, up: 1200, down: 1200, light: 1300, glint: 1100 };   // неполный комплект — 45%; часть 1,5 с; доспех целиком 1,5 с, затем свет 1,3 с; снятие 1,2 с; рука 1,2 с; проблеск меча 1,1 с
-const S = { m: 0, o: T.mid, sword: false, how: 0, ring: true };   // how — появление меча: 0 из ладони, 1 чёрный дым; ring — кольцо света на полу   // m — надетые части (биты); o — прозрачность доспеха, %
+const S = { m: 0, o: T.mid, sword: false };   // меч появляется из ладони (0), исчезает чёрным дымом (1); передумал на полпути — тем же способом обратно   // m — надетые части (биты); o — прозрачность доспеха, %
 let LS = [{ m: 0, t0: -1e9, k: 1 }], BA = null, full = false, AR = { p: 1, to: 0, t0: 0, qs: q0 }, SW_ = { k: 0, to: 0, t0: 0, how: 0 }, FX = null, GL = null; const ev = (n, i) => { if (cb && cb.ev) cb.ev(n, i); };
 const now = () => self.EKNOW ? self.EKNOW() : performance.now();
 function glide(to, d) { BA = Math.abs(S.o - to) < .01 ? null : { a: S.o, b: to, t0: now(), d }; }
@@ -192,17 +193,17 @@ function put(i, on) {
 function moveArm(to) { if (AR.to === to) return; AR = { p: 0, to, t0: now(), qs: qNow() }; ev(to ? 'armUp' : 'armDown'); }
 function takeSword(on) {   // меч: рука поднялась → меч появляется; снятие — в обратном порядке: меч уходит в ладонь → рука опускается
   if (S.sword === on) return; S.sword = on;
-  if (on) { if (AR.to === 1 && AR.p >= 1) { SW_ = { k: SW_.k, to: 1, t0: now() - SD.on[SW_.k > 0 ? SW_.how : S.how] * SW_.k, how: SW_.k > 0 ? SW_.how : S.how }; ev('swordOn', SW_.how); } else moveArm(1); }
-  else if (SW_.k > 0) { GL = null; const how = SW_.k < 1 ? SW_.how : S.how; SW_ = { k: SW_.k, to: 0, t0: now() - SD.off[how] * (1 - SW_.k), how }; ev('swordOff', how); } else moveArm(0);
+  if (on) { if (AR.to === 1 && AR.p >= 1) { const how = SW_.k > 0 ? SW_.how : 0; SW_ = { k: SW_.k, to: 1, t0: now() - SD.on[how] * SW_.k, how }; ev('swordOn', how); } else moveArm(1); }
+  else if (SW_.k > 0) { GL = null; const how = SW_.k < 1 ? SW_.how : 1; SW_ = { k: SW_.k, to: 0, t0: now() - SD.off[how] * (1 - SW_.k), how }; ev('swordOff', how); } else moveArm(0);
   kick();
 }
-function still() { LS = [{ m: S.m, t0: -1e9, k: 1 }]; BA = null; full = false; FX = null; GL = null; S.o = S.m === 31 ? 0 : T.mid; const x = S.sword ? 1 : 0; AR = { p: 1, to: x, t0: 0, qs: x ? q1 : q0 }; SW_ = { k: x, to: x, t0: 0, how: S.how }; pose(1, !!x, AR.qs); swordState(x, S.how, -1); ver++; kick(); }
+function still() { LS = [{ m: S.m, t0: -1e9, k: 1 }]; BA = null; full = false; FX = null; GL = null; S.o = S.m === 31 ? 0 : T.mid; const x = S.sword ? 1 : 0; AR = { p: 1, to: x, t0: 0, qs: x ? q1 : q0 }; SW_ = { k: x, to: x, t0: 0, how: 0 }; pose(1, !!x, AR.qs); swordState(x, 0, -1); ver++; kick(); }
 function tick(t) {   // true — ещё что-то движется
   let live = false;
   LS.forEach((l, k) => { l.k = k ? ease((t - l.t0) / T.on) : 1; }); for (let k = LS.length - 1; k > 0; k--) if (LS[k].k >= 1) { LS = LS.slice(k); break; } if (LS.length > 1) live = true;
   if (BA) { const x = (t - BA.t0) / BA.d; S.o = BA.a + (BA.b - BA.a) * ease(x); if (x >= 1) { S.o = BA.b; BA = null; } live = true; }
   if (full && !BA && LS.length === 1) { full = false; glide(0, T.fin); FX = { t0: t }; ev('full'); live = true; }
-  if (AR.p < 1) { AR.p = Math.min(1, (t - AR.t0) / (AR.to ? T.up : T.down)); pose(AR.p, !!AR.to, AR.qs); ver++; live = true; if (AR.p >= 1 && AR.to && S.sword) { SW_ = { k: 0, to: 1, t0: t, how: S.how }; ev('swordOn', S.how); } }
+  if (AR.p < 1) { AR.p = Math.min(1, (t - AR.t0) / (AR.to ? T.up : T.down)); pose(AR.p, !!AR.to, AR.qs); ver++; live = true; if (AR.p >= 1 && AR.to && S.sword) { SW_ = { k: 0, to: 1, t0: t, how: 0 }; ev('swordOn', 0); } }
   else if (SW_.k !== SW_.to) { const x = Math.min(1, (t - SW_.t0) / SD[SW_.to ? 'on' : 'off'][SW_.how]); SW_.k = SW_.to ? x : 1 - x; live = true; if (x >= 1) { if (SW_.to) { GL = { t0: t }; ev('glint', SW_.how); } else moveArm(0); } swordState(SW_.k, SW_.how, SW_.k >= 1 ? 0 : -1); ver++; }
   else if (GL) { const x = (t - GL.t0) / T.glint; if (x >= 1) GL = null; swordState(1, SW_.how, x >= 1 ? -1 : x); ver++; live = true; }
   if (FX) { if (t - FX.t0 > T.fin + T.light + 100) FX = null; live = true; }
