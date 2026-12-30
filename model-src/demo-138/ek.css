@@ -1,5 +1,5 @@
 /* ---------- Окно «Экипировка» ---------- */
-:is(#ekOv, [data-gid="ekOv"]) .ek-stage { position: relative; height: clamp(300px, calc(100vh - 366px), 400px); height: clamp(300px, calc(100dvh - 366px), 400px); border: 1px solid rgba(64,192,255,.28); border-radius: 6px; overflow: hidden; background: #03080f; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-stage { position: relative; height: clamp(300px, calc(100vh - 389px), 400px); height: clamp(300px, calc(100dvh - 389px), 400px); border: 1px solid rgba(64,192,255,.28); border-radius: 6px; overflow: hidden; background: #03080f; }
 :is(#ekOv, [data-gid="ekOv"]) .ek-3d, :is(#ekOv, [data-gid="ekOv"]) .ek-3d canvas { position: absolute; inset: 0; display: block; }
 :is(#ekOv, [data-gid="ekOv"]) .ek-snap { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
 :is(#ekOv, [data-gid="ekOv"]) .ek-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Exo 2 Text', sans-serif; opacity: .7; }
@@ -24,6 +24,10 @@ body.theme-sys :is(#ekOv, [data-gid="ekOv"]) .ek-stage, body.theme-sys :is(#ekOv
 body.ek-open .system-container { visibility: hidden !important; }
 body.ek-open :is(#ekOv, [data-gid="ekOv"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0,4,12,.82) !important; }
 @media (max-width: 379px) { :is(#ekOv, [data-gid="ekOv"]) .ek-b { width: 50px; height: 50px; } :is(#ekOv, [data-gid="ekOv"]) .ek-b img { width: 41px; height: 41px; } :is(#ekOv, [data-gid="ekOv"]) .ek-b[data-i="s"] img { width: 47px; height: 47px; } :is(#ekOv, [data-gid="ekOv"]) .ek-col.l { left: 7px; } :is(#ekOv, [data-gid="ekOv"]) .ek-col.r { right: 7px; } }
+:is(#ekOv, [data-gid="ekOv"]) .ek-rz { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Exo 2 Text', sans-serif; font-size: 14px; line-height: 18px; margin: -3px 2px 8px; color: #cfe8ff; opacity: 0; transition: opacity .6s; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-rz.on { opacity: 1; }
+:is(#ekOv, [data-gid="ekOv"]) .ek-rz b { font-family: 'Orbitron', 'Exo 2', sans-serif; font-size: 12px; color: #c78bff; }
+/* карточки экипировки в Инвентаре */
 /* строка в «Статусе» */
 .ek-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; cursor: pointer; }
 .ek-row span { aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(64,192,255,.22); border-radius: 6px; }

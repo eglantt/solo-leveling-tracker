@@ -1,4 +1,4 @@
-// ---------- Демо 138f: окно «Экипировка» ----------
+// ---------- Демо 138g: окно «Экипировка» ----------
 (function () {
   const IT = { h: ['Теневой шлем', 0], p: ['Теневые наплечники', 4], c: ['Теневая кираса', 1], b: ['Теневые наручи', 3], g: ['Теневые поножи', 2], s: ['Теневой меч', -1] };   // предмет → часть доспеха в сцене
   const ORD = ['b', 'g', 'p', 'c', 'h', 's'], ST = { on: {}, have: { h: 1, p: 1, c: 1, b: 1, g: 1, s: 1 }, sel: 'b', snd: 'metal' }, $ = id => document.getElementById(id); let SC = null, busy = false;
@@ -7,7 +7,7 @@
   const cnt = () => ['h', 'p', 'c', 'b', 'g'].filter(k => ST.on[k]).length;
   function paint() {
     document.querySelectorAll('#ekOv .ek-b').forEach(e => { const k = e.dataset.i; e.classList.toggle('on', !!ST.on[k]); e.classList.toggle('no', !ST.have[k]); e.classList.toggle('sel', ST.sel === k); });
-    $('ekN').textContent = cnt() + ' / 5'; const k = ST.sel, own = !!ST.have[k], bt = $('ekBtn');
+    $('ekN').textContent = cnt() + ' / 5'; $('ekZ').classList.toggle('on', cnt() === 5 && !!ST.on.s); const k = ST.sel, own = !!ST.have[k], bt = $('ekBtn');
     $('ekT').innerHTML = `<b>${IT[k][0]}</b>${own ? 'Свойства обсуждаются.' : 'Предмет не получен.'}`; bt.textContent = ST.on[k] ? 'СНЯТЬ' : 'НАДЕТЬ'; bt.disabled = !own;
     const r = $('ekRow'); if (r) r.innerHTML = ORD.map(q => `<span class="${ST.on[q] ? 'on' : ''}${ST.have[q] ? '' : ' no'}"><img src="${EK_IC[q]}" alt=""></span>`).join('');
     document.querySelectorAll('#dmP [data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === ST.snd)); document.querySelectorAll('#dmP [data-t]').forEach(b => b.classList.toggle('on', (b.dataset.t === 'system') === isSysTheme()));
@@ -25,10 +25,22 @@
   $('ekOv').addEventListener('click', e => { if (!e.target.closest('.status-window')) ekClose(); });
   // строка в «Статусе»
   const eq = $('eqSlots'); if (eq) { const d = document.createElement('div'); d.className = 'st-sec'; d.innerHTML = '<div class="st-sec-title">ЭКИПИРОВКА</div><div class="ek-row" id="ekRow" role="button" tabindex="0" aria-label="Открыть экипировку"></div>'; eq.closest('.st-sec').after(d); d.querySelector('.ek-row').onclick = ekOpen; }
+  // раздел «Экипировка» в Инвентаре: предметы только лежат — картинка, описание; без кнопок. Тексты — черновик
+  const INV = { b: ['E', 'Защита рук от кисти до плеча. Часть Доспеха Монарха Теней.'], g: ['D', 'Защита ног от стопы до бедра. Часть Доспеха Монарха Теней.'], p: ['C', 'Защита плеч. Часть Доспеха Монарха Теней.'], c: ['B', 'Защита груди и спины. Часть Доспеха Монарха Теней.'], h: ['A', 'Защита головы. Часть Доспеха Монарха Теней.'], s: ['S', 'Клинок, рождённый из тени. Вступает в резонанс с полным Доспехом Монарха Теней.'] };
+  const inv0 = openInv, prev0 = showItemPreview;
+  const pics = () => document.querySelectorAll('#invContent img').forEach(i => { const n = (i.getAttribute('src') || '').split('/').pop(); if (EK_APP[n]) i.src = EK_APP[n]; });
+  openInv = function () {
+    inv0(); pics(); const L = ORD.filter(k => ST.have[k]); if (!L.length) return;
+    const at = [...document.querySelectorAll('#invContent .section-title')].find(e => /^(Реликвии|Артефакты)$/.test(e.textContent)); const box = document.createElement('div');
+    box.innerHTML = '<div class="section-title">Экипировка</div>' + L.map(k => `<div class="item-card${ST.on[k] ? ' eq-on' : ''}"><div class="item-icon"><img class="item-icon-img" src="${EK_IC[k]}" alt="" data-ek="${k}"></div><div class="item-info"><div class="item-name">${IT[k][0]}${ST.on[k] ? ' ●' : ''}</div><div class="item-desc">${INV[k][1]}</div></div></div>`).join('');
+    box.querySelectorAll('[data-ek]').forEach(i => i.onclick = () => ekPreview(i.dataset.ek)); at.before(...box.childNodes);
+  };
+  function ekPreview(k) { prev0('title_novice', IT[k][0]); $('itemPreviewImg').src = EK_BIG[k]; $('itemPreviewMeta').textContent = `Ранг: ${INV[k][0]}\nТип: ${k === 's' ? 'Оружие' : 'Доспех'}\nПрименение: Надевается в окне «Экипировка»\n${INV[k][1]}`; }
+  showItemPreview = function (id, n) { prev0(id, n); if (EK_APP[id + '.png']) $('itemPreviewImg').src = EK_APP[id + '.png']; };
   // панель демо
   const P = document.createElement('div'); P.id = 'dmP'; P.innerHTML = '<div class="lb">Меч</div><div class="rw"><button id="dmM">Взять</button><button id="dmU">Убрать</button></div><div class="lb">Звук</div><div class="rw"><button data-f="metal">Включён</button><button data-f="off">Выключен</button></div>' +
     '<div class="lb">Комплект</div><div class="rw"><button id="dmA">Надеть всё по очереди</button><button id="dm0">Снять всё</button><button id="dmR">Повторить финал</button></div><div class="lb">Вид ячеек</div><div class="rw"><button id="dmH">Всё получено</button><button id="dmN">Получено два из шести</button></div>' +
-    '<div class="lb">Тема</div><div class="rw"><button data-t="system">Система</button><button data-t="classic">Классика</button></div><div class="lb">Окно</div><div class="rw"><button id="dmW">Открыть экипировку</button><button id="dmS">Открыть «Статус»</button></div><div class="ds" id="dmF">Скорость появится после первого движения.</div>';
+    '<div class="lb">Тема</div><div class="rw"><button data-t="system">Система</button><button data-t="classic">Классика</button></div><div class="lb">Окно</div><div class="rw"><button id="dmW">Открыть экипировку</button><button id="dmS">Открыть «Статус»</button><button id="dmI">Открыть «Инвентарь»</button></div><div class="ds" id="dmF">Скорость появится после первого движения.</div>';
   const G = document.createElement('button'); G.id = 'dmG'; G.textContent = '⚙'; G.setAttribute('aria-label', 'Настройки демо'); G.onclick = () => P.classList.toggle('on'); document.body.append(P, G);
   const hide = () => P.classList.remove('on'); let tm = [];
   const stopQ = () => { tm.forEach(clearTimeout); tm = []; };
@@ -40,6 +52,6 @@
   $('dmA').onclick = () => { stopQ(); hide(); ST.have = { h: 1, p: 1, c: 1, b: 1, g: 1, s: 1 }; ST.on = {}; sync(); paint(); ORD.forEach((k, i) => tm.push(setTimeout(() => { ST.sel = k; wear(k, true); paint(); }, 400 + i * 1700 + (k === 's' ? 2900 : 0)))); };
   $('dm0').onclick = () => { stopQ(); ST.on = {}; sync(); paint(); };
   $('dmH').onclick = () => { ST.have = { h: 1, p: 1, c: 1, b: 1, g: 1, s: 1 }; paint(); }; $('dmN').onclick = () => { stopQ(); ST.have = { b: 1, g: 1 }; for (const k in ST.on) if (!ST.have[k]) ST.on[k] = false; ST.sel = 'b'; sync(); paint(); };
-  $('dmW').onclick = () => { hide(); ekOpen(); }; $('dmS').onclick = () => { hide(); ekClose(); setTimeout(() => { $('rankInfoBtn').click(); paint(); }, 450); };
+  $('dmW').onclick = () => { hide(); ekOpen(); }; $('dmI').onclick = () => { hide(); ekClose(); setTimeout(openInv, 450); }; $('dmS').onclick = () => { hide(); ekClose(); setTimeout(() => { $('rankInfoBtn').click(); paint(); }, 450); };
   window.EKT = { ST, wear, paint, sync };
 })();
