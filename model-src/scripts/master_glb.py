@@ -7,6 +7,7 @@ MS, OUTG = sys.argv[1:3]
 Mj = json.load(open(MS)); bones = Mj['bones']
 pos = np.array(Mj['mesh']['pos'], dtype=np.float32).reshape(-1, 3); ind = np.array(Mj['mesh']['idx'], dtype=np.uint32)
 si = np.array(Mj['mesh']['si'], dtype=np.int64).reshape(-1, 4); sw = np.array(Mj['mesh']['sw'], dtype=np.float32).reshape(-1, 4)
+sw = (sw / sw.sum(1, keepdims=True)).astype(np.float32); si[sw == 0] = 0   # сумма весов — ровно 1, у нулевых весов кость 0: иначе glTF Validator ругается (30.12.2026)
 # ---- glTF 2.0 (.glb) ----
 nb = len(bones); bh = np.array([b['h'] for b in bones], dtype=np.float32)
 nodes = []
