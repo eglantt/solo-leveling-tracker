@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   
-  <title>Solo Leveling — Тренировочный счётчик v9.0.1 (System Codex)</title>
+  <title>Solo Leveling — Тренировочный счётчик v9.1.0 (System Codex)</title>
   <style>
     @font-face {
       font-family: 'Orbitron';
@@ -1813,11 +1813,12 @@
     :is(#ekOv, [data-gid="ekOv"]) .ek-b.on { border-color: #a855f7; box-shadow: 0 0 9px rgba(168,85,247,.55), inset 0 0 10px rgba(168,85,247,.28); }
     :is(#ekOv, [data-gid="ekOv"]) .ek-b.on img { opacity: 1; }
     :is(#ekOv, [data-gid="ekOv"]) .ek-b.no { background: rgba(2,8,18,.5); border-color: rgba(64,192,255,.16); }
-    :is(#ekOv, [data-gid="ekOv"]) .ek-b.no img { filter: brightness(0) invert(.55) sepia(1) hue-rotate(170deg); opacity: .2; }
+    :is(#ekOv, [data-gid="ekOv"]) .ek-b.no { cursor: default; }
     :is(#ekOv, [data-gid="ekOv"]) .ek-b.sel { outline: 1px solid #e9d5ff; outline-offset: 2px; }
-    :is(#ekOv, [data-gid="ekOv"]) .ek-set { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Exo 2 Text', sans-serif; font-size: 14px; margin: 10px 2px 8px; color: #cfe8ff; cursor: pointer; }
+    :is(#ekOv, [data-gid="ekOv"]) .ek-set { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Exo 2 Text', sans-serif; font-size: 14px; margin: 10px 2px 8px; color: #cfe8ff; }
+    :is(#ekOv, [data-gid="ekOv"]) .ek-set.full { cursor: pointer; }
     :is(#ekOv, [data-gid="ekOv"]) .ek-set b { font-family: 'Orbitron', sans-serif; font-size: 13px; color: #c78bff; }
-    :is(#ekOv, [data-gid="ekOv"]) .ek-rz { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Exo 2 Text', sans-serif; font-size: 14px; line-height: 18px; margin: -3px 2px 8px; color: #cfe8ff; opacity: 0; transition: opacity .6s; }
+    :is(#ekOv, [data-gid="ekOv"]) .ek-rz { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Exo 2 Text', sans-serif; font-size: 14px; line-height: 18px; min-height: 18px; margin: -3px 2px 8px; color: #cfe8ff; opacity: 0; transition: opacity .6s; }
     :is(#ekOv, [data-gid="ekOv"]) .ek-rz.on { opacity: 1; }
     :is(#ekOv, [data-gid="ekOv"]) .ek-rz b { font-family: 'Orbitron', 'Exo 2', sans-serif; font-size: 12px; color: #c78bff; }
     :is(#ekOv, [data-gid="ekOv"]) .ek-it { display: flex; gap: 8px; align-items: center; border: 1px solid rgba(64,192,255,.28); border-radius: 6px; padding: 9px 8px; min-height: 92px; box-sizing: border-box; background: rgba(3,9,20,.45); text-align: left; }
@@ -1834,14 +1835,14 @@
     .ek-row img { width: 82%; height: 82%; opacity: .45; }
     .ek-row span.on { border-color: #a855f7; }
     .ek-row span.on img { opacity: 1; }
-    .ek-row span.no img { filter: brightness(0) invert(.55) sepia(1) hue-rotate(170deg); opacity: .18; }
+    .ek-row span.no { border-color: rgba(64,192,255,.16); }
     :is(#gearOv, [data-gid="gearOv"]) .ex-line { text-align: center; }
     :is(#gearOv, [data-gid="gearOv"]) .gear-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; margin: 14px 0; }
     :is(#gearOv, [data-gid="gearOv"]) .gear-list div { width: calc(33.33% - 6px); max-width: 112px; text-align: center; font-family: 'Exo 2 Text', sans-serif; font-size: 12px; line-height: 15px; color: #cfe8ff; }
     :is(#gearOv, [data-gid="gearOv"]) .gear-list img { display: block; width: 72px; height: 72px; padding: 6px; box-sizing: border-box; margin: 0 auto 5px; border: 1px solid rgba(255,215,122,.45); border-radius: 8px; background: rgba(0,10,22,.55); }
     .eff-dot.gr { background: #b45cff; box-shadow: 0 0 4px #b45cff; }
     @media (max-height: 659px) { body:not(.theme-sys) .status-overlay:not(:is(#leaderboardOverlay, [data-gid="leaderboardOverlay"])) img.eq-big { width: 150px; height: 150px; } }   /* v9.0.1: низкий экран — чтобы кнопка «Извлечь» была видна целиком */
-    .effect-icon-btn.gear-part img, #itemPreviewGlow.gear-dim, [data-gid="itemPreviewGlow"].gear-dim { opacity: .6; }   /* v9.0.1: неполный доспех — тусклее полного */
+    .effect-icon-btn.gear-part img { opacity: .7; }   /* v9.1.0: отдельные элементы и меч без резонанса — тише */
     .effect-icon-btn.gear-glow:not(.active) img { filter: drop-shadow(0 0 3px rgba(180,92,255,.75)) drop-shadow(0 0 6px rgba(180,92,255,.45)); }
     .effect-detail.open { max-height: 220px; }   /* v9.0.0: было 120 — текст полного комплекта не помещался */
     #sysGearRows .sys-stat-row .ssv { font-family: 'Exo 2 Text', sans-serif; font-weight: 400; font-size: .8rem; }
@@ -2360,7 +2361,7 @@
 
 <!-- v6.7.0: окно снаряжения — выбор артефакта для контура, описание размещённого, замена -->
 <!-- v9.0.0: окно «Экипировка» -->
-<div class="status-overlay" id="ekOv" style="z-index: 1650;"><div class="status-window hud-frame"><div class="status-header">ЭКИПИРОВКА</div><div class="status-body"><div class="ek-stage"><div class="ek-3d" id="ek3d"></div><img class="ek-snap" alt=""><div class="ek-load" id="ekLoad"><span>Загрузка<span class="ek-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span></div><div class="ek-col l" id="ekL"></div><div class="ek-col r" id="ekR"></div></div><div class="ek-set" role="button" tabindex="0" onclick="showItemPreview('armor_full', GEAR_SET)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showItemPreview('armor_full', GEAR_SET);}"><span>Доспех Монарха Теней</span><b id="ekN">0 / 5</b></div><div class="ek-rz" id="ekZ"><span>Теневой меч</span><b>РЕЗОНАНС</b></div><div class="ek-it"><div class="t" id="ekT"></div><button id="ekBtn" onclick="ekToggle()">НАДЕТЬ</button></div></div><button class="close-status" onclick="ekClose()">ЗАКРЫТЬ</button></div></div>
+<div class="status-overlay" id="ekOv" style="z-index: 1650;"><div class="status-window hud-frame"><div class="status-header">ЭКИПИРОВКА</div><div class="status-body"><div class="ek-stage"><div class="ek-3d" id="ek3d"></div><img class="ek-snap" alt=""><div class="ek-load" id="ekLoad"><span>Загрузка<span class="ek-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span></div><div class="ek-col l" id="ekL"></div><div class="ek-col r" id="ekR"></div></div><div class="ek-set" id="ekS" onclick="ekSetTap()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ekSetTap();}"><span id="ekNm">Надето предметов</span><b id="ekN">0</b></div><div class="ek-rz" id="ekZ"><span id="ekZn"></span><b id="ekZb"></b></div><div class="ek-it"><div class="t" id="ekT"></div><button id="ekBtn" onclick="ekToggle()">НАДЕТЬ</button></div></div><button class="close-status" onclick="ekClose()">ЗАКРЫТЬ</button></div></div>
 <div class="status-overlay" id="equipOverlay" style="z-index:1600;" onclick="if(event.target.id==='equipOverlay') closeEquipOverlay()">
   <div class="status-window hud-frame">
     <div class="status-header" id="equipHeader">КОНТУР СНАРЯЖЕНИЯ</div>
@@ -2646,6 +2647,8 @@
           <button class="backup-action-btn" id="sysGearAll" onclick="sysToolsFlashThenRun(this, () => sysGearAll(true))">Выдать всё</button>
         </div>
         <button class="backup-action-btn" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, sysGearShow)">Показать окно выдачи</button>
+        <div class="backup-summary" id="sysGearRev" style="margin-top:10px;"></div>
+        <button class="backup-action-btn" id="sysGearHideBtn" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, sysGearHide)">Скрыть доспех снова</button>
       </div>
       <!-- v8.2.1: подарки -->
       <div class="backup-section">
@@ -2947,7 +2950,7 @@
 </div> 
 
 <script>
-  const APP_VERSION = '9.0.1';
+  const APP_VERSION = '9.1.0';
   // v8.1.2: кольцо удержания карманов (трек, таймер, испытание) — отпечаток пальца вместо замка (демо 127):
   // в покое серый, при удержании разгорается цветом кольца вместе с заполнением (2 с), отпустили раньше — гаснет 0,3 с
   const FP_PATH = 'M7800 1463c336,174 2186,228 3624,1771 826,887 1565,2129 1638,3795 103,2355 -1303,4099 -886,4330 379,210 520,-466 614,-708 413,-1067 772,-2129 771,-3316 -3,-2928 -1969,-5463 -4783,-6154 -379,-93 -1185,-366 -978,282z M6835 4022c-1195,177 -1998,840 -2443,1612 -375,652 -543,1769 -1212,2870 -301,495 -822,1034 -705,1260 184,355 500,-92 584,-197 1131,-1412 1138,-2377 1655,-3480 960,-2051 3948,-2143 5018,-108 123,235 171,545 271,738 233,448 1014,13 -249,-1594 -492,-626 -1659,-1287 -2919,-1101z M6844 3016c-518,55 -1894,433 -2003,786 -42,135 24,485 483,217 880,-514 1957,-692 3046,-365 1744,524 3147,2404 2557,4737l-447 1412c-43,340 324,413 466,144 96,-181 184,-512 249,-713 370,-1154 526,-2013 154,-3247 -509,-1689 -2263,-3212 -4505,-2971z M11334 4363c-247,230 89,436 383,1166 630,1562 298,2947 -248,4416 -481,1292 -1231,2640 -2083,3668 -64,77 -151,170 -200,239 -222,310 80,551 334,381 227,-151 1267,-1728 1470,-2088 858,-1524 1761,-3683 1520,-5521 -60,-456 -655,-2747 -1176,-2261z M6855 2010c-3493,273 -4815,3567 -4676,3930 101,266 379,188 480,-64 441,-1095 798,-1784 1838,-2509 1560,-1088 3642,-1196 5345,-131 172,107 339,273 480,356 303,176 1050,-169 -650,-1023 -797,-401 -1775,-641 -2817,-559z M6582 1131c-527,-252 -2112,496 -2528,739 -1687,990 -2365,2240 -2958,3981 -155,455 -311,797 -513,1198 -287,571 -701,888 -551,1122 405,636 1320,-1571 1419,-1835 377,-1009 497,-1605 1075,-2394 892,-1219 2170,-2088 3704,-2356 328,-57 457,-120 352,-455z M6586 5259c-555,-281 -1337,766 -1515,1273 -657,1867 -1117,3335 -2853,4565 -422,300 -899,468 -660,768 197,246 792,-247 941,-355 833,-600 1584,-1437 2083,-2396 356,-686 631,-1324 853,-2086 488,-1668 1350,-1066 1151,-1769z M7231 5420c442,199 1136,123 1593,985 372,702 238,1355 9,2090 -564,1810 -1045,2286 -1190,2682 -73,202 26,395 244,368 158,-20 235,-199 318,-343 464,-801 1344,-2687 1355,-3823 11,-1091 -645,-1972 -1584,-2279 -368,-120 -911,-241 -745,320z M10411 8034c-14,-9 -33,-31 -47,-38 -483,-252 -413,428 -881,1631 -640,1648 -1486,2868 -2676,4083 -117,119 -692,488 -474,761 217,272 532,-124 759,-343 123,-118 204,-215 321,-338 133,-140 225,-205 344,-358 495,-636 683,-815 1159,-1563 336,-526 661,-1145 913,-1766 159,-392 700,-1662 582,-2069z M4238 4245c-351,209 -850,1103 -1015,1534 -652,1695 -848,2698 -2403,3965 -601,490 -114,628 71,562 292,-103 1066,-931 1307,-1247 1182,-1551 1092,-2356 1640,-3453 329,-657 750,-956 762,-1129 15,-215 -189,-335 -362,-232z M8264 8567c289,-438 395,-1377 149,-1882 -230,-472 -907,-900 -1639,-603 -613,249 -735,669 -946,1382 -178,602 -385,1180 -663,1708 -263,496 132,639 333,424 353,-377 841,-2225 988,-2573 262,-620 1093,-748 1447,-166 440,725 -528,1820 331,1710z M11196 1324c-458,260 268,557 822,1097 717,698 1364,1686 1695,2695 289,880 245,1728 677,1476 288,-169 -124,-1421 -229,-1704 -477,-1294 -1223,-2375 -2259,-3230 -285,-236 -500,-452 -706,-334z M7642 9182c-134,106 -123,154 -199,336 -337,806 -918,1742 -1463,2357 -517,584 -1060,1127 -1693,1598 -363,271 -99,630 230,456 192,-102 962,-791 1156,-999 893,-957 1144,-1172 1887,-2505 99,-178 503,-945 447,-1139 -52,-181 -231,-210 -365,-104z M5037 11604c319,156 366,23 535,-181 156,-189 233,-294 383,-497 579,-787 1768,-3341 1465,-3774 -21,-30 -349,-322 -472,243 -280,1289 -842,2609 -1670,3603 -161,193 -334,283 -241,606z M10064 10859c-129,104 -490,821 -613,1020 -599,965 -799,1113 -1441,1893 -56,68 -384,415 -399,444 -133,259 123,459 367,318 414,-240 2180,-2637 2437,-3366 99,-280 -116,-498 -351,-309z M1662 2588c-340,348 -930,1396 -1094,1766 -171,384 -481,1313 -528,1761 -26,251 109,461 345,342 167,-84 288,-910 369,-1172 486,-1560 1265,-2257 1362,-2461 382,-381 751,-741 1204,-1073 273,-199 542,-353 851,-508 626,-316 1256,-539 2020,-660 1149,-182 2349,-67 3425,332 236,88 791,430 959,230 297,-353 -385,-531 -609,-625 -1037,-433 -2325,-607 -3454,-479 -814,93 -1435,254 -2121,544 -396,167 -1453,745 -1700,1014 -442,348 -875,786 -1029,989l0 0z M14179 7424c-168,131 -123,629 -212,1108 -69,371 -163,714 -278,1042 -115,326 -239,636 -393,925 -60,112 -211,334 -222,443 -21,213 185,363 393,216 563,-400 1671,-4482 712,-3734z M4798 9964c-186,65 -85,-5 -206,173 -65,95 -84,118 -148,202 -425,558 -507,621 -1029,1079 -350,306 -1178,789 -1228,880 -114,206 33,403 292,344 346,-80 1450,-986 1647,-1174 141,-136 886,-965 954,-1164 83,-243 -74,-411 -282,-340z M1834 6844c-202,130 -516,1211 -1420,2011 -96,85 -232,161 -199,360 32,194 224,244 390,142 426,-260 1658,-1981 1603,-2361 -25,-169 -196,-266 -374,-152z M7418 12026c-326,-128 -424,61 -681,386 -173,220 -376,431 -561,625 -551,576 -1275,950 -968,1245 202,193 473,-99 691,-294 228,-204 412,-375 607,-578l826 -929c153,-185 171,-217 86,-455z M3023 12981c-97,1099 1737,-726 1745,-748 89,-267 -166,-419 -381,-287 -111,68 -300,260 -432,361 -315,243 -595,416 -932,674z M11581 12194c-141,63 -616,832 -611,979 6,161 145,265 330,206 116,-37 627,-795 604,-993 -19,-167 -174,-259 -323,-192z M1934 10351c-333,-118 -422,71 -637,222 -130,92 -501,265 -278,520 188,214 504,-71 632,-166 248,-185 423,-212 283,-576z';
@@ -3402,42 +3405,47 @@
   }
   function gearCutPct() { return gearFull() ? GEAR_NUM.cutSet : gearCount() * GEAR_NUM.cut; }   // потери от штрафа
   function gearPoints() { return gearCount() * GEAR_NUM.pts; }   // очки характеристик при повышении уровня; Отречение их не отключает
+  function gearSet(o) { data.gear = gearClean(Object.assign({}, data.gear, o)); }
   function gearGive(id, quiet) {   // выдать предмет; второй экземпляр невозможен
     if (!GEAR[id] || gearHas(id)) return false;
-    data.gear = gearClean({ have: data.gear.have.concat(id), on: data.gear.on, v: data.gear.v });
-    const ch = GEAR[id].sword ? 'gear_sword' : 'gear_armor';
+    gearSet({ have: data.gear.have.concat(id) });
+    const ch = GEAR[id].sword ? 'gear_sword' : 'gear_parts';
     if (quiet) { if (!data.codexUnlocked.includes(ch)) data.codexUnlocked.push(ch); }
     else {
       showNotice(`Получена экипировка: ${GEAR[id].name}.`, 'info');
-      if (!GEAR[id].sword && GEAR_ARMOR.every(gearHas)) showNotice(`${GEAR_SET} собран.`, 'info');
       unlockCodexChapter(ch);
     }
     return true;
   }
-  function gearTake(id) { if (!gearHas(id)) return false; data.gear = gearClean({ have: data.gear.have.filter(x => x !== id), on: data.gear.on, v: data.gear.v }); return true; }
+  function gearTake(id) { if (!gearHas(id)) return false; gearSet({ have: data.gear.have.filter(x => x !== id) }); return true; }
   function gearEffect(id) {   // текст для Инвентаря и окна предмета; проценты — нынешнего уровня
     const g = GEAR[id], k = gearStep(data.level);
+    if (g.sword && !data.gear.z) return `Когда в руке Игрока: опыт за силовые упражнения увеличен на ${GEAR_NUM.sword}%.`;   // v9.1.0: о доспехе и +15% — после первого резонанса
     if (g.sword) return `Когда в руке Игрока: опыт за силовые упражнения увеличен на ${GEAR_NUM.sword}%, при полном Доспехе Монарха Теней — на ${GEAR_NUM.res}%.`;
     return `${g.w}: ${g.all ? `весь получаемый опыт увеличен на ${GEAR_NUM.helm[k]}%` : `опыт за ${g.of} увеличен на ${GEAR_NUM.one[k]}%`}, потери от штрафа снижены на ${GEAR_NUM.cut}%. При повышении уровня начисляется дополнительное очко характеристик.`;
   }
   function gearCard(id) {   // коротко — для карточки в окне «Экипировка»
     const g = GEAR[id], k = gearStep(data.level);
-    if (g.sword) return [`+${GEAR_NUM.sword}% опыта за силовые упражнения`, `С полным доспехом — +${GEAR_NUM.res}%`];
+    if (g.sword) return [`+${GEAR_NUM.sword}% опыта за силовые упражнения`].concat(data.gear.z ? [`С полным доспехом — +${GEAR_NUM.res}%`] : []);
     return [g.all ? `+${GEAR_NUM.helm[k]}% ко всему опыту` : `+${GEAR_NUM.one[k]}% опыта за ${g.of}`, `−${GEAR_NUM.cut}% потерь от штрафа, +${GEAR_NUM.pts} очко характеристик за уровень`];
   }
   function gearSetText() { return `Полный комплект: опыт за все упражнения увеличен на ${GEAR_NUM.set[gearStep(data.level)]}%. Потери от штрафа снижены на ${GEAR_NUM.cutSet}%. Второй штраф подряд не тяжелее первого. При повышении уровня начисляется ${GEAR_ARMOR.length * GEAR_NUM.pts} дополнительных очков характеристик.`; }
-  // v9.0.1: описание доспеха в окне «Экипировка» (количество — только в описании, не в заголовке: решение пользователя): неполный — только то, что действует сейчас; полный — текст комплекта
-  function gearSetInfo() { return gearFull() ? gearSetText() : gearCount() ? `Надето элементов: ${gearCount()} из ${GEAR_ARMOR.length}.\n${gearNowText()}` : 'Ни один элемент доспеха не надет.'; }
-  function gearNowText() {   // «Активные эффекты»: готовая сумма надетого
-    const k = gearStep(data.level), n = gearCount(), T = [];
-    if (gearFull()) T.push(`Опыт за все упражнения увеличен на ${GEAR_NUM.set[k]}%.`);
-    else {
-      const W = GEAR_ARMOR.filter(g => gearOn(g) && !GEAR[g].all).map(g => GEAR[g].ex.map(x => ({ pushups: 'отжимания', squats: 'приседания', steps: 'бег', pullups: 'подтягивания', press: 'пресс' })[x])).flat();
-      if (W.length) T.push(`Опыт за ${W.length > 1 ? W.slice(0, -1).join(', ') + ' и ' + W[W.length - 1] : W[0]} увеличен на ${GEAR_NUM.one[k]}%.`);
-      if (gearOn('armor_helmet')) T.push(`Весь получаемый опыт увеличен на ${GEAR_NUM.helm[k]}%.`);
-    }
-    T.push(`Потери от штрафа снижены на ${gearCutPct()}%.`); if (gearFull()) T.push('Второй штраф подряд не тяжелее первого.');
-    T.push(`Очков характеристик при повышении уровня: +${gearPoints()}.`); return T.join(' ');
+  function gearNowText() {   // «Активные эффекты»: Доспех Монарха Теней (надеты все пять)
+    return `Опыт за все упражнения увеличен на ${GEAR_NUM.set[gearStep(data.level)]}%. Потери от штрафа снижены на ${gearCutPct()}%. Второй штраф подряд не тяжелее первого. Очков характеристик при повышении уровня: +${gearPoints()}.`;
+  }
+  function gearOneText(id) {   // v9.1.0: «Активные эффекты» — отдельный элемент
+    const g = GEAR[id], k = gearStep(data.level);
+    return (g.all ? `Весь получаемый опыт увеличен на ${GEAR_NUM.helm[k]}%.` : `Опыт за ${g.of} увеличен на ${GEAR_NUM.one[k]}%.`) + ` Потери от штрафа снижены на ${GEAR_NUM.cut}%. Очков характеристик при повышении уровня: +${GEAR_NUM.pts}.`;
+  }
+  // v9.1.0: тайна доспеха (решения пользователя 30.12.2026). Пока все пять ни разу не были надеты вместе — ни имени, ни картинки, ни числа «пять»:
+  // только отдельные предметы. Главы Кодекса: gear_parts — с первым элементом, gear_armor — с раскрытием, gear_sword — с мечом (второй абзац — после резонанса).
+  function gearChapterSync() {
+    const any = GEAR_ARMOR.some(gearHas); if (!any) gearSet({ r: 0, z: 0 });
+    const need = { gear_parts: any, gear_armor: any && !!data.gear.r, gear_sword: gearHas(GEAR_SWORD) }; let L = data.codexUnlocked.slice();
+    if (need.gear_parts && !L.includes('gear_parts')) { const i = L.indexOf('gear_armor'); if (i >= 0) L.splice(i, 0, 'gear_parts'); else L.push('gear_parts'); }   // место главы — прежнее
+    L = L.filter(c => need[c] !== false);
+    ['gear_armor', 'gear_sword'].forEach(c => { if (need[c] && !L.includes(c)) L.push(c); });
+    if (L.join() !== data.codexUnlocked.join()) data.codexUnlocked = L;
   }
 
   const TITLES_DB = {
@@ -3517,7 +3525,9 @@
     const ids = ['armor_pauldrons', 'armor_greaves', 'armor_bracers', 'armor_breastplate', 'armor_helmet', 'sword_shadow'];   // порядок рангов E…S; функция вызывается при загрузке раньше GEAR
     const o = g && typeof g === 'object' && !Array.isArray(g) ? g : {}, L = a => Array.isArray(a) ? a : [];
     const have = ids.filter(id => L(o.have).includes(id));
-    return { have, on: have.filter(id => L(o.on).includes(id)), v: o.v === 1 ? 1 : 0 };
+    const on = have.filter(id => L(o.on).includes(id)), full = ids.slice(0, 5).every(id => on.includes(id));
+    // v9.1.0: r — доспех раскрыт (впервые надеты все пять), z — был резонанс; нет поля (до 9.1.0) — по надетому сейчас
+    return { have, on, v: o.v === 1 ? 1 : 0, r: o.r === 1 || (o.r === undefined && full) ? 1 : 0, z: o.z === 1 || (o.z === undefined && full && on.includes(ids[5])) ? 1 : 0 };
   }
   function giftNyClean(v) { return Number.isInteger(v) && v >= 2000 && v <= 9999 ? v : 0; }   // v8.2.1: год начала сезона подарка
   function relicMissClean(v) { return Number.isFinite(v) ? Math.max(0, Math.min(30, Math.floor(v))) : 0; }
@@ -4145,12 +4155,15 @@
           text: artifactEffectText(id) + (aSup ? '\nДействие артефакта подавляется эффектом Свитка Отречения.' : ''), isArtifact: true, isSuppressed: aSup });
       });
     }
-    // v9.0.0: экипировка — два значка: доспех (сумма надетого) и меч; светятся при полном комплекте и при резонансе
+    // v9.1.0: экипировка — каждый надетый элемент своей иконкой (70%); надеты все пять — одна светящаяся; меч светится при резонансе
     const gSup = data.activeScroll === 'renunciation';
-    if (gearCount()) effects.push({ icon: 'icons/items/armor_full.png', name: `${GEAR_SET}, ${gearCount()} из ${GEAR_ARMOR.length}${gSup ? ' (подавлен)' : ''}`,
-      text: gearNowText() + (gSup ? '\nПрибавка к опыту и защита доспеха подавляются эффектом Свитка Отречения.' : ''), isGear: true, isSuppressed: gSup, gearGlow: gearFull() && !gSup, gearPart: !gearFull() && !gSup });
+    if (gearFull()) effects.push({ icon: 'icons/items/armor_full.png', name: `${GEAR_SET}${gSup ? ' (подавлен)' : ''}`,
+      text: gearNowText() + (gSup ? '\nПрибавка к опыту и защита доспеха подавляются эффектом Свитка Отречения.' : ''), isGear: true, isSuppressed: gSup, gearGlow: !gSup });
+    else GEAR_ARMOR.filter(gearOn).forEach(id => effects.push({ icon: `icons/items/${id}.png`,
+      name: GEAR[id].name + (gSup ? ` (подавлен${({ 'Когда надеты': 'ы', 'Когда надета': 'а' })[GEAR[id].w] || ''})` : ''),
+      text: gearOneText(id) + (gSup ? '\nПрибавка к опыту и защита подавляются эффектом Свитка Отречения.' : ''), isGear: true, isSuppressed: gSup, gearPart: !gSup }));
     if (gearOn(GEAR_SWORD)) effects.push({ icon: 'icons/items/sword_shadow.png', name: `${GEAR[GEAR_SWORD].name}${gSup ? ' (подавлен)' : ''}`,
-      text: `Опыт за силовые упражнения увеличен на ${gearRes() ? GEAR_NUM.res : GEAR_NUM.sword}%.` + (gearRes() ? ' Резонанс с Доспехом Монарха Теней.' : '') + (gSup ? '\nДействие меча подавляется эффектом Свитка Отречения.' : ''), isGear: true, isSuppressed: gSup, gearGlow: gearRes() && !gSup });
+      text: `Опыт за силовые упражнения увеличен на ${gearRes() ? GEAR_NUM.res : GEAR_NUM.sword}%.` + (gearRes() ? ' Резонанс с Доспехом Монарха Теней.' : '') + (gSup ? '\nДействие меча подавляется эффектом Свитка Отречения.' : ''), isGear: true, isSuppressed: gSup, gearGlow: gearRes() && !gSup, gearPart: !gearRes() && !gSup });
     return effects;
   }
 
@@ -4433,8 +4446,10 @@
     archive: { title: "Архив", content: "Система хранит полный архив данных Игрока. Через него можно изменить имя, сохранить текущее состояние, восстановить его при необходимости или стереть весь путь и начать заново. Там же настраиваются сигналы и уведомления Системы, учёт усталости и оформление." },
     limit_break: { title: "Преодоление Предела", content: "Игрок достиг 3-го уровня. Система открывает доступ к превышению дневного задания — раз в сутки Игрок может продолжить выполнение, получая удвоенное вознаграждение в кредитах." },
     equipment: { title: "Контур снаряжения", content: "Сила артефакта не пробуждается сама по себе: Система связывает её с Игроком лишь тогда, когда артефакт размещён в контуре снаряжения. Вместимость контура ограничена: Система расширяет её, когда Игрок доказывает, что готов нести больше. Извлечённый из контура артефакт не утрачивает силы — он ждёт своего часа. Выбор снаряжения — выбор пути: Игрок сам решает, какая сила сопровождает его." },
-    gear_armor: { title: "Доспех Монарха Теней", content: "Этот доспех не куют и не продают. Он достаётся тому, кто раз за разом доказывает свою силу: за ранг, подтверждённый испытанием, Игрок получает один из пяти его элементов.\nДоспех не заменяет силу — он делает её весомее. Каждый надетый элемент увеличивает опыт за свои упражнения, смягчает потери от штрафа и приносит дополнительное очко характеристик при повышении уровня. Чем выше уровень Игрока, тем больше прибавка к опыту. Снятый элемент не действует, но остаётся у Игрока.\nСобранный целиком, доспех раскрывает всю свою мощь: прибавки к опыту возрастают, штраф слабеет, а второй провал подряд обходится не дороже первого." },   // v9.0.0: с первым элементом
-    gear_sword: { title: "Теневой меч", content: "Клинок, рождённый тенью. Он не ложится в случайную руку — лишь в ту, что доказала право его поднять. В руке Игрока он множит плоды усилий: опыт за отжимания, приседания, подтягивания и пресс возрастает.\nМеч и Доспех Монарха Теней созданы из одной тени. Когда доспех собран целиком, между ними возникает резонанс, и сила клинка растёт. Стоит снять хотя бы один элемент доспеха — резонанс угасает, но меч остаётся верен руке, которая его держит." },   // v9.0.0: с мечом
+    gear_parts: { title: "Теневые доспехи", content: "Эти доспехи не куют и не продают. Они достаются тому, кто раз за разом доказывает свою силу: за ранг, подтверждённый испытанием, Игрок получает один элемент.\nДоспехи не заменяют силу — они делают её весомее. Каждый надетый элемент увеличивает опыт за свои упражнения, смягчает потери от штрафа и приносит дополнительное очко характеристик при повышении уровня. Чем выше уровень Игрока, тем больше прибавка к опыту. Снятый элемент не действует, но остаётся у Игрока." },   // v9.1.0: с первым элементом
+    gear_armor: { title: "Доспех Монарха Теней", content: "Пять элементов, полученных порознь, созданы как одно целое. Имя доспеха открывается лишь тому, кто надел их все.\nСобранный целиком, доспех раскрывает всю свою мощь: прибавки к опыту возрастают и действуют на все упражнения, штраф слабеет, а второй провал подряд обходится не дороже первого. Стоит снять хотя бы один элемент — и сила целого угасает." },   // v9.1.0: когда впервые надеты все пять
+    gear_sword: { title: "Теневой меч", content: "Клинок, рождённый тенью. Он не ложится в случайную руку — лишь в ту, что доказала право его поднять. В руке Игрока он множит плоды усилий: опыт за отжимания, приседания, подтягивания и пресс возрастает.",
+      more: "Меч и Доспех Монарха Теней созданы из одной тени. Когда доспех собран целиком, между ними возникает резонанс, и сила клинка растёт. Стоит снять хотя бы один элемент доспеха — резонанс угасает, но меч остаётся верен руке, которая его держит." },   // v9.1.0: more — после первого резонанса
     artifact_crystal_speed: { title: "Кристалл Ускорения", content: "Артефакт D-ранга — кристалл, отзывающийся на сам ритм движения, а не на его цель. Каждый пройденный шаг приносит заметно больше кредитов, чем без него." },
     artifact_amulet_will: { title: "Амулет Воли", content: "Артефакт C-ранга — амулет, ослабляющий саму тяжесть неудачи, не отменяя её. При штрафе теряется заметно меньше накопленного опыта." },
     artifact_seal_growth: { title: "Печать Развития", content: "Артефакт B-ранга — печать, закрепляющая уже доказанную готовность расти быстрее, чем растёт большинство. При каждом повышении уровня начисляется больше очков характеристик, чем без неё." },
@@ -8013,7 +8028,7 @@
       cont.innerHTML += `
         <div class="codex-chapter">
           <div class="codex-chapter-title">Глава ${index + 1}: ${escapeHtml(chapter.title)}</div>
-          <div class="codex-chapter-text">${escapeHtml(chapter.content)}</div>
+          <div class="codex-chapter-text">${escapeHtml(chapter.content + (chapter.more && data.gear.z ? '\n' + chapter.more : ''))}</div>
         </div>`;
     });
     document.getElementById('codexOverlay').style.display = 'flex';
@@ -8492,7 +8507,7 @@
     const meta = ITEM_META[iconId];
     let text = meta ? `Ранг: ${meta.rank}\nТип: ${meta.type}\nПрименение: ${meta.usage}` : '';
     // v7.5.6: ключ и шкатулка эффекта не оказывают — описание без метки «Эффект:» (у ключа — только фраза «что открывает»)
-    if (iconId === 'armor_full') return gearSetInfo();   // v9.0.0: описание комплекта — доспех целиком
+    if (iconId === 'armor_full') return gearSetText();   // v9.0.0: описание комплекта — доспех целиком
     if (GEAR[iconId]) return `Ранг: ${GEAR[iconId].rank.toUpperCase()}\nТип: ${GEAR[iconId].sword ? 'Оружие' : 'Доспех'}\nПрименение: Экипировка Игрока\nЭффект: ${gearEffect(iconId)}`;
     if (KEY_CATALOG[iconId]) return text + `\n${KEY_CATALOG[iconId].use}`;
     if (BOX_CATALOG[iconId]) return text + `\n${BOX_CATALOG[iconId].desc}`;
@@ -8507,12 +8522,11 @@
   function previewRankGlow(iconId) {
     const img = document.getElementById('itemPreviewImg');
     let g = document.getElementById('itemPreviewGlow');
-    const col = iconId === 'box_gift' ? 'gift' : /^box_rank_/.test(iconId) ? GLOW_ITEMS[iconId] : iconId === 'armor_full' && !gearFull() ? 'dim' : '';   // v8.2.1: и Подарочная Шкатулка; v9.0.1: неполный доспех — тусклая копия вместо картинки, рамка окна обычная
+    const col = iconId === 'box_gift' ? 'gift' : /^box_rank_/.test(iconId) ? GLOW_ITEMS[iconId] : '';   // v8.2.1: и Подарочная Шкатулка
     if (!col) { if (g) g.style.display = 'none'; return; }
     if (!g) { g = document.createElement('img'); g.id = 'itemPreviewGlow'; g.alt = ''; g.setAttribute('aria-hidden', 'true'); }
     if (g.previousElementSibling !== img) img.after(g);
-    g.src = img.src; if (col === 'dim') img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'/%3E";
-    g.className = col === 'dim' ? 'gear-dim' : iconId === 'box_gift' ? 'gift-glow' : rankGlowCls(iconId); g.style.setProperty('--glow', col); g.style.display = 'block';
+    g.src = img.src; g.className = iconId === 'box_gift' ? 'gift-glow' : rankGlowCls(iconId); g.style.setProperty('--glow', col); g.style.display = 'block';
     const place = () => {
       const cs = getComputedStyle(img), px = v => parseFloat(v) || 0;
       const l = px(cs.borderLeftWidth) + px(cs.paddingLeft), t = px(cs.borderTopWidth) + px(cs.paddingTop);
@@ -11309,7 +11323,7 @@
     // титулы и Кодекс (главы рангов и «Пробужденный» остаются, если ранг оставлен)
     data.titlesUnlocked = ['Новичок']; data.activeTitle = 'Новичок';
     const rankCh = keepRank ? PLAYER_RANKS.slice(0, rankIndex(data.rank) + 1).map(k => RANK_CODEX_MAP[k]) : [];
-    data.codexUnlocked = (Array.isArray(data.codexUnlocked) ? data.codexUnlocked : []).filter(c => REBIRTH_CODEX.includes(c) || rankCh.includes(c) || c === RELIC_ID || (o.gear !== true && (c === 'gear_armor' || c === 'gear_sword')));   // v9.0.0: и главы экипировки, если она остаётся; v7.7.5: глава Чаши остаётся
+    data.codexUnlocked = (Array.isArray(data.codexUnlocked) ? data.codexUnlocked : []).filter(c => REBIRTH_CODEX.includes(c) || rankCh.includes(c) || c === RELIC_ID || (o.gear !== true && /^gear_/.test(c)));   // v9.0.0: и главы экипировки, если она остаётся; v7.7.5: глава Чаши остаётся
     REBIRTH_CODEX.forEach(c => { if (!data.codexUnlocked.includes(c)) data.codexUnlocked.push(c); });
     if (keepRank) awakenedGrant();
     // по галочкам
@@ -12704,17 +12718,17 @@
   function gearAccept() {   // выдаётся ровно то, что показано в окне
     const ov = document.getElementById('gearOv'); if (!gearOpen || !ov) return;
     gearOpen = false; ov.style.display = 'none';
-    const was = GEAR_ARMOR.every(gearHas), ch = [], L = gearList; gearList = [];
-    L.forEach(id => { const c = GEAR[id].sword ? 'gear_sword' : 'gear_armor'; if (!data.codexUnlocked.includes(c) && !ch.includes(c)) ch.push(c); gearGive(id, true); });
+    const ch = [], L = gearList; gearList = [];
+    L.forEach(id => { const c = GEAR[id].sword ? 'gear_sword' : 'gear_parts'; if (!data.codexUnlocked.includes(c) && !ch.includes(c)) ch.push(c); gearGive(id, true); });
     data.gear.v = 1;
-    const full = !was && GEAR_ARMOR.every(gearHas);
     saveData(); render();
-    setTimeout(() => { if (full) showNotice(`${GEAR_SET} собран.`, 'info'); ch.forEach(c => showNotice(`Записано в Кодекс: ${CODEX_CHAPTERS[c].title}`, 'info')); }, 2000);
+    setTimeout(() => { ch.forEach(c => showNotice(`Записано в Кодекс: ${CODEX_CHAPTERS[c].title}`, 'info')); }, 2000);
   }
   // Длань: выдать / забрать по одному и всё сразу — тихо; окно выдачи — после закрытия Длани
   function sysGearSync() {
     const box = document.getElementById('sysGearRows'); if (!box) return;
     box.innerHTML = GEAR_IDS.map(id => `<div class="sys-stat-row"><span class="ssn">${GEAR[id].name}</span><span class="ssv">${(gearOn(id) ? 'надет' : gearHas(id) ? 'получен' : 'не получен') + ({ 'Когда надеты': 'ы', 'Когда надета': 'а' }[GEAR[id].w] || '')}</span><button class="backup-action-btn" data-gear="${id}" onclick="sysToolsFlashThenRun(this, () => sysGearSet('${id}'))">${gearHas(id) ? 'Забрать' : 'Выдать'}</button></div>`).join('');
+    document.getElementById('sysGearRev').textContent = `Доспех: ${data.gear.r ? 'раскрыт' : 'не раскрыт'}.`; document.getElementById('sysGearHideBtn').disabled = !data.gear.r && !data.gear.z;
     document.getElementById('sysGearAll').disabled = GEAR_IDS.every(gearHas); document.getElementById('sysGearNone').disabled = !data.gear.have.length;
     const N = { pushups: 'отжимания', squats: 'приседания', pullups: 'подтягивания', press: 'пресс', steps: 'бег' };
     document.getElementById('sysGearInfo').textContent = (data.gear.on.length ? `Опыт: ${Object.keys(N).map(x => `${N[x]} +${gearExpPct(data.level, x)}%`).join(', ')}. Потери от штрафа: −${gearCutPct()}%. Очки за уровень: +${gearPoints()}.` + (data.activeScroll === 'renunciation' ? ' Под Свитком Отречения опыт и защита не действуют.' : '') : 'Экипировка не надета: прибавок нет.') + (gearForce ? ' Окно выдачи появится после закрытия Длани.' : '');
@@ -12722,13 +12736,12 @@
   function sysGearDone() { saveData(); render(); sysGearSync(); }
   function sysGearSet(id) { if (gearHas(id)) { gearTake(id); gearChapterSync(); } else gearGive(id, true); sysGearDone(); }
   function sysGearAll(on) { GEAR_IDS.forEach(id => on ? gearGive(id, true) : gearTake(id)); gearChapterSync(); sysGearDone(); }
+  function sysGearHide() { gearSet({ on: [], r: 0, z: 0 }); gearChapterSync(); sysGearDone(); }   // v9.1.0: всё снято, доспех снова не раскрыт — чтобы пересмотреть раскрытие
   function sysGearShow() { if (GEAR_IDS.every(gearHas)) { showNotice('Вся экипировка уже получена.', 'info'); return; } gearForce = true; sysGearSync(); }
-  // Кодекс: глава есть, пока есть хотя бы один элемент доспеха (меч)
-  function gearChapterSync() { const no = c => { data.codexUnlocked = data.codexUnlocked.filter(x => x !== c); }; if (!GEAR_ARMOR.some(gearHas)) no('gear_armor'); if (!gearHas(GEAR_SWORD)) no('gear_sword'); }
   function gearRowSync() {   // «Статус»: блок виден, когда есть хотя бы один предмет
     const sec = document.getElementById('gearSec'), row = document.getElementById('gearRow'); if (!sec || !row) return;
     sec.style.display = data.gear.have.length ? '' : 'none';
-    row.innerHTML = GEAR_IDS.map(id => `<span class="${gearOn(id) ? 'on' : ''}${gearHas(id) ? '' : ' no'}"><img src="${iconS(id)}" alt=""></span>`).join('');
+    row.innerHTML = GEAR_IDS.map(id => gearHas(id) ? `<span class="${gearOn(id) ? 'on' : ''}"><img src="${iconS(id)}" alt=""></span>` : '<span class="no"></span>').join('');   // v9.1.0: неполученное — пустая ячейка
   }
 
   // ---------- нормализация и бэкап ----------
@@ -13830,28 +13843,56 @@
   // ===== v9.0.0: окно «Экипировка» (демо 138j). Фигура — equip/ (обычные скрипты, как у техники: и из файла, и без сети); three.js, модель и
   // скелет — общие с техникой выполнения (tech/). Без WebGL или без файлов окно работает со значками, без фигуры.
   const EK_SCRIPTS = ['tech/three.min.js', 'tech/model.js', 'tech/body.js', 'equip/armor.js', 'equip/sword.js', 'equip/rig.js', 'equip/sound.js', 'equip/scene.js'];
-  const EK_TEXTS = { nogl: 'Фигура недоступна на этом устройстве.', net: 'Не удалось загрузить фигуру. Проверьте подключение к сети.', no: 'Предмет не получен.' };
+  const EK_TEXTS = { nogl: 'Фигура недоступна на этом устройстве.', net: 'Не удалось загрузить фигуру. Проверьте подключение к сети.' };
   const Ek = { sc: null, busy: false, sel: 'armor_pauldrons' };
   const ekEl = id => document.getElementById(id);
   function ekMask() { let m = 0; GEAR_ARMOR.forEach(id => { if (gearOn(id)) m |= 1 << GEAR[id].part; }); return m; }
   function ekPaint() {
-    const cell = id => `<div class="ek-b" data-i="${id}" role="button" tabindex="0" aria-label="${GEAR[id].name}" onclick="ekPick('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ekPick('${id}');}"><img src="${iconS(id)}" alt=""></div>`;
+    const cell = id => `<div class="ek-b" data-i="${id}" onclick="ekPick('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ekPick('${id}');}"></div>`;
     if (!ekEl('ekL').children.length) { ekEl('ekL').innerHTML = ['armor_helmet', 'armor_pauldrons', 'armor_breastplate'].map(cell).join(''); ekEl('ekR').innerHTML = ['armor_bracers', 'armor_greaves', 'sword_shadow'].map(cell).join(''); }
-    document.querySelectorAll('#ekOv .ek-b').forEach(e => { const id = e.dataset.i; e.classList.toggle('on', gearOn(id)); e.classList.toggle('no', !gearHas(id)); e.classList.toggle('sel', Ek.sel === id); });
-    ekEl('ekN').textContent = `${gearCount()} / ${GEAR_ARMOR.length}`;
-    ekEl('ekZ').classList.toggle('on', Ek.sc ? !!Ek.sc.S.res : gearRes());   // с фигурой — вместе с эффектом резонанса
+    document.querySelectorAll('#ekOv .ek-b').forEach(e => { const id = e.dataset.i, own = gearHas(id);
+      if (own !== !!e.firstChild) {   // v9.1.0: неполученное — пустая ячейка: ни силуэта, ни названия, ни касания
+        e.innerHTML = own ? `<img src="${iconS(id)}" alt="">` : '';
+        if (own) { e.setAttribute('role', 'button'); e.tabIndex = 0; e.setAttribute('aria-label', GEAR[id].name); } else ['role', 'tabindex', 'aria-label'].forEach(a => e.removeAttribute(a)); }
+      e.classList.toggle('on', gearOn(id)); e.classList.toggle('no', !own); e.classList.toggle('sel', own && Ek.sel === id); });
+    const full = gearFull() && !Ek.hold, st = ekEl('ekS');   // имя доспеха — после вспышки
+    ekEl('ekNm').textContent = full ? GEAR_SET : 'Надето предметов'; ekEl('ekN').textContent = full ? '' : String(data.gear.on.length);
+    st.classList.toggle('full', full); if (full) { st.setAttribute('role', 'button'); st.tabIndex = 0; } else { st.removeAttribute('role'); st.removeAttribute('tabindex'); }
+    ekRes(Ek.sc ? !!Ek.sc.S.res : gearRes());   // с фигурой — вместе с эффектом резонанса
     const id = Ek.sel, own = gearHas(id), b = ekEl('ekBtn');
-    ekEl('ekT').innerHTML = `<b>${GEAR[id].name}</b>` + (own ? gearCard(id) : [EK_TEXTS.no]).map(t => `<span>${t}</span>`).join('');
+    ekEl('ekT').innerHTML = own ? `<b>${GEAR[id].name}</b>` + gearCard(id).slice(0, Ek.tell && Ek.tell.z && GEAR[id].sword ? 1 : 2).map(t => `<span>${t}</span>`).join('') : '';
     b.textContent = gearOn(id) ? 'СНЯТЬ' : 'НАДЕТЬ'; b.disabled = !own;
   }
-  function ekPick(id) { Ek.sel = id; ekPaint(); }
+  function ekRes(on) { if (on) { ekEl('ekZn').textContent = GEAR[GEAR_SWORD].name; ekEl('ekZb').textContent = 'РЕЗОНАНС'; } ekEl('ekZ').classList.toggle('on', on); }   // до первого резонанса слов нет и в разметке
+  function ekSetTap() { if (gearFull() && !Ek.hold) showItemPreview('armor_full', GEAR_SET); }
+  function ekPick(id) { if (!gearHas(id)) return; Ek.sel = id; ekPaint(); }
   function ekToggle() {
     const id = Ek.sel; if (!gearHas(id)) return;
-    const on = !gearOn(id);
-    data.gear = gearClean({ have: data.gear.have, on: on ? data.gear.on.concat(id) : data.gear.on.filter(x => x !== id), v: data.gear.v });
+    const on = !gearOn(id), was = gearFull();
+    gearSet({ on: on ? data.gear.on.concat(id) : data.gear.on.filter(x => x !== id) });
+    // раскрытие доспеха и первый резонанс: в данных — сразу (закрытие окна посреди анимации их не теряет), на экране — после вспышки
+    const T = Ek.tell = Ek.tell || {};
+    if (gearFull() && !data.gear.r) { gearSet({ r: 1 }); T.r = 1; }
+    if (gearRes() && !data.gear.z) { gearSet({ z: 1 }); T.z = 1; }
+    if (T.r || T.z) gearChapterSync();
     saveData();
+    Ek.hold = !!Ek.sc && gearFull() && !was;
     if (Ek.sc) { if (GEAR[id].sword) Ek.sc.takeSword(on); else Ek.sc.put(GEAR[id].part, on); }
+    if (Ek.hold) ekLater('hold', 5000, ekName);
+    if (T.r || T.z) { if (Ek.sc) ekLater('tell', 11000, ekTell); else ekTell(); }   // запас, если эффект прервали
     ekPaint();
+  }
+  function ekLater(k, ms, fn) { const Q = Ek.tm = Ek.tm || {}; clearTimeout(Q[k]); Q[k] = setTimeout(fn, ms); }
+  function ekName() { clearTimeout((Ek.tm || {}).hold); if (Ek.hold) { Ek.hold = false; ekPaint(); } }
+  function ekTell() {   // уведомления — один раз, после вспышки (и отклика меча) или при закрытии окна
+    clearTimeout((Ek.tm || {}).tell); const T = Ek.tell || {}; Ek.tell = null; ekName(); ekPaint();
+    if (T.r) { showNotice(`${GEAR_SET} собран.`, 'info'); showNotice(`Записано в Кодекс: ${CODEX_CHAPTERS.gear_armor.title}`, 'info'); }
+    if (T.z) showNotice(`Запись в Кодексе дополнена: ${CODEX_CHAPTERS.gear_sword.title}.`, 'info');
+  }
+  function ekEv(n) {   // события сцены: full — свет по кромкам (1,5 с), дальше — отклик меча, если он в руке; resHit — удар
+    const T = Ek.tell || {};
+    if (n === 'full') { ekLater('hold', 1500, ekName); if ((T.r || T.z) && !gearRes()) ekLater('tell', 2800, ekTell); }
+    if (n === 'resHit' && (T.r || T.z)) ekLater('tell', 2200, ekTell);
   }
   function ekScripts() { return EK_SCRIPTS.reduce((p, f) => p.then(() => techScript(f)), Promise.resolve()); }
   function ekSay(n, i) { if (data.soundEnabled) EkSound.play(n, i); }
@@ -13863,9 +13904,9 @@
     try {
       if (!self.SLTech.data()) await self.SLTech.loadModel();
       Ek.sc = await makeEkScene(ekEl('ek3d'), self.SL_GEAR, { ev: (n, i) => {
-        if (n === 'res') { ekEl('ekZ').classList.toggle('on', !!i); return; }
+        if (n === 'res') { ekRes(!!i); return; }
         if (n === 'resStop') { EkSound.resStop(); return; }
-        ekSay(n, i);
+        ekSay(n, i); ekEv(n);
       } });
       self.SL_GEAR = null;   // данные разобраны — освободить память
       const l = ekEl('ekLoad'); if (l) l.remove();
@@ -13891,7 +13932,7 @@
     const ov = ekEl('ekOv'); if (!ov) return;
     // закрыли любым путём — сцена и звук останавливаются, экран и «Статус» — с новыми прибавками
     let was = false;
-    new MutationObserver(() => { const on = ov.style.display === 'flex'; if (was && !on) { if (Ek.sc) Ek.sc.stop(); if (Ek.sc) EkSound.stop(); document.body.classList.remove('ek-open'); render(); gearRowSync(); } was = on; }).observe(ov, { attributes: true, attributeFilter: ['style'] });
+    new MutationObserver(() => { const on = ov.style.display === 'flex'; if (was && !on) { if (Ek.sc) Ek.sc.stop(); if (Ek.sc) EkSound.stop(); document.body.classList.remove('ek-open'); render(); gearRowSync(); if (Ek.tell) ekTell(); else ekName(); } was = on; }).observe(ov, { attributes: true, attributeFilter: ['style'] });
     ov.addEventListener('click', e => { if (!e.target.closest('.status-window')) ekClose(); });   // касание мимо окна
     setInterval(gearTick, 1000);
   })();
@@ -13970,7 +14011,7 @@
     window.addEventListener('resize', () => { if (Tech.ready && ov.style.display === 'flex') Tech.mod.resize(); });
   })();
 
-  rankSysNormalize(); rankSysMigrate(); examNormalize(); setInterval(giftTick, 1000);   /* v8.2.1: новогодний подарок */   // v7.6.0; v7.6.1 — испытание ранга: ранг и ТН — после объявления всех констант (TDZ), до первой отрисовки
+  rankSysNormalize(); rankSysMigrate(); examNormalize(); gearChapterSync();   /* v9.1.0: главы экипировки — по раскрытию */ setInterval(giftTick, 1000);   /* v8.2.1: новогодний подарок */   // v7.6.0; v7.6.1 — испытание ранга: ранг и ТН — после объявления всех констант (TDZ), до первой отрисовки
   SysTheme.init();   // v7.0.0: тема применяется до первой отрисовки
   AnimPause.init();  // v7.1.3: пауза анимаций под открытым окном
   ClassicFx.init();  // v7.2.8: проявление и уход окон в «Классике»
