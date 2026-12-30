@@ -36,7 +36,7 @@ const IDS = "['pushups','squats','pullups','press','steps']";
 
 (async () => {
   { const w = boot(), $ = id => w.document.getElementById(id);
-    check('EQ0 версия 9.1.1', E(w, 'APP_VERSION') === '9.1.1');
+    check('EQ0 версия 9.1.2', E(w, 'APP_VERSION') === '9.1.2');
     // --- данные ---
     eq('EQ1 чистка данных: мусор, повторы, надетое без полученного — убраны; порядок — по рангам', E(w, "gearClean({have:['sword_shadow','x','armor_greaves','armor_greaves'],on:['armor_helmet','sword_shadow'],v:7})"), { have: ['armor_greaves', 'sword_shadow'], on: ['sword_shadow'], v: 0, r: 0, z: 0 });
     eq('EQ1a пусто и кривое — без ошибки', E(w, "[null,5,'a',[],{have:3}].map(x=>JSON.stringify(gearClean(x))).join('|')"), Array(5).fill('{"have":[],"on":[],"v":0,"r":0,"z":0}').join('|'));
@@ -130,6 +130,21 @@ const one = (n, o, p) => [n, `Опыт за ${o} увеличен на ${p}%. П
       eq('EQ25 переход: надеты не все — тайна возвращена, глава заменена на том же месте', mig(L4), [0, 0, 'daily_quota,gear_parts,gear_sword,shop']);
       eq('EQ25a переход: надеты все шесть — раскрыт', mig(six), [1, 1, 'daily_quota,gear_parts,gear_armor,gear_sword,shop']);
       E(w, "document.querySelectorAll('.status-overlay').forEach(o=>o.style.display='none')"); }
+    // --- v9.1.2: смена строк под фигурой (фигура и анимации — заглушки) ---
+    { const an0 = w.Element.prototype.animate; w.Element.prototype.animate = () => ({ cancel() {}, onfinish: null });
+      E(w, `window.__sc=Ek.sc; data.gear=gearClean({have:GEAR_IDS,on:GEAR_IDS,v:1,r:1,z:1}); Ek.sc={S:{res:true},put(){},takeSword(){},set(){},start(){},stop(){},front(){},snapshot(){return ''}}; Ek.tell=null; Ek.hold=false; ekOpen(); ekPick('armor_helmet'); window.__N.length=0`);
+      const gn = () => w.__N.filter(t => /Доспех|Кодекс/.test(t));   // напоминания о задании — не сюда
+      const lay = id => w.document.querySelectorAll('#' + id + ' .ekx').length, hid = id => $(id).classList.contains('ekx-h');
+      check('EQ26 при открытии строки сразу на месте, без анимации', !lay('ekS') && !lay('ekZ') && !hid('ekS') && $('ekNm').textContent === 'Доспех Монарха Теней' && $('ekZ').classList.contains('on'));
+      E(w, 'ekToggle(); Ek.sc.S.res=false; ekRes(false)');
+      check('EQ26a снял — обе строки меняются слоем, верный текст уже в строке', lay('ekS') === 1 && lay('ekZ') === 1 && hid('ekS') && $('ekNm').textContent === 'Надето предметов' && $('ekN').textContent === '5');
+      await tick(2300); check('EQ26b через 2 с слоёв нет, строки видны', !lay('ekS') && !lay('ekZ') && !hid('ekS') && !hid('ekZ'));
+      E(w, 'ekToggle()'); await tick(1100); check('EQ26c надел не впервые — строка пуста до света, «6» не мелькает', hid('ekS') && lay('ekS') === 0);
+      E(w, "ekEv('full')"); await tick(500); check('EQ26d со светом — имя', lay('ekS') === 1 && $('ekNm').textContent === 'Доспех Монарха Теней'); E(w, 'ekToggle(); ekToggle()'); check('EQ26e быстрые нажатия — слоёв не больше одного, строка ждёт имени', lay('ekS') <= 1 && hid('ekS'));
+      E(w, 'ekClose()'); await tick(30); check('EQ26f закрыл посреди — слоёв нет, имя на месте, уведомлений нет', !lay('ekS') && !hid('ekS') && $('ekNm').textContent === 'Доспех Монарха Теней' && !gn().length, w.__N.join());
+      E(w, `data.gear=gearClean({have:GEAR_IDS,on:GEAR_IDS.filter(i=>i!=='armor_helmet'&&i!=='sword_shadow'),v:1,r:0,z:0}); Ek.sc.S.res=false; ekOpen(); ekPick('armor_helmet'); ekToggle(); ekEv('full')`);
+      await tick(3300); const early = gn().length; await tick(2200); eq('EQ26g впервые: уведомления — через 2 с после имени', [early, ...gn()], [0, 'Доспех Монарха Теней собран.', 'Записано в Кодекс: Доспех Монарха Теней']);
+      E(w, "ekClose(); Ek.sc=window.__sc; Object.values(Ek.tm||{}).forEach(clearTimeout)"); w.Element.prototype.animate = an0; await tick(30); }
     // --- окно выдачи ---
     { const go = (rank, v, have) => { set(w, have || '[]', '[]', v); E(w, `data.rank=${rank ? `'${rank}'` : 'null'}; giftCanShow=()=>true; giftDue=()=>false; gearQuiet=0; gearOpen=false; const D0=Date.now; Date.now=()=>D0()+60000; for(let i=0;i<4;i++) gearTick(); Date.now=D0;`); return $('gearOv').style.display === 'flex'; };
       check('EQ12 без ранга — окна нет, отметка ставится', !go(null, 0) && E(w, 'data.gear.v') === 1);
