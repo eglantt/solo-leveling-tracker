@@ -20,7 +20,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-1-0';
+const CACHE_VERSION = 'v9-1-1';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -91,6 +91,12 @@ const ASSET_REFRESHES = [
     './icons/items-s/crystal_speed.png',
     './icons/items-s/crystal_insight.png',
     './icons/items-s/crystal_shadow.png'
+  ] },
+  { id: 'v9-1-1', files: [
+    './icons/items/seal_limit.png',
+    './icons/items/seal_growth.png',
+    './icons/items-s/seal_limit.png',
+    './icons/items-s/seal_growth.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
