@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Поза «в полном доспехе с мечом»: снимает с настоящей сцены (demo-138) места всех точек доспеха и фигуры при поднятой руке.
 Нужны Playwright с Chromium. Повторять, только если изменились доспех, поза хвата (grip.json) или привязка (skin.json).
-python3 equipment_pose.py ../../demo/demo_138g_equipment.html ../master/sldt_equipment_pose.npz"""
+python3 equipment_pose.py ../../demo/demo_138j_equipment.html ../master/sldt_equipment_pose.npz"""
 import sys, os, base64, numpy as np
 from playwright.sync_api import sync_playwright
 SRC, OUT = sys.argv[1:3]

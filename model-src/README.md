@@ -31,7 +31,7 @@
 
 ## Экипировка: Доспех Монарха Теней и Теневой меч (30.12.2026)
 
-Вид принят пользователем (демо 138f–138g). В приложение не встроено. **Правка начинается с мастер-моделей.**
+Вид принят пользователем (демо 138f–138j). В приложение не встроено. **Правка начинается с мастер-моделей.**
 
 | Файл в `master/` | Что это |
 |---|---|
@@ -50,9 +50,9 @@
 
 **Сборка.** Меч: `demo-138/source/build_sword.py` → `sldt_sword_master.json`. Доспех: `demo-137` (шаги 1–2) → `armor.json` → скопировать в `sldt_armor_master.json`. Привязка: `demo-138/source/weights.py`. Поза хвата: `demo-138/source/pose_hook.js`. Затем:
 
-1. `cd scripts && python3 equipment_pose.py ../../demo/demo_138g_equipment.html ../master/sldt_equipment_pose.npz` — только если менялись доспех, хват или привязка (нужен Playwright);
+1. `cd scripts && python3 equipment_pose.py ../../demo/demo_138j_equipment.html ../master/sldt_equipment_pose.npz` — только если менялись доспех, хват или привязка (нужен Playwright);
 2. `python3 equipment_master.py ../master` — три `.glb` (numpy, trimesh, xatlas, Pillow, opencv);
-3. `cd ../demo-138 && python3 build.py` — демо. Собирается поверх нынешнего `index.html`; из `index.html` 8.2.33 получается опубликованное 138g байт в байт (проверено 30.12.2026).
+3. `cd ../demo-138 && python3 build.py` — демо. Собирается поверх нынешнего `index.html`; из `index.html` 8.2.33 получалось опубликованное 138g байт в байт (проверено 30.12.2026; само 138g удалено, коммит 3985a66).
 
 **Встраивание в приложение.** Сцена — `demo-138/scene.js` (`makeEkScene`), звуки — `sound.js`, окно — `win.html` / `ek.css` / `win.js` (без панели демо), пол — `floor.webp`, шейдер — `demo-137/armor.frag`. Данные обернуть в обычные скрипты (`fetch` из файла не работает), положить в `tech/`, добавить в `TECH_FILES`, поднять `TECH_VERSION` и `TECH_ID`, обновить отпечатки. Иконки — в `icons/items`, `icons/items-s` и `ASSET_FILES`. Правила и решения — `CLAUDE.md`, «Экипировка».
 
