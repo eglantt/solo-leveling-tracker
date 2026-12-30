@@ -114,18 +114,18 @@ const bannerText = w => E(w, `document.getElementById('penaltyContent').textCont
 
 // ===== D. Усиления опыта: все 25 пар =====
 const X = ['rune_return','potion_growth','rune_growth_charged','crystal_impulse','crystal_clarity'];
-const R = { rune_return:0.15, potion_growth:0.20, rune_growth_charged:0.35, crystal_impulse:0.40, crystal_clarity:0.55 };
+const R = { rune_return:0.10, potion_growth:0.10, rune_growth_charged:0.15, crystal_impulse:0.20, crystal_clarity:0.25 };
 const setBoost = b => `data.expBoostToday=${R[b]}; data.expBoostSourceId='${b}';` + (b==='crystal_impulse' ? ` data.creditBoostToday=0.40; data.creditBoostSourceId='crystal_impulse';` : '');
 for (const a of X) for (const b of X) {
   const label = `D ${NAME[a]} при ${NAME[b]}`;
   if (a === 'rune_return') {
     // без штрафа — отказ; со штрафом — только возврат
     let w = fresh(setBoost(b)); const u = use(w, a);
-    const exp = b === 'rune_return' ? 'Использование Руны Возврата невозможно: потерь опыта нет. Увеличение получаемого опыта уже действует: активен эффект Руны Возврата.'
+    const exp = R[b] === R.rune_return ? `Использование Руны Возврата невозможно: потерь опыта нет. Увеличение получаемого опыта уже действует: активен эффект ${GEN[b]}.`
                                     : `Использование Руны Возврата невозможно: потерь опыта нет. Действует более высокое увеличение получаемого опыта: активен эффект ${GEN[b]}.`;
     check(label + ', штрафа нет: отказ', !u.spent && u.notice === exp, u.notice);
     w = fresh(setBoost(b) + ` data.penaltyStack=[{day:'2026-09-01',loss:300,returned:0,fixedBy:null,brokeStreak:true,streakBefore:0,streakHandled:false,chainBroken:false}];`); const wr = warn(w, a); const u2 = use(w, a);
-    const head = b === 'rune_return' ? 'Увеличение получаемого опыта уже действует' : 'Действует более высокое увеличение получаемого опыта';
+    const head = R[b] === R.rune_return ? 'Увеличение получаемого опыта уже действует' : 'Действует более высокое увеличение получаемого опыта';
     check(label + ', штраф есть: только возврат', u2.spent && !E(w,'findReturnRecord(1)') && E(w,'data.expBoostSourceId')===b
       && wr === `${head}: активен эффект ${GEN[b]}. Руна сработает только для возврата опыта.` && u2.notice === 'Руна Возврата использована. Опыт восстановлен.', wr + ' | ' + u2.notice);
     continue;
@@ -143,9 +143,31 @@ for (const a of X) for (const b of X) {
   }
 }
 { const w = fresh(); const u = use(w,'crystal_impulse');
-  check('D Импульс без усилений: опыт и кредиты +40%', u.spent && E(w,'data.expBoostToday')===0.4 && E(w,'data.creditBoostToday')===0.4); }
+  check('D Импульс без усилений: опыт +20%, кредиты +40%', u.spent && E(w,'data.expBoostToday')===0.2 && E(w,'data.creditBoostToday')===0.4); }
 { const w = fresh(`data.penaltyStack=[{day:'2026-09-01',loss:300,returned:0,fixedBy:null,brokeStreak:true,streakBefore:0,streakHandled:false,chainBroken:false}];`); const u = use(w,'rune_return');
-  check('D Руна Возврата без усилений: возврат и +15%', u.spent && E(w,'data.expBoostToday')===0.15 && !E(w,'findReturnRecord(1)') && u.notice==='Руна Возврата использована. Потерянный опыт восстановлен, получаемый опыт увеличен до следующего сброса.', u.notice); }
+  check('D Руна Возврата без усилений: возврат и +10%', u.spent && E(w,'data.expBoostToday')===0.1 && !E(w,'findReturnRecord(1)') && u.notice==='Руна Возврата использована. Потерянный опыт восстановлен, получаемый опыт увеличен до следующего сброса.', u.notice); }
+
+// ===== DB. v8.2.34: расходник умножает фактическую награду =====
+{ const w = fresh(); E(w, "data.activeTitle='Новичок'; data.equippedArtifacts=[null,null,null,null]; for (const k in data.stats) data.stats[k]=10;");
+  const bad = [];
+  for (const L of [1, 10, 40, 100]) for (const b of [80, 90, 120, 150]) {
+    E(w, 'data.expBoostToday=0; data.expBoostSourceId=null;'); const e0 = E(w, `getDynamicExp(${b}, ${L}, 'steps')`);
+    for (const k of X) { E(w, setBoost(k)); const e1 = E(w, `getDynamicExp(${b}, ${L}, 'steps')`), want = Math.floor(b * (1 + (L - 1) * 0.05) * (1 + R[k]) + 1e-9); if (e1 !== want || !(e1 > e0)) bad.push([L, b, k, e1, want]); }
+  }
+  check('DB1 награда на 1 / 10 / 40 / 100-м уровнях ×(1 + доля) у всех пяти расходников', !bad.length, JSON.stringify(bad.slice(0, 5)));
+  E(w, "data.expBoostToday=0; data.activeTitle='Марафонец'; data.stats.int=40; data.stats.str=70; data.stats.sta=110;");
+  const full = E(w, "[getDynamicExp(150,40,'steps'), getDynamicExp(80,40,'pushups')]"); E(w, setBoost('crystal_clarity'));
+  const got = E(w, "[getDynamicExp(150,40,'steps'), getDynamicExp(80,40,'pushups')]");
+  check('DB2 от награды с титулом, Интеллектом, Силой и Выносливостью: +25%', got.every((x, i) => Math.abs(x - full[i] * 1.25) <= 1.3), JSON.stringify([full, got]));
+  E(w, "data.activeScroll='renunciation'"); const r1 = E(w, "getDynamicExp(80,40,'pushups')"); E(w, 'data.expBoostToday=0'); const r0 = E(w, "getDynamicExp(80,40,'pushups')");
+  check('DB3 под Отречением расходник действует (+25%)', Math.abs(r1 - r0 * 1.25) <= 1.3, r0 + ' → ' + r1);
+  const cl = JSON.parse(E(w, "JSON.stringify([expBoostClean(0.55,'crystal_clarity'), expBoostClean(0.2,'potion_growth'), expBoostClean(0.4,'crystal_impulse'), expBoostClean(0.35,'rune_growth_charged'), expBoostClean(0.15,'rune_return'), expBoostClean(true,null), expBoostClean(0.55,null), expBoostClean(0,'crystal_clarity'), expBoostClean('x',null), expBoostClean(NaN,'potion_growth')])"));
+  check('DB4 старое действующее усиление — по новой таблице; без источника — не больше 25%', JSON.stringify(cl) === '[0.25,0.1,0.2,0.15,0.1,0.1,0.25,0,0,0]', JSON.stringify(cl));
+  const imp = E(w, "(() => { const s = JSON.parse(JSON.stringify(data)); s.expBoostToday = 0.55; s.expBoostSourceId = 'crystal_clarity'; const c = sanitizeImportedData({ state: s, total: totalStats }); return c.state.expBoostToday; })()");
+  check('DB5 импорт бэкапа до 8.2.34: Кристалл Ясности 55% → 25%', imp === 0.25, String(imp));
+  const T = JSON.parse(E(w, "JSON.stringify(['potion_growth','rune_growth_charged','crystal_clarity','rune_return','crystal_impulse'].map(k => getConsumableInfo(k).desc))"));
+  check('DB6 описания', T[0] === 'Увеличивает получаемый опыт на 10% до следующего сброса.' && T[1] === 'Увеличивает получаемый опыт на 15% до следующего сброса.' && T[2] === 'Увеличивает получаемый опыт на 25% до следующего сброса.'
+    && T[3] === 'Полностью восстанавливает опыт от последнего штрафа и увеличивает получаемый опыт на 10% до следующего сброса.' && T[4] === 'Увеличивает получаемый опыт на 20% и получаемые кредиты на 40% до следующего сброса.', JSON.stringify(T)); }
 
 // ===== E. Заморозка =====
 { const w = fresh(); complete(w); const u = use(w,'scroll_freeze');
@@ -329,8 +351,8 @@ const CQ = 'Свиток вступит в силу со следующим ци
   const n8 = JSON.parse(J(w8, 'window.__N'));
   check('J14 общая функция кредитов: успех', n8[0] === 'Использовано. Получаемые кредиты увеличены до следующего сброса.', n8[0]);
   check('J5 общая функция кредитов: отказ', n8[1] === 'Действует более высокое увеличение получаемых кредитов.', n8[1]);
-  check('J15 описание Кристалла Импульса', E(w, "getConsumableInfo('crystal_impulse').desc") === 'Увеличивает получаемые опыт и кредиты на 40% до следующего сброса.');
-  check('J16 описание Руны Возврата', E(w, "getConsumableInfo('rune_return').desc") === 'Полностью восстанавливает опыт от последнего штрафа и увеличивает получаемый опыт на 15% до следующего сброса.');
+  check('J15 описание Кристалла Импульса', E(w, "getConsumableInfo('crystal_impulse').desc") === 'Увеличивает получаемый опыт на 20% и получаемые кредиты на 40% до следующего сброса.');
+  check('J16 описание Руны Возврата', E(w, "getConsumableInfo('rune_return').desc") === 'Полностью восстанавливает опыт от последнего штрафа и увеличивает получаемый опыт на 10% до следующего сброса.');
   // продажа: подтверждение и уведомление — значок вместо «кредитов»
   const w9 = fresh(`data.consumables={rune_protection:2};`);
   E(w9, `sellItem('rune_protection')`);
