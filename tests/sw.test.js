@@ -163,11 +163,11 @@ function makeEnv(opts) {
     check('S9 повторный запрос техники — из хранилища, без сети', r.ok && env.log.length === 0);
     // обычное обновление: старый кэш каркаса удаляется, хранилище техники того же номера — остаётся; старое хранилище техники — удаляется
     env = makeEnv({ offline: true });
-    env.store.set('solo-leveling-app-v8-2-34', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
+    env.store.set('solo-leveling-app-v8-2-35', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
     env.store.set('solo-leveling-tech-t0', new Map([[BASE + 'tech/pose.js', new Response('old-tech')]]));
     env.store.set(TECH, new Map(TFILES.map(u => [new URL(u, BASE).href, new Response('cur:' + u)])));
     await env.fire('activate').all();
-    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v8-2-34') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
+    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v8-2-35') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
     r = await env.get('./tech/model.js').responded;
     check('S9 сразу после обновления, без сети: техника открывается из хранилища', r.ok && (await r.text()) === 'cur:./tech/model.js');
     // фоновая докачка — в хранилище техники, мимо HTTP-кэша, недостающие только
@@ -176,6 +176,27 @@ function makeEnv(opts) {
     await env.nav().all(); await sleep(30);
     const tl = env.log.filter(l => l.url.includes('/tech/'));
     check('S9 фоновая докачка техники: 5 недостающих файлов, в хранилище техники, мимо HTTP-кэша', tl.length === TFILES.length - 1 && tl.every(l => l.cacheMode === 'reload') && env.store.get(TECH).size === TFILES.length, tl.map(l => l.url.replace(BASE, '') + ':' + l.cacheMode).join(', '));
+  }
+  // S10 (v9.0.0): хранилище экипировки EQUIP_CACHE — своё, обычное обновление и техника его не трогают; отпечатки файлов — tests/equip-files.json.
+  { const EV = code.match(/EQUIP_VERSION = '([^']+)'/)[1], EQ = 'solo-leveling-equip-' + EV, crypto = require('crypto');
+    const EFILES = vm.runInNewContext('(' + code.match(/const EQUIP_FILES = (\[[\s\S]*?\]);/)[1] + ')');
+    const now = Object.fromEntries(EFILES.map(u => { const f = u.replace('./equip/', ''); return [f, crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, '..', 'equip', f))).digest('hex')]; }));
+    if (process.argv.includes('--equip-fp')) console.log(JSON.stringify(now, null, 2));
+    const FP = JSON.parse(fs.readFileSync(path.join(__dirname, 'equip-files.json'), 'utf-8'));
+    const changed = Object.keys(now).filter(f => FP.files[f] !== now[f]), all = fs.readdirSync(path.join(__dirname, '..', 'equip')).sort().join();
+    check('S10 отпечатки экипировки: номер и файлы совпадают с tests/equip-files.json, в списке — все файлы папки', FP.version === EV && !changed.length && all === Object.keys(now).sort().join(),
+      FP.version !== EV ? `EQUIP_VERSION ${EV}, в equip-files.json ${FP.version}` : 'изменены: ' + changed.join(', ') + ' — подними EQUIP_VERSION и обнови tests/equip-files.json');
+    env = makeEnv({}); env.log.length = 0;
+    let r = await env.get('./equip/scene.js').responded;
+    check('S10 файл экипировки — в своём хранилище, мимо HTTP-кэша', r.ok && env.store.get(EQ)?.has(BASE + 'equip/scene.js') && env.log[0]?.cacheMode === 'reload');
+    env = makeEnv({ offline: true });
+    env.store.set('solo-leveling-equip-e0', new Map([[BASE + 'equip/scene.js', new Response('old')]])); env.store.set(EQ, new Map(EFILES.map(u => [new URL(u, BASE).href, new Response('cur:' + u)])));
+    await env.fire('activate').all(); r = await env.get('./equip/armor.js').responded;
+    check('S10 обновление без сети: хранилище того же номера осталось и открывается, старое удалено', env.store.has(EQ) && !env.store.has('solo-leveling-equip-e0') && (await r.text()) === 'cur:./equip/armor.js');
+    env = makeEnv({ delay: u => u.includes('/items') ? 1 : 0 }); env.store.set(EQ, new Map([[BASE + 'equip/armor.js', new Response('have')]]));
+    await env.nav().all(); await sleep(30);
+    const l = env.log.filter(x => x.url.includes('/equip/')), last = env.log.map(x => x.url).lastIndexOf(env.log.filter(x => x.url.includes('/items-s/')).pop().url), first = env.log.findIndex(x => x.url.includes('/equip/'));
+    check('S10 фоновая докачка: 4 недостающих файла, после иконок, мимо HTTP-кэша', l.length === EFILES.length - 1 && l.every(x => x.cacheMode === 'reload') && env.store.get(EQ).size === EFILES.length && first > last);
   }
   // S7: провал каркаса — install падает (старый воркер остаётся, повтор при следующей проверке)
   env = makeEnv({ missing: ['./manifest.json'] });

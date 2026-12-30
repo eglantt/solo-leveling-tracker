@@ -1,7 +1,7 @@
 // ============================================================================
 // Service Worker — SLDT
 //
-// Три кэша (два — с v6.5.32, третий — с v8.2.26):
+// Четыре кэша (два — с v6.5.32, третий — с v8.2.26, четвёртый — с v9.0.0):
 //  • APP_CACHE    — каркас: страница, манифест, иконки приложения. Версия
 //                   CACHE_VERSION бампается на КАЖДОМ релизе.
 //  • ASSETS_CACHE — иконки предметов и шрифты (~14 МБ). Версия ASSETS_VERSION
@@ -10,6 +10,8 @@
 //                   кэш не трогает.
 //  • TECH_CACHE   — техника выполнения, tech/ (≈1,5 МБ; с v8.2.26). Версия
 //                   TECH_VERSION бампается ТОЛЬКО когда меняется файл техники.
+//  • EQUIP_CACHE  — экипировка, equip/ (≈4,6 МБ; с v9.0.0). Версия
+//                   EQUIP_VERSION бампается ТОЛЬКО когда меняется её файл.
 //
 // Установка качает только каркас (несколько файлов, мимо HTTP-кэша) — новый
 // воркер встаёт за секунды. Страница (навигация) — network-first с таймаутом:
@@ -18,7 +20,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v8-2-35';
+const CACHE_VERSION = 'v9-0-0';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -28,6 +30,10 @@ const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
 // (проверка S9 упадёт, если забыть).
 const TECH_VERSION = 't8';
 const TECH_CACHE = `solo-leveling-tech-${TECH_VERSION}`;
+// v9.0.0: фигура экипировки — своё хранилище и свой номер; правило то же: изменил файл equip/ — подними EQUIP_VERSION
+// и обнови отпечатки в tests/equip-files.json (node tests/sw.test.js --equip-fp).
+const EQUIP_VERSION = 'e1';
+const EQUIP_CACHE = `solo-leveling-equip-${EQUIP_VERSION}`;
 const NAV_TIMEOUT_MS = 3500;
 
 // Замена отдельных иконок (с v8.2.2; журнал — с v8.2.3): файл заменяется под тем же именем, а воркер
@@ -182,6 +188,13 @@ const ASSET_FILES = [
   './icons/items/mag_seal_contract.png',
   './icons/items/mag_seal_freeze.png',
   './icons/items/ice_layer_freeze.png',
+  './icons/items/armor_pauldrons.png',
+  './icons/items/armor_greaves.png',
+  './icons/items/armor_bracers.png',
+  './icons/items/armor_breastplate.png',
+  './icons/items/armor_helmet.png',
+  './icons/items/sword_shadow.png',
+  './icons/items/armor_full.png',
   // v7.1.8: маленькие копии 128×128 для списков и панели эффектов (имена — как у оригиналов)
   './icons/items-s/amulet_continuity.png',
   './icons/items-s/amulet_will.png',
@@ -258,6 +271,13 @@ const ASSET_FILES = [
   './icons/items-s/title_unbreakable.png',
   './icons/items-s/title_unyielding.png',
   './icons/items-s/title_wanderer.png',
+  './icons/items-s/armor_pauldrons.png',
+  './icons/items-s/armor_greaves.png',
+  './icons/items-s/armor_bracers.png',
+  './icons/items-s/armor_breastplate.png',
+  './icons/items-s/armor_helmet.png',
+  './icons/items-s/sword_shadow.png',
+  './icons/items-s/armor_full.png',
   './fonts/orbitron-latin-500-normal.woff2',
   './fonts/orbitron-latin-700-normal.woff2',
   './fonts/roboto-mono-latin-400-normal.woff2',
@@ -280,12 +300,25 @@ const TECH_FILES = [
   './tech/tech.js'
 ];
 
+// v9.0.0: окно «Экипировка» — доспех, меч, привязка, звуки, сцена. Докачиваются в фоне последними, один раз.
+const EQUIP_FILES = [
+  './equip/armor.js',
+  './equip/sword.js',
+  './equip/rig.js',
+  './equip/sound.js',
+  './equip/scene.js'
+];
+
 function isAssetPath(pathname) {
   return pathname.includes('/icons/items/') || pathname.includes('/icons/items-s/') || pathname.includes('/fonts/');   // v7.1.8: + маленькие копии
 }
 
 function isTechPath(pathname) {
   return pathname.includes('/tech/');
+}
+
+function isEquipPath(pathname) {
+  return pathname.includes('/equip/');
 }
 
 function isCacheable(response) {
@@ -307,7 +340,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== APP_CACHE && key !== ASSETS_CACHE && key !== TECH_CACHE)
+          .filter((key) => key !== APP_CACHE && key !== ASSETS_CACHE && key !== TECH_CACHE && key !== EQUIP_CACHE)
           .map((key) => caches.delete(key))
       )
     ).then(refreshAssetsOnce).then(() => self.clients.claim())
@@ -338,8 +371,8 @@ async function cacheFirst(request, cacheName) {
   const cached = await cache.match(request);
   if (cached) return cached;
   try {
-    // файлы техники — мимо HTTP-кэша браузера: в новое хранилище не должна лечь прежняя копия
-    const response = await fetch(cacheName === TECH_CACHE ? new Request(request, { cache: 'reload' }) : assetRequest(request));
+    // файлы техники и экипировки — мимо HTTP-кэша браузера: в новое хранилище не должна лечь прежняя копия
+    const response = await fetch(cacheName === TECH_CACHE || cacheName === EQUIP_CACHE ? new Request(request, { cache: 'reload' }) : assetRequest(request));
     if (isCacheable(response)) cache.put(request, response.clone());
     return response;
   } catch (err) {
@@ -408,6 +441,14 @@ function prefetchAssetsOnce() {
         if (isCacheable(response)) await cache.put(url, response);
       } catch (err) { /* следующая попытка — при следующем запуске воркера */ }
     }
+    const equip = await caches.open(EQUIP_CACHE);
+    for (const url of EQUIP_FILES) {
+      try {
+        if (await equip.match(url)) continue;
+        const response = await fetch(new Request(url, { cache: 'reload' }));
+        if (isCacheable(response)) await equip.put(url, response);
+      } catch (err) { /* следующая попытка — при следующем запуске воркера */ }
+    }
   })();
 }
 
@@ -422,5 +463,5 @@ self.addEventListener('fetch', (event) => {
     event.waitUntil(prefetchAssetsOnce());
     return;
   }
-  event.respondWith(cacheFirst(request, isAssetPath(url.pathname) ? ASSETS_CACHE : isTechPath(url.pathname) ? TECH_CACHE : APP_CACHE));
+  event.respondWith(cacheFirst(request, isAssetPath(url.pathname) ? ASSETS_CACHE : isTechPath(url.pathname) ? TECH_CACHE : isEquipPath(url.pathname) ? EQUIP_CACHE : APP_CACHE));
 });

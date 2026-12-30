@@ -1,0 +1,11 @@
+{
+  "version": "e1",
+  "note": "Отпечатки файлов экипировки (SHA-256) для EQUIP_VERSION. Изменил файл equip/ — подними EQUIP_VERSION в sw.js и обнови этот файл (node tests/sw.test.js --equip-fp печатает новые).",
+  "files": {
+    "armor.js": "c1265738896297adf8ae9451d1715853d70df7d68fa985c58c8878621e2670dd",
+    "sword.js": "f226a48e82806872c7c7b0876967fbed27023cc553746dc5781318e42af28d5b",
+    "rig.js": "06def0a096a4005253e17cfc6055135487dc3ba91e376b6d0be05a629c08e8e4",
+    "sound.js": "2718b8fa21e5e7883eb22c5aeb71de08c228d5a8edc4d352eb1ccd400f13ee85",
+    "scene.js": "a69208e8992a110ae761b1c9ef2cebff0f3402e32d0060e2efdb7884aa159940"
+  }
+}
