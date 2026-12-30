@@ -823,7 +823,7 @@ const w = boot(); const D = w.document; await tick();
   const RULES = [P + ' .item-card .item-icon { width: 58px; height: 58px; box-sizing: border-box; border-radius: 8px; ' + FR + ' }',
     P + ' .eq-opt img { width: 42px; height: 42px; padding: 6px; box-sizing: border-box; border-radius: 6px; ' + FR + ' }',
     P + ' .item-preview-box img { width: 180px; height: 180px; padding: 8px; box-sizing: border-box; border-radius: 10px; ' + FR + ' }',
-    P + ' .eq-big { width: 104px; height: 104px; padding: 11px; box-sizing: border-box; border-radius: 10px; ' + FR + ' margin-bottom: 12px; }'];
+    P + ' .eq-big { width: 180px; height: 180px; padding: 8px; box-sizing: border-box; border-radius: 10px; ' + FR + ' margin-bottom: 12px; }'];
   const iOld = css.indexOf(P + ' .item-card .item-icon { grid-column: 1;');
   const cssOk = RULES.every(r => css.indexOf(r) > iOld && iOld > 0 && css.indexOf(r, css.indexOf(r) + 1) < 0);
   E(x, "data.consumables = { crystal_clarity: 1 }; data.boxes = {}; data.level = 60; data.inventory = ['crystal_speed', 'amulet_will', 'seal_growth']; data.equippedArtifacts = ['seal_growth']");
@@ -843,10 +843,10 @@ const w = boot(); const D = w.document; await tick();
     return o; };
   const cl = await probe('classic'), sy = await probe('system');
   const eq = (a, w, r) => !!a && a[0] === w && a[1] === 'solid' && a[2] === r;
-  check('T117 (v7.4.7) «Классика»: рамки со скруглением — списки (Магазин, Инвентарь, каталог Длани) 58 px / 8, «Выберите артефакт» 42 / 6 (и у копии при закрытии), превью 180 / 10, окно артефакта 104 / 10; Реестр — без рамки; в «Системе» прежние квадратные 58 / 34 / 96',
+  check('T117 (v7.4.7) «Классика»: рамки со скруглением — списки (Магазин, Инвентарь, каталог Длани) 58 px / 8, «Выберите артефакт» 42 / 6 (и у копии при закрытии), превью 180 / 10, окно артефакта 180 / 10 (с v9.0.1); Реестр — без рамки; в «Системе» прежние квадратные 58 / 34 / 180',
     cssOk && eq(cl.shop, '58px', '8px') && eq(cl.inv, '58px', '8px') && eq(cl.cat, '58px', '8px') && eq(cl.opt, '42px', '6px') && eq(cl.optGhost, '42px', '6px')
-    && eq(cl.prev, '180px', '10px') && eq(cl.big, '104px', '10px') && cl.lb && cl.lb[1] !== 'solid'
-    && sy.shop[0] === '58px' && sy.opt[0] === '34px' && sy.big[0] === '96px' && sy.shop[2] !== '8px', JSON.stringify({ cssOk, cl, sy })); }
+    && eq(cl.prev, '180px', '10px') && eq(cl.big, '180px', '10px') && cl.lb && cl.lb[1] !== 'solid'
+    && sy.shop[0] === '58px' && sy.opt[0] === '34px' && sy.big[0] === '180px' && sy.shop[2] !== '8px', JSON.stringify({ cssOk, cl, sy })); }
 
 { const x = boot(); const XD = x.document; await tick(); const cs = el => x.getComputedStyle(el);
   const css = XD.querySelectorAll('style')[0].textContent;

@@ -36,7 +36,7 @@ const IDS = "['pushups','squats','pullups','press','steps']";
 
 (async () => {
   { const w = boot(), $ = id => w.document.getElementById(id);
-    check('EQ0 версия 9.0.0', E(w, 'APP_VERSION') === '9.0.0');
+    check('EQ0 версия 9.0.1', E(w, 'APP_VERSION') === '9.0.1');
     // --- данные ---
     eq('EQ1 чистка данных: мусор, повторы, надетое без полученного — убраны; порядок — по рангам', E(w, "gearClean({have:['sword_shadow','x','armor_greaves','armor_greaves'],on:['armor_helmet','sword_shadow'],v:7})"), { have: ['armor_greaves', 'sword_shadow'], on: ['sword_shadow'], v: 0 });
     eq('EQ1a пусто и кривое — без ошибки', E(w, "[null,5,'a',[],{have:3}].map(x=>JSON.stringify(gearClean(x))).join('|')"), Array(5).fill('{"have":[],"on":[],"v":0}').join('|'));
@@ -88,10 +88,18 @@ const IDS = "['pushups','squats','pullups','press','steps']";
       eq('EQ9d окно предмета', E(w, "itemPreviewText('armor_greaves')"), 'Ранг: D\nТип: Доспех\nПрименение: Экипировка Игрока\nЭффект: Когда надеты: опыт за приседания и бег увеличен на 5%, потери от штрафа снижены на 3%. При повышении уровня начисляется дополнительное очко характеристик.');
       eq('EQ9e меч', E(w, "itemPreviewText('sword_shadow')"), 'Ранг: S\nТип: Оружие\nПрименение: Экипировка Игрока\nЭффект: Когда в руке Игрока: опыт за силовые упражнения увеличен на 10%, при полном Доспехе Монарха Теней — на 15%.');
       eq('EQ9f шлем и кираса', E(w, "[gearEffect('armor_helmet'),gearEffect('armor_breastplate')]").map(t => t.split(',')[0]), ['Когда надет: весь получаемый опыт увеличен на 3%', 'Когда надета: опыт за пресс увеличен на 5%']);
+      const SI = (on, s) => { set(w, ALL, on); return E(w, "(()=>{showItemPreview('armor_full', GEAR_SET); const g=document.getElementById('itemPreviewGlow'), i=document.getElementById('itemPreviewImg'); const r=[document.getElementById('itemPreviewName').textContent, document.getElementById('itemPreviewMeta').textContent, !!g && g.style.display==='block' && g.className==='gear-dim' && /armor_full/.test(g.src) && /^data:/.test(i.src), /armor_full/.test(i.src)]; return r;})()"); };
+      eq('EQ17 описание неполного доспеха — только то, что действует; картинка тусклая', SI("['armor_pauldrons','armor_greaves','armor_bracers']"), ['Доспех Монарха Теней', 'Надето элементов: 3 из 5.\nОпыт за отжимания, приседания, бег и подтягивания увеличен на 5%. Потери от штрафа снижены на 9%. Очков характеристик при повышении уровня: +3.', true, false]);
+      eq('EQ17a ничего не надето', SI('[]').slice(0, 2), ['Доспех Монарха Теней', 'Ни один элемент доспеха не надет.']);
+      const fs5 = SI(ALL); check('EQ17b полный — текст комплекта, обычная картинка', fs5[0] === 'Доспех Монарха Теней' && /^Полный комплект:/.test(fs5[1]) && !fs5[2] && fs5[3], JSON.stringify(fs5));
+      SI('[]'); E(w, "showItemPreview('sword_shadow','Теневой меч')"); check('EQ17c следующий предмет — без тусклой копии', w.document.getElementById('itemPreviewGlow').style.display === 'none' && /sword_shadow/.test(w.document.getElementById('itemPreviewImg').src));
+      E(w, "document.getElementById('itemPreviewOverlay').style.display='none'"); set(w, ALL, ALL);
       eq('EQ9g описание комплекта', E(w, "itemPreviewText('armor_full')"), 'Полный комплект: опыт за все упражнения увеличен на 12%. Потери от штрафа снижены на 20%. Второй штраф подряд не тяжелее первого. При повышении уровня начисляется 5 дополнительных очков характеристик.');
       const FX = (h, s) => { set(w, h, h); return E(w, `(()=>{data.activeScroll=${s ? "'renunciation'" : 'null'}; const r=getActiveEffects().filter(e=>e.isGear).map(e=>[e.name,e.text,!!e.gearGlow,!!e.isSuppressed]); data.activeScroll=null; return r;})()`); };
       eq('EQ10 эффекты: 3 из 5', FX("['armor_pauldrons','armor_greaves','armor_bracers']"), [['Доспех Монарха Теней, 3 из 5', 'Опыт за отжимания, приседания, бег и подтягивания увеличен на 5%. Потери от штрафа снижены на 9%. Очков характеристик при повышении уровня: +3.', false, false]]);
       eq('EQ10a 5 из 5 и меч: светятся оба', FX(ALL.replace(']', ",'sword_shadow']")), [['Доспех Монарха Теней, 5 из 5', 'Опыт за все упражнения увеличен на 12%. Потери от штрафа снижены на 20%. Второй штраф подряд не тяжелее первого. Очков характеристик при повышении уровня: +5.', true, false], ['Теневой меч', 'Опыт за силовые упражнения увеличен на 15%. Резонанс с Доспехом Монарха Теней.', true, false]]);
+      const pc = on => { set(w, ALL, on); E(w, "window.__activeEffectsSignature=''; render()"); return w.document.querySelectorAll('#effectsRow .gear-part').length; };
+      eq('EQ10d тусклый — только неполный доспех', [pc("['armor_helmet']"), pc(ALL)], [1, 0]);
       const sp = FX("['armor_helmet','sword_shadow']", 1); check('EQ10b Отречение: оба подавлены, без свечения; меч без резонанса — 10%', sp.length === 2 && sp.every(x => x[3] && !x[2] && /\(подавлен\)/.test(x[0])) && /10%\./.test(sp[1][1]), JSON.stringify(sp));
       set(w, ALL, ALL); E(w, 'render()'); const s1 = E(w, 'window.__activeEffectsSignature'); set(w, ALL.replace(']', ",'sword_shadow']"), ALL.replace(']', ",'sword_shadow']")); E(w, 'render()');
       check('EQ10c панель: две фиолетовые точки, перерисовалась', w.document.querySelectorAll('#effectsRow .eff-dot.gr').length === 2 && w.document.querySelectorAll('#effectsRow .gear-glow').length === 2 && s1 !== E(w, 'window.__activeEffectsSignature')); }
