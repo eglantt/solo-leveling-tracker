@@ -22,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-2-8';
+const CACHE_VERSION = 'v9-2-9';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -157,6 +157,23 @@ const ASSET_REFRESHES = [
     './icons/items-s/rune_burden_release.png',
     './icons/items-s/rune_growth_charged.png',
     './icons/items-s/rune_limit_charged.png'
+  ] },
+  // v9.2.9: три кристалла, оба предмета Предела, два титула
+  { id: 'v9-2-9', files: [
+    './icons/items/crystal_clarity.png',
+    './icons/items/crystal_restoration.png',
+    './icons/items/crystal_impulse.png',
+    './icons/items/shard_limit.png',
+    './icons/items/shard_limit_double.png',
+    './icons/items/title_limitbreaker.png',
+    './icons/items/title_limit_conqueror.png',
+    './icons/items-s/crystal_clarity.png',
+    './icons/items-s/crystal_restoration.png',
+    './icons/items-s/crystal_impulse.png',
+    './icons/items-s/shard_limit.png',
+    './icons/items-s/shard_limit_double.png',
+    './icons/items-s/title_limitbreaker.png',
+    './icons/items-s/title_limit_conqueror.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);

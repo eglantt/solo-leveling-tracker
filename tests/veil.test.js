@@ -264,7 +264,7 @@ for (const [id, [nm, gen]] of Object.entries(HOLD)) {
 { const w = fresh('data.consumables.bone_bead = 1;'); complete(w); use(w, 'potion_growth'); useB(w); reset(w);
   check('H эффект, использованный в день перед Пеленой, сгорает на своём сбросе', E(w, 'data.activeScroll') === 'veil' && E(w, 'data.expBoostToday') === 0); }
 // --- расходники предела ---
-for (const [id, acc] of [['shard_limit', 'Осколок Предела'], ['shard_limit_double', 'Осколок Преодоления Предела'], ['rune_limit_charged', 'Руну Преодоления Предела']]) {
+for (const [id, acc] of [['shard_limit', 'Осколок Предела'], ['shard_limit_double', 'Сердце Предела'], ['rune_limit_charged', 'Руну Преодоления Предела']]) {
   const w = await intoVeil(); const u = use(w, id);
   check(`H ${id}: во время Пелены — отказ, не тратится`, !u.spent && u.notice === `Использовать ${acc} невозможно, пока действует эффект «Пелена покоя».`, u.notice);
   E(w, 'liftVeil()'); await sleep(4800); E(w, `data.consumables.${id} = 0`); complete(w); const u2 = use(w, id);

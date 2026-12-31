@@ -215,7 +215,7 @@ for (const id of ['shard_limit','shard_limit_double','rune_limit_charged']) {
   w = fresh(); complete(w); const u = use(w,id);
   check(`G ${id}: после выполнения — без предупреждения, хвост в уведомлении`, warn(w,id) === '' && u.notice.endsWith(' Неиспользованные попытки исчезнут с началом нового цикла.'), u.notice);
   w = fresh(`data.activeScroll='freeze'; data.freezeEndTimestamp = Date.now() + 3 * 86400000;`); const uf = use(w,id);
-  const acc = { shard_limit: 'Осколок Предела', shard_limit_double: 'Осколок Преодоления Предела', rune_limit_charged: 'Руну Преодоления Предела' }[id];
+  const acc = { shard_limit: 'Осколок Предела', shard_limit_double: 'Сердце Предела', rune_limit_charged: 'Руну Преодоления Предела' }[id];
   check(`G ${id}: (v6.10.6) во время Заморозки — без предупреждения, отказ, предмет не тратится`, warn(w,id) === '' && !uf.spent && uf.notice === `Использовать ${acc} невозможно, пока действует эффект Свитка Заморозки.`, uf.notice);
 }
 
@@ -433,10 +433,13 @@ const CQ = 'Свиток вступит в силу со следующим ци
 // ===== K. v6.8.3: переименование рун и осколка, пометка Летописи =====
 { const w = fresh();
   const nm = id => E(w, `getConsumableInfo('${id}').name`);
-  const R = { rune_protection_charged:'Руна Надёжной Защиты', rune_growth_charged:'Руна Роста', rune_restoration_charged:'Руна Восстановления', rune_limit_charged:'Руна Преодоления Предела', shard_limit_double:'Осколок Преодоления Предела',
+  const R = { rune_protection_charged:'Руна Надёжной Защиты', rune_growth_charged:'Руна Роста', rune_restoration_charged:'Руна Восстановления', rune_limit_charged:'Руна Преодоления Предела', shard_limit_double:'Сердце Предела',
               rune_protection:'Руна Защиты', rune_protection_absolute:'Руна Абсолютной Защиты', shard_limit:'Осколок Предела' };
   const badN = Object.entries(R).filter(([id, n]) => nm(id) !== n).map(([id]) => id + '=' + nm(id));
   check('K1 новые названия пяти предметов, прежние — у трёх', badN.length === 0, badN.join(', '));
+  check('K1b (v9.2.9) уведомление — «Сердце Предела использовано. …»; свечение трёх кристаллов — в их цвет, 70%',
+    E(w, "namedUseNotice('shard_limit_double', 'Сердце использовано. +2 использования Преодоления предела сегодня.')") === 'Сердце Предела использовано. +2 использования Преодоления предела сегодня.'
+    && E(w, "['crystal_clarity','crystal_restoration','crystal_impulse'].map(i => GLOW_ITEMS[i]).join()") === '#1fd6aeb3,#ff6a24b3,#6a7cffb3' && !html.includes('Осколок Преодоления'));
   check('K2 родительный падеж', E(w, "ITEM_GENITIVE.rune_protection_charged") === 'Руны Надёжной Защиты' && E(w, "ITEM_GENITIVE.rune_growth_charged") === 'Руны Роста');
   const code = html.slice(html.indexOf('<script>')).split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
   check('K3 в текстах не осталось «(усиленная)», «(усиленной)», «Двойного Предела»', !/\(усиленн|Двойного Предела/.test(code));
