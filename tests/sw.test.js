@@ -110,9 +110,10 @@ function makeEnv(opts) {
     const A = u => new URL(u, BASE).href;
     const both = (r, n) => r.files.includes(`./icons/items/${n}.png`) && r.files.includes(`./icons/items-s/${n}.png`);
     const others = ['./icons/items/rune_protection.png', './icons/items-s/rune_protection.png', './fonts/orbitron-latin-500-normal.woff2'];
-    check('S8 журнал замен: 8.2.2 — три руны, 8.2.3 — Руна Исправления и Сфера Роста, 8.2.4 — две шкатулки, 8.2.5 — снова Руна Абсолютной Защиты и Сфера Роста, 8.2.6 — Руна Искупления, 8.2.9 — иконка титула «Целеустремлённый», 8.2.17 — иконка «Преодоление предела», 8.2.35 — пять артефактов, 9.1.1 — две печати; у каждой большая и маленькая; все файлы существуют',
-      LOG.map(r => r.id).join() === 'v8-2-2,v8-2-3,v8-2-4,v8-2-5,v8-2-6,v8-2-9,v8-2-17,v8-2-35,v9-1-1'
+    check('S8 журнал замен: 8.2.2 — три руны, 8.2.3 — Руна Исправления и Сфера Роста, 8.2.4 — две шкатулки, 8.2.5 — снова Руна Абсолютной Защиты и Сфера Роста, 8.2.6 — Руна Искупления, 8.2.9 — иконка титула «Целеустремлённый», 8.2.17 — иконка «Преодоление предела», 8.2.35 — пять артефактов, 9.1.1 — две печати, 9.2.0 — картинка Бремени и значки печатей (большие картинки печатей убраны); у каждой большая и маленькая; все файлы существуют',
+      LOG.map(r => r.id).join() === 'v8-2-2,v8-2-3,v8-2-4,v8-2-5,v8-2-6,v8-2-9,v8-2-17,v8-2-35,v9-1-1,v9-2-0'
       && ['seal_limit', 'seal_growth'].every(n => both(LOG[8], n)) && LOG[8].files.length === 4
+      && both(LOG[9], 'effect_anomaly_burden') && LOG[9].files.length === 7 && LOG[9].gone.length === 5 && LOG[9].gone.every(u => !fs.existsSync(path.join(__dirname, '..', u)) && !code.includes("\n  '" + u + "',"))
       && ['rune_protection_absolute', 'rune_burden_release', 'rune_return'].every(n => both(LOG[0], n)) && LOG[0].files.length === 6
       && ['rune_correction', 'sphere_growth'].every(n => both(LOG[1], n)) && LOG[1].files.length === 4
       && ['box_onyx', 'box_dark_quartz'].every(n => both(LOG[2], n)) && LOG[2].files.length === 4
@@ -121,9 +122,9 @@ function makeEnv(opts) {
       && both(LOG[5], 'title_determined') && LOG[5].files.length === 2
       && both(LOG[6], 'effect_limit_break') && LOG[6].files.length === 2
       && ['amulet_will', 'amulet_continuity', 'crystal_speed', 'crystal_insight', 'crystal_shadow'].every(n => both(LOG[7], n)) && LOG[7].files.length === 10
-      && ALL.length === 34 && ALL.every(u => fs.existsSync(path.join(__dirname, '..', u))), JSON.stringify(LOG));
+      && ALL.length === 41 && ALL.every(u => fs.existsSync(path.join(__dirname, '..', u))), JSON.stringify(LOG));
     // обновление с каждой прежней версии: отметки сделанных записей уже есть — удаляются только файлы остальных
-    for (const [from, done] of [['8.2.1', 0], ['8.2.2', 1], ['8.2.3', 2], ['8.2.4', 3], ['8.2.5', 4], ['8.2.8', 5], ['8.2.16', 6], ['8.2.34', 7], ['9.1.0', 8]]) {
+    for (const [from, done] of [['8.2.1', 0], ['8.2.2', 1], ['8.2.3', 2], ['8.2.4', 3], ['8.2.5', 4], ['8.2.8', 5], ['8.2.16', 6], ['8.2.34', 7], ['9.1.0', 8], ['9.1.2', 9]]) {
       env = makeEnv({});
       const a = new Map(); for (const u of [...ALL, ...others]) a.set(A(u), new Response('old'));
       LOG.slice(0, done).forEach(r => a.set(A('./__asset-refresh/' + r.id), new Response('1')));
@@ -164,11 +165,11 @@ function makeEnv(opts) {
     check('S9 повторный запрос техники — из хранилища, без сети', r.ok && env.log.length === 0);
     // обычное обновление: старый кэш каркаса удаляется, хранилище техники того же номера — остаётся; старое хранилище техники — удаляется
     env = makeEnv({ offline: true });
-    env.store.set('solo-leveling-app-v9-1-1', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
+    env.store.set('solo-leveling-app-v9-1-2', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
     env.store.set('solo-leveling-tech-t0', new Map([[BASE + 'tech/pose.js', new Response('old-tech')]]));
     env.store.set(TECH, new Map(TFILES.map(u => [new URL(u, BASE).href, new Response('cur:' + u)])));
     await env.fire('activate').all();
-    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v9-1-1') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
+    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v9-1-2') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
     r = await env.get('./tech/model.js').responded;
     check('S9 сразу после обновления, без сети: техника открывается из хранилища', r.ok && (await r.text()) === 'cur:./tech/model.js');
     // фоновая докачка — в хранилище техники, мимо HTTP-кэша, недостающие только
@@ -198,6 +199,27 @@ function makeEnv(opts) {
     await env.nav().all(); await sleep(30);
     const l = env.log.filter(x => x.url.includes('/equip/')), last = env.log.map(x => x.url).lastIndexOf(env.log.filter(x => x.url.includes('/items-s/')).pop().url), first = env.log.findIndex(x => x.url.includes('/equip/'));
     check('S10 фоновая докачка: 4 недостающих файла, после иконок, мимо HTTP-кэша', l.length === EFILES.length - 1 && l.every(x => x.cacheMode === 'reload') && env.store.get(EQ).size === EFILES.length && first > last);
+  }
+  // S11 (v9.2.0): хранилище печатей SEALS_CACHE — своё, обычное обновление и техника его не трогают; отпечатки файлов — tests/seals-files.json.
+  { const EV = code.match(/SEALS_VERSION = '([^']+)'/)[1], EQ = 'solo-leveling-seals-' + EV, crypto = require('crypto');
+    const EFILES = vm.runInNewContext('(' + code.match(/const SEALS_FILES = (\[[\s\S]*?\]);/)[1] + ')');
+    const now = Object.fromEntries(EFILES.map(u => { const f = u.replace('./seals/', ''); return [f, crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, '..', 'seals', f))).digest('hex')]; }));
+    if (process.argv.includes('--seals-fp')) console.log(JSON.stringify(now, null, 2));
+    const FP = JSON.parse(fs.readFileSync(path.join(__dirname, 'seals-files.json'), 'utf-8'));
+    const changed = Object.keys(now).filter(f => FP.files[f] !== now[f]), all = fs.readdirSync(path.join(__dirname, '..', 'seals')).sort().join();
+    check('S11 отпечатки печатей: номер и файлы совпадают с tests/seals-files.json, в списке — все файлы папки', FP.version === EV && !changed.length && all === Object.keys(now).sort().join(),
+      FP.version !== EV ? `SEALS_VERSION ${EV}, в seals-files.json ${FP.version}` : 'изменены: ' + changed.join(', ') + ' — подними SEALS_VERSION и обнови tests/seals-files.json');
+    env = makeEnv({}); env.log.length = 0;
+    let r = await env.get('./seals/seal.js').responded;
+    check('S11 файл печатей — в своём хранилище, мимо HTTP-кэша', r.ok && env.store.get(EQ)?.has(BASE + 'seals/seal.js') && env.log[0]?.cacheMode === 'reload');
+    env = makeEnv({ offline: true });
+    env.store.set('solo-leveling-seals-s0', new Map([[BASE + 'seals/seal.js', new Response('old')]])); env.store.set(EQ, new Map(EFILES.map(u => [new URL(u, BASE).href, new Response('cur:' + u)])));
+    await env.fire('activate').all(); r = await env.get('./seals/contract.js').responded;
+    check('S11 обновление без сети: хранилище того же номера осталось и открывается, старое удалено', env.store.has(EQ) && !env.store.has('solo-leveling-seals-s0') && (await r.text()) === 'cur:./seals/contract.js');
+    env = makeEnv({ delay: u => u.includes('/items') ? 1 : 0 }); env.store.set(EQ, new Map([[BASE + 'seals/contract.js', new Response('have')]]));
+    await env.nav().all(); await sleep(30);
+    const l = env.log.filter(x => x.url.includes('/seals/')), last = env.log.map(x => x.url).lastIndexOf(env.log.filter(x => x.url.includes('/items-s/')).pop().url), first = env.log.findIndex(x => x.url.includes('/seals/'));
+    check('S11 фоновая докачка: 7 недостающих файлов, после иконок, мимо HTTP-кэша', l.length === EFILES.length - 1 && l.every(x => x.cacheMode === 'reload') && env.store.get(EQ).size === EFILES.length && first > last);
   }
   // S7: провал каркаса — install падает (старый воркер остаётся, повтор при следующей проверке)
   env = makeEnv({ missing: ['./manifest.json'] });

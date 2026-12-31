@@ -1,0 +1,14 @@
+{
+  "version": "s1",
+  "note": "Отпечатки файлов печатей (SHA-256) для SEALS_VERSION. Изменил файл seals/ — подними SEALS_VERSION в sw.js и обнови этот файл (node tests/sw.test.js --seals-fp печатает новые).",
+  "files": {
+    "seal.js": "014781f61e3bdf9cdc8700974663c9f026d8682b6527bd20f720a1b048e0269b",
+    "layers.js": "b1bf6c5a3059e29af448bcbe1919f68e8ccc1a7412084686de06cd1ebd33a297",
+    "sound.js": "281217633017134f68d77519c0a5fce83846634bf615f6c24e0dabeb04ee1b2a",
+    "contract.js": "330f6853fe2415c34e6e559f2c3b05d886a8b453e5059fcfdcb2f366d3d80b9e",
+    "focus.js": "ced4e5e85ef9d69c51b266142ecc69f6c3ebb238b14146208e4ef9d975b33e08",
+    "transfer.js": "2f336570168f2490508b3fbb9f1ebbc4546c509733e1618c38f652f0ce6bc0ca",
+    "renunciation.js": "881810116c2afff66d4644e621429e723e89dbbea5aaf583b4bf3931c7e4b51a",
+    "freeze.js": "5e7507f832d9a95f663bd885b5aaa6c741a9253e6abf17e7df7eca48d9379595"
+  }
+}

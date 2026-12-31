@@ -1,7 +1,7 @@
 // ============================================================================
 // Service Worker — SLDT
 //
-// Четыре кэша (два — с v6.5.32, третий — с v8.2.26, четвёртый — с v9.0.0):
+// Пять кэшей (два — с v6.5.32, третий — с v8.2.26, четвёртый — с v9.0.0, пятый — с v9.2.0):
 //  • APP_CACHE    — каркас: страница, манифест, иконки приложения. Версия
 //                   CACHE_VERSION бампается на КАЖДОМ релизе.
 //  • ASSETS_CACHE — иконки предметов и шрифты (~14 МБ). Версия ASSETS_VERSION
@@ -12,6 +12,8 @@
 //                   TECH_VERSION бампается ТОЛЬКО когда меняется файл техники.
 //  • EQUIP_CACHE  — экипировка, equip/ (≈4,6 МБ; с v9.0.0). Версия
 //                   EQUIP_VERSION бампается ТОЛЬКО когда меняется её файл.
+//  • SEALS_CACHE  — печати свитков, seals/ (≈1,9 МБ; с v9.2.0). Версия
+//                   SEALS_VERSION бампается ТОЛЬКО когда меняется её файл.
 //
 // Установка качает только каркас (несколько файлов, мимо HTTP-кэша) — новый
 // воркер встаёт за секунды. Страница (навигация) — network-first с таймаутом:
@@ -20,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-1-2';
+const CACHE_VERSION = 'v9-2-0';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -34,6 +36,10 @@ const TECH_CACHE = `solo-leveling-tech-${TECH_VERSION}`;
 // и обнови отпечатки в tests/equip-files.json (node tests/sw.test.js --equip-fp).
 const EQUIP_VERSION = 'e1';
 const EQUIP_CACHE = `solo-leveling-equip-${EQUIP_VERSION}`;
+// v9.2.0: печати свитков — то же правило: изменил файл seals/ — подними SEALS_VERSION и обнови отпечатки
+// в tests/seals-files.json (node tests/sw.test.js --seals-fp).
+const SEALS_VERSION = 's1';
+const SEALS_CACHE = `solo-leveling-seals-${SEALS_VERSION}`;
 const NAV_TIMEOUT_MS = 3500;
 
 // Замена отдельных иконок (с v8.2.2; журнал — с v8.2.3): файл заменяется под тем же именем, а воркер
@@ -97,6 +103,22 @@ const ASSET_REFRESHES = [
     './icons/items/seal_growth.png',
     './icons/items-s/seal_limit.png',
     './icons/items-s/seal_growth.png'
+  ] },
+  // v9.2.0: новые значки печатей и картинка Бремени; gone — больших картинок печатей больше нет (рисует seals/), из кэша убрать
+  { id: 'v9-2-0', files: [
+    './icons/items/effect_anomaly_burden.png',
+    './icons/items-s/effect_anomaly_burden.png',
+    './icons/items-s/mag_seal_contract.png',
+    './icons/items-s/mag_seal_focus.png',
+    './icons/items-s/mag_seal_transfer.png',
+    './icons/items-s/mag_seal_renunciation.png',
+    './icons/items-s/mag_seal_freeze.png'
+  ], gone: [
+    './icons/items/mag_seal_contract.png',
+    './icons/items/mag_seal_focus.png',
+    './icons/items/mag_seal_transfer.png',
+    './icons/items/mag_seal_renunciation.png',
+    './icons/items/mag_seal_freeze.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
@@ -188,11 +210,6 @@ const ASSET_FILES = [
   './icons/items/scroll_renunciation.png',
   './icons/items/scroll_contract.png',
   './icons/items/scroll_freeze.png',
-  './icons/items/mag_seal_transfer.png',
-  './icons/items/mag_seal_focus.png',
-  './icons/items/mag_seal_renunciation.png',
-  './icons/items/mag_seal_contract.png',
-  './icons/items/mag_seal_freeze.png',
   './icons/items/ice_layer_freeze.png',
   './icons/items/armor_pauldrons.png',
   './icons/items/armor_greaves.png',
@@ -315,6 +332,18 @@ const EQUIP_FILES = [
   './equip/scene.js'
 ];
 
+// v9.2.0: печати свитков — рисование, звук и контуры пяти печатей. Докачиваются в фоне после иконок, один раз.
+const SEALS_FILES = [
+  './seals/seal.js',
+  './seals/layers.js',
+  './seals/sound.js',
+  './seals/contract.js',
+  './seals/focus.js',
+  './seals/transfer.js',
+  './seals/renunciation.js',
+  './seals/freeze.js'
+];
+
 function isAssetPath(pathname) {
   return pathname.includes('/icons/items/') || pathname.includes('/icons/items-s/') || pathname.includes('/fonts/');   // v7.1.8: + маленькие копии
 }
@@ -325,6 +354,10 @@ function isTechPath(pathname) {
 
 function isEquipPath(pathname) {
   return pathname.includes('/equip/');
+}
+
+function isSealsPath(pathname) {
+  return pathname.includes('/seals/');
 }
 
 function isCacheable(response) {
@@ -346,7 +379,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== APP_CACHE && key !== ASSETS_CACHE && key !== TECH_CACHE && key !== EQUIP_CACHE)
+          .filter((key) => key !== APP_CACHE && key !== ASSETS_CACHE && key !== TECH_CACHE && key !== EQUIP_CACHE && key !== SEALS_CACHE)
           .map((key) => caches.delete(key))
       )
     ).then(refreshAssetsOnce).then(() => self.clients.claim())
@@ -360,7 +393,7 @@ async function refreshAssetsOnce() {
     for (const r of ASSET_REFRESHES) {
       const mark = './__asset-refresh/' + r.id;
       if (await cache.match(mark)) continue;
-      await Promise.all(r.files.map((u) => cache.delete(u)));
+      await Promise.all(r.files.concat(r.gone || []).map((u) => cache.delete(u)));
       await cache.put(mark, new Response('1'));
     }
   } catch (err) { /* не удалось — повторится при следующей активации */ }
@@ -378,7 +411,7 @@ async function cacheFirst(request, cacheName) {
   if (cached) return cached;
   try {
     // файлы техники и экипировки — мимо HTTP-кэша браузера: в новое хранилище не должна лечь прежняя копия
-    const response = await fetch(cacheName === TECH_CACHE || cacheName === EQUIP_CACHE ? new Request(request, { cache: 'reload' }) : assetRequest(request));
+    const response = await fetch(cacheName === TECH_CACHE || cacheName === EQUIP_CACHE || cacheName === SEALS_CACHE ? new Request(request, { cache: 'reload' }) : assetRequest(request));
     if (isCacheable(response)) cache.put(request, response.clone());
     return response;
   } catch (err) {
@@ -447,6 +480,14 @@ function prefetchAssetsOnce() {
         if (isCacheable(response)) await cache.put(url, response);
       } catch (err) { /* следующая попытка — при следующем запуске воркера */ }
     }
+    const seals = await caches.open(SEALS_CACHE);
+    for (const url of SEALS_FILES) {
+      try {
+        if (await seals.match(url)) continue;
+        const response = await fetch(new Request(url, { cache: 'reload' }));
+        if (isCacheable(response)) await seals.put(url, response);
+      } catch (err) { /* следующая попытка — при следующем запуске воркера */ }
+    }
     const equip = await caches.open(EQUIP_CACHE);
     for (const url of EQUIP_FILES) {
       try {
@@ -469,5 +510,5 @@ self.addEventListener('fetch', (event) => {
     event.waitUntil(prefetchAssetsOnce());
     return;
   }
-  event.respondWith(cacheFirst(request, isAssetPath(url.pathname) ? ASSETS_CACHE : isTechPath(url.pathname) ? TECH_CACHE : isEquipPath(url.pathname) ? EQUIP_CACHE : APP_CACHE));
+  event.respondWith(cacheFirst(request, isAssetPath(url.pathname) ? ASSETS_CACHE : isTechPath(url.pathname) ? TECH_CACHE : isEquipPath(url.pathname) ? EQUIP_CACHE : isSealsPath(url.pathname) ? SEALS_CACHE : APP_CACHE));
 });

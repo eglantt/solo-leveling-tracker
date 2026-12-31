@@ -470,8 +470,7 @@ const CQ = 'Свиток вступит в силу со следующим ци
     check('F2 карточка: ранг D, Свиток', E(w, `ITEM_META.scroll_focus.rank==='D' && ITEM_META.scroll_focus.type==='Свиток' && ITEM_META.scroll_focus.usage==='Одноразовое использование'`));
     check('F3 Кодекс: глава и текст, открыта на 25-м уровне', E(w, `CODEX_CHAPTERS.scroll_focus.title==='Свиток Сосредоточения' && CODEX_CHAPTERS.scroll_focus.content.startsWith('Свиток Сосредоточения позволяет выбрать одно упражнение') && data.codexUnlocked.includes('scroll_focus')`));
     check('F4 шкатулки Оникса, Обсидиана, Тёмного Кварца — рядом со свитками', E(w, `['box_onyx','box_obsidian','box_dark_quartz'].every(b => BOX_LOOT_POOLS[b].includes('scroll_focus')) && Object.keys(BOX_LOOT_POOLS).filter(b => BOX_LOOT_POOLS[b].includes('scroll_focus')).length===3`));
-    check('F5 иконки на месте (обычная и маленькая), в кэше воркера', ['items','items-s'].every(d => ['scroll_focus','mag_seal_focus'].every(n => fs.existsSync(path.join(__dirname,'..','icons',d,n+'.png')))) &&
-      ['scroll_focus','mag_seal_focus'].every(n => { const sw = fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf-8'); return sw.includes(`./icons/items/${n}.png`) && sw.includes(`./icons/items-s/${n}.png`); }));
+    check('F5 иконки на месте (обычная и маленькая), в кэше воркера', ['items/scroll_focus','items-s/scroll_focus','items-s/mag_seal_focus'].every(n => fs.existsSync(path.join(__dirname,'..','icons',n+'.png')) && fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf-8').includes(`./icons/${n}.png`)));   // v9.2.0: большой картинки печати нет — рисует seals/
   }
   { const w = fresh();
     const r = useF(w, null);

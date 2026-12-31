@@ -273,15 +273,13 @@ const w = boot(); const D = w.document; await tick();
 { closeAll(w); await tick();
   E(w, "document.querySelectorAll('.sys-notice,.system-popup').forEach(n => n.remove()); notificationQueue.length = 0; notificationActive = false; data.notificationsEnabled = true; data.consumables.scroll_contract = 1; data.activeScroll = null; data.pendingScroll = null; data.completed = {}; render()");
   E(w, "performUseItem('scroll_contract')");
-  await sleep(1000);
-  const seal = D.getElementById('fullscreenSealOverlay').classList.contains('show'), during = !D.querySelector('.sys-notice'), queued = E(w, 'notificationQueue.length') === 1;
-  await sleep(2400);
+  await sleep(1400);
   const n = D.querySelector('.sys-notice');
-  check('T44 активация свитка: пока на экране печать (2,5 с), уведомление ждёт в очереди; после неё — показывается',
-    seal && during && queued && !!n && /Цели повышены/.test(n.textContent) && !D.getElementById('fullscreenSealOverlay').classList.contains('show'), `${seal} ${during} ${queued} ${!!n}`);
+  check('T44 активация свитка без видеокарты (нет анимаций) — печати нет, уведомление приходит сразу, экран свободен (сама печать — seals.test.js)',
+    !!n && /Цели повышены/.test(n.textContent) && !E(w, 'sealOn()') && !D.getElementById('fullscreenSealOverlay'), `${!!n}`);
   const css = [...D.querySelectorAll('script')].map(x => normGid(x.textContent)).join('\n');
-  const order = ['renunciation', 'contract', 'freeze', 'transfer'].every(k => { const i = css.indexOf(`showFullscreenSeal('${k}'`); const j = css.indexOf('showNotice(', i); return i > 0 && j > i && css.lastIndexOf(`showFullscreenSeal('${k}'`) === i; });
-  check('T45 у всех четырёх свитков печать запускается раньше уведомления о свитке', order);
+  const order = ['renunciation', 'contract', 'freeze', 'transfer', 'focus'].every(k => { const t = `SealUI.act('${k}')`, i = css.indexOf(t); const j = css.indexOf('showNotice(', i); return i > 0 && j > i && css.lastIndexOf(t) === i; });
+  check('T45 у всех пяти свитков печать запускается раньше уведомления о свитке', order);
   E(w, "document.querySelectorAll('.sys-notice,.system-popup').forEach(n => n.remove()); notificationQueue.length = 0; notificationActive = false;"); }
 
 // ===== v7.0.3 =====

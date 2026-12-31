@@ -36,7 +36,7 @@ const IDS = "['pushups','squats','pullups','press','steps']";
 
 (async () => {
   { const w = boot(), $ = id => w.document.getElementById(id);
-    check('EQ0 версия 9.1.2', E(w, 'APP_VERSION') === '9.1.2');
+    check('EQ0 версия 9.2.0', E(w, 'APP_VERSION') === '9.2.0');
     // --- данные ---
     eq('EQ1 чистка данных: мусор, повторы, надетое без полученного — убраны; порядок — по рангам', E(w, "gearClean({have:['sword_shadow','x','armor_greaves','armor_greaves'],on:['armor_helmet','sword_shadow'],v:7})"), { have: ['armor_greaves', 'sword_shadow'], on: ['sword_shadow'], v: 0, r: 0, z: 0 });
     eq('EQ1a пусто и кривое — без ошибки', E(w, "[null,5,'a',[],{have:3}].map(x=>JSON.stringify(gearClean(x))).join('|')"), Array(5).fill('{"have":[],"on":[],"v":0,"r":0,"z":0}').join('|'));
@@ -68,13 +68,16 @@ const IDS = "['pushups','squats','pullups','press','steps']";
     // --- выдача ---
     { set(w, '[]', '[]'); E(w, "data.codexUnlocked=data.codexUnlocked.filter(c=>!/^gear/.test(c)); window.__N.length=0");
       eq('EQ7 второй экземпляр невозможен; глава — с первым элементом; уведомления', E(w, "[gearGive('armor_pauldrons'),gearGive('armor_pauldrons'),gearGive('нет'),data.gear.have.length,data.gear.on.length,data.codexUnlocked.includes('gear_parts')&&!data.codexUnlocked.includes('gear_armor'),data.codexUnlocked.includes('gear_sword')]"), [true, false, false, 1, 0, true, false]);
-      await tick(1500); check('EQ7a «Получена экипировка: Теневые наплечники.» — один раз', w.__N.filter(m => m === 'Получена экипировка: Теневые наплечники.').length === 1, w.__N);
+      await tick(1500); check('EQ7a (v9.2.0) отдельного «Получена экипировка» нет; «Записано в Кодекс» — один раз', !w.__N.some(m => /Получена экипировка/.test(m)) && w.__N.filter(m => m === 'Записано в Кодекс: Теневые доспехи').length === 1, w.__N);
       E(w, "['armor_greaves','armor_bracers','armor_breastplate'].forEach(x=>gearGive(x)); window.__N.length=0; gearGive('sword_shadow')"); check('EQ7b меч доспех не завершает', !w.__N.includes('Доспех Монарха Теней собран.'));
       E(w, "gearGive('armor_helmet')"); check('EQ7c пятый элемент получен — тайна не раскрыта', !/Монарха/.test(w.__N.join()) && !E(w, 'data.gear.r') && !E(w, "data.codexUnlocked.includes('gear_armor')"), w.__N); }
     { const R = { e: 'armor_pauldrons', d: 'armor_greaves', c: 'armor_bracers', b: 'armor_breastplate', a: 'armor_helmet', s: 'sword_shadow' }; let ok = true, inf = [];
       E(w, "flashThenRun=(s,f)=>f()");
       for (const [k, id] of Object.entries(R)) { set(w, '[]', '[]'); const g = E(w, `data.boxes={box_rank_${k}:2}; performOpenRankBox('box_rank_${k}'); const a=data.gear.have.join(); performOpenRankBox('box_rank_${k}'); [a,data.gear.have.join()]`); if (g[0] !== id || g[1] !== id) { ok = false; inf.push([k, g]); } }
       check('EQ8 шкатулка ранга E…S — свой предмет, вторая — ничего лишнего', ok, JSON.stringify(inf));
+      { E(w, 'window.__cu=[...data.codexUnlocked]'); const N = k => { set(w, '[]', '[]'); E(w, `data.codexUnlocked=data.codexUnlocked.filter(c=>!/^gear/.test(c)); window.__N.length=0; data.boxes={box_rank_${k}:2}; performOpenRankBox('box_rank_${k}')`); const a = [...w.__N]; E(w, `window.__N.length=0; performOpenRankBox('box_rank_${k}')`); return [a, [...w.__N]]; }, r = N('b'), q = N('s');
+        check('EQ8b (v9.2.0) экипировка — в списке первой, с пометкой цвета; затем глава; второй раз — список без неё', /^Получены предметы: %%Теневая кираса%%, .+, Кредиты \d+ ◈$/.test(r[0][0]) && r[0].length === 2 && r[0][1] === 'Записано в Кодекс: Теневые доспехи' && r[1].length === 1 && /^Получены предметы: /.test(r[1][0]) && !/кираса|%%/.test(r[1][0]) && /^Получены предметы: %%Теневой меч%%/.test(q[0][0]) && q[0][1] === 'Записано в Кодекс: Теневой меч', JSON.stringify([r, q[0]]));
+        eq('EQ8c слова: один — «Получен предмет», несколько или ×N — «Получены предметы»; цвет в окне, в журнале без пометок', E(w, "[gotItems(['Руна Роста']),gotItems(['Руна Роста ×2']),gotItems(['А','Б']),noticeHtml('%%Теневая кираса%%, А'),stripNoticeMarkup('%%Теневая кираса%%, !!Б!!')]"), ['Получен предмет: Руна Роста', 'Получены предметы: Руна Роста ×2', 'Получены предметы: А, Б', '<span class="notice-gear">Теневая кираса</span>, А', 'Теневая кираса, Б']); E(w, 'data.codexUnlocked=__cu'); }
       set(w, '[]', '[]'); E(w, "['nl','sss','monarch'].concat([]).forEach(k=>{const id=Object.keys(BOX_CATALOG).find(b=>BOX_CATALOG[b].rankBox===k||b==='box_rank_'+k); if(id){data.boxes[id]=1;performOpenRankBox(id);}}); data.boxes.box_gift=1; performOpenRankBox('box_gift')");
       eq('EQ8a высшие ранги и Подарочная — без экипировки', E(w, 'data.gear.have'), []); }
     // --- где видна ---
@@ -130,7 +133,7 @@ const one = (n, o, p) => [n, `Опыт за ${o} увеличен на ${p}%. П
       eq('EQ25 переход: надеты не все — тайна возвращена, глава заменена на том же месте', mig(L4), [0, 0, 'daily_quota,gear_parts,gear_sword,shop']);
       eq('EQ25a переход: надеты все шесть — раскрыт', mig(six), [1, 1, 'daily_quota,gear_parts,gear_armor,gear_sword,shop']);
       E(w, "document.querySelectorAll('.status-overlay').forEach(o=>o.style.display='none')"); }
-    // --- v9.1.2: смена строк под фигурой (фигура и анимации — заглушки) ---
+    // --- v9.2.0: смена строк под фигурой (фигура и анимации — заглушки) ---
     { const an0 = w.Element.prototype.animate; w.Element.prototype.animate = () => ({ cancel() {}, onfinish: null });
       E(w, `window.__sc=Ek.sc; data.gear=gearClean({have:GEAR_IDS,on:GEAR_IDS,v:1,r:1,z:1}); Ek.sc={S:{res:true},put(){},takeSword(){},set(){},start(){},stop(){},front(){},snapshot(){return ''}}; Ek.tell=null; Ek.hold=false; ekOpen(); ekPick('armor_helmet'); window.__N.length=0`);
       const gn = () => w.__N.filter(t => /Доспех|Кодекс/.test(t));   // напоминания о задании — не сюда

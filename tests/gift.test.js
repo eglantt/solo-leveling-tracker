@@ -33,7 +33,7 @@ const ov = w => w.document.getElementById('giftOv');
 
 (async () => {
   { const w = boot();
-    check('G1 версия 9.1.2', E(w, 'APP_VERSION') === '9.1.2' && /v9\.1\.2/.test(w.document.title));
+    check('G1 версия 9.2.0', E(w, 'APP_VERSION') === '9.2.0' && /v9\.2\.0/.test(w.document.title));
     // G2 период
     const S = (y, m, d, h, mi) => E(w, `giftSeason(new Date(${y}, ${m}, ${d}, ${h || 0}, ${mi || 0}))`);
     check('G2 период: 24.12 — нет, 25.12 00:00 и 31.12 — сезон 2026, 01.01 и 14.01 23:59 — 2026, 15.01 — нет, июль — нет',
@@ -95,7 +95,7 @@ const ov = w => w.document.getElementById('giftOv');
     const bf = JSON.parse(before), c1 = E(w, 'data.consumables'), ids = ['crystal_clarity', 'rune_protection_absolute', 'rune_limit_charged', 'crystal_restoration', 'rune_burden_release', 'scroll_freeze', 'rune_correction'];
     check('G10 открытие: +1 каждого из 7 предметов, кредиты не меняются, шкатулка расходуется; уведомление без кредитов',
       ids.every(i => (c1[i] || 0) === (bf.c[i] || 0) + 1) && E(w, 'data.credits') === bf.cr && (E(w, 'data.boxes.box_gift') || 0) === bf.n - 1
-      && E(w, 'window.__N').some(t => /^Получен предмет: Кристалл Ясности, Руна Абсолютной Защиты/.test(t) && /Руна Исправления/.test(t) && !/Кредиты/.test(t)), JSON.stringify(E(w, 'window.__N')));
+      && E(w, 'window.__N').some(t => /^Получены предметы: Кристалл Ясности, Руна Абсолютной Защиты/.test(t) && /Руна Исправления/.test(t) && !/Кредиты/.test(t)), JSON.stringify(E(w, 'window.__N')));
     // G11 Перерождение отметку не сбрасывает
     E(w, 'rebirthApply({})');
     check('G11 Перерождение: отметка подарка остаётся', E(w, 'data.giftNy') === 2026 && E(w, 'giftDue()') === false);
@@ -122,7 +122,7 @@ const ov = w => w.document.getElementById('giftOv');
     const big = fs.readFileSync(path.join(ROOT, 'icons/items/box_gift.png')), small = fs.readFileSync(path.join(ROOT, 'icons/items-s/box_gift.png'));
     const dim = b => [b.readUInt32BE(16), b.readUInt32BE(20)].join('x');
     check('G14 иконки 256 и 128 px; обе в ASSET_FILES; CACHE_VERSION v8-2-3', dim(big) === '256x256' && dim(small) === '128x128'
-      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v9-1-2'/.test(sw), [dim(big), dim(small)]); }
+      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v9-2-0'/.test(sw), [dim(big), dim(small)]); }
 
   results.forEach(r => console.log(r));
   const f = results.filter(r => r.startsWith('FAIL')).length;
