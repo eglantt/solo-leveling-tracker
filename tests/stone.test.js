@@ -152,6 +152,22 @@ const stones = w => E(w, 'data.consumables.stone_reckoning || 0');
     check('S15a с галочкой «Предметы»: камни сброшены', stones(w) === 0, stones(w));
     w.close(); }
 
+  // v9.2.5: Камень Возвышения
+  { const w = boot(), A = 'stone_ascension', n = () => E(w, "data.consumables.stone_ascension || 0"), use = async () => { E(w, "window.__N.length=0; performUseItem('stone_ascension')"); await tick(700); };
+    check('S16 окно предмета, порядок в каталоге — сразу после Камня Расплаты', E(w, "itemPreviewText('stone_ascension')") === 'Ранг: E\nТип: Особый расходный предмет\nПрименение: Одноразовое использование\nЭффект: Высвобождает заключённую в камне энергию, сокращая путь до следующего уровня.' && E(w, 'UNIQUE_CATALOG.stone_ascension.name') === 'Камень Возвышения' && E(w, "Object.keys(UNIQUE_CATALOG).slice(0,3).join()") === 'bone_bead,stone_reckoning,stone_ascension', E(w, "itemPreviewText('stone_ascension')"));
+    check('S16a Игрокам не выдаётся: нет в Магазине, шкатулках, подарке, Кодексе', !E(w, 'SHOP_CATALOG.stone_ascension') && !E(w, "JSON.stringify([BOX_LOOT_POOLS, BOX_UNIQUE_LOOT, RANK_BOX_LOOT, GIFT_BOX_LOOT, CODEX_CHAPTERS]).includes('stone_ascension')") && !/Возвышения/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf-8')));
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8'); check('S16b иконки есть и в докачке', ['items', 'items-s'].every(d => fs.existsSync(path.join(ROOT, 'icons', d, A + '.png')) && sw.includes(`'./icons/${d}/${A}.png'`)));
+    setup(w, 'data.level=20; data.exp=500; data.consumables.stone_ascension=2; data.curseActiveToday=true'); await use();
+    check('S17 половина опыта уровня (20-й: 3000 → +1500), уровень прежний, камень потрачен', E(w, 'data.exp') === 2000 && E(w, 'data.level') === 20 && n() === 1 && N(w).includes('Камень Возвышения использован. Получено опыта: 1500 EXP.'), N(w));
+    await use(); check('S17a шкала выше половины — повышение на один уровень, остаток сохранён', E(w, 'data.level') === 21 && E(w, 'data.exp') === 500 && n() === 0, E(w, 'data.level + "/" + data.exp'));
+    for (const [l, v] of [[5, 600], [47, 3525], [100, 7500]]) { setup(w, `data.level=${l}; data.exp=0; data.consumables.stone_ascension=1`); await use(); check(`S17b уровень ${l}: +${v}`, E(w, 'data.exp') === v && E(w, 'data.level') === l, E(w, 'data.exp')); }
+    setup(w, 'data.level=20; data.exp=0; data.expDebt=1; data.consumables.stone_ascension=1'); await use(); check('S18 долг — отказ, камень и долг на месте', n() === 1 && E(w, 'data.expDebt') === 1 && E(w, 'data.exp') === 0 && N(w) === 'Использование Камня Возвышения невозможно: не погашен долг Системы.', N(w));
+    setup(w, 'data.consumables.stone_ascension=1'); E(w, 'examOn = () => true'); await use(); check('S18a испытание ранга — отказ, камень на месте', n() === 1 && N(w) === 'Использование Камня Возвышения невозможно: идёт испытание ранга.', N(w)); w.close(); }
+  { const w = boot(JSON.stringify(Object.assign(JSON.parse(SEED), { consumables: { stone_ascension: 8, stone_reckoning: 1, rune_protection: 1 } }))), n = () => E(w, "data.consumables.stone_ascension || 0");
+    check('S19 загрузка: 8 → 3', n() === 3); check('S19a импорт: 9 → 3', E(w, "sanitizeImportedData({ state: Object.assign({}, data, {consumables:{stone_ascension:9}}), total: {} }).state.consumables.stone_ascension") === 3);
+    E(w, 'openInv()'); const ord = E(w, "[...document.querySelectorAll('[data-consumable-id]')].map(e=>e.dataset.consumableId).join()"); check('S19b Инвентарь: сразу после Камня Расплаты', /stone_reckoning,stone_ascension/.test(ord), ord);
+    E(w, "data.consumables.stone_ascension=2; devAddItem('stone_ascension'); devAddItem('stone_ascension')"); await tick(700); check('S19c Длань: не выше 3', n() === 3); w.close(); }
+
   console.log(results.join('\n'));
   const nFail = results.filter(r => r.startsWith('FAIL')).length;
   console.log(`\nИтого: ${results.length - nFail} OK, ${nFail} FAIL` + (SYS_THEME ? ' (тема «Система»)' : ''));

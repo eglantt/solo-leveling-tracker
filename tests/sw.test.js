@@ -166,11 +166,11 @@ function makeEnv(opts) {
     check('S9 повторный запрос техники — из хранилища, без сети', r.ok && env.log.length === 0);
     // обычное обновление: старый кэш каркаса удаляется, хранилище техники того же номера — остаётся; старое хранилище техники — удаляется
     env = makeEnv({ offline: true });
-    env.store.set('solo-leveling-app-v9-2-3', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
+    env.store.set('solo-leveling-app-v9-2-4', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
     env.store.set('solo-leveling-tech-t0', new Map([[BASE + 'tech/pose.js', new Response('old-tech')]]));
     env.store.set(TECH, new Map(TFILES.map(u => [new URL(u, BASE).href, new Response('cur:' + u)])));
     await env.fire('activate').all();
-    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v9-2-3') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
+    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v9-2-4') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
     r = await env.get('./tech/model.js').responded;
     check('S9 сразу после обновления, без сети: техника открывается из хранилища', r.ok && (await r.text()) === 'cur:./tech/model.js');
     // фоновая докачка — в хранилище техники, мимо HTTP-кэша, недостающие только
@@ -220,7 +220,7 @@ function makeEnv(opts) {
     env = makeEnv({ delay: u => u.includes('/items') ? 1 : 0 }); env.store.set(EQ, new Map([[BASE + 'seals/contract.js', new Response('have')]]));
     await env.nav().all(); await sleep(30);
     const l = env.log.filter(x => x.url.includes('/seals/')), last = env.log.map(x => x.url).lastIndexOf(env.log.filter(x => x.url.includes('/items-s/')).pop().url), first = env.log.findIndex(x => x.url.includes('/seals/'));
-    check('S11 фоновая докачка: 7 недостающих файлов, после иконок, мимо HTTP-кэша', l.length === EFILES.length - 1 && l.every(x => x.cacheMode === 'reload') && env.store.get(EQ).size === EFILES.length && first > last);
+    check('S11 фоновая докачка: 8 недостающих файлов, после иконок, мимо HTTP-кэша', l.length === EFILES.length - 1 && l.every(x => x.cacheMode === 'reload') && env.store.get(EQ).size === EFILES.length && first > last);
   }
   // S7: провал каркаса — install падает (старый воркер остаётся, повтор при следующей проверке)
   env = makeEnv({ missing: ['./manifest.json'] });

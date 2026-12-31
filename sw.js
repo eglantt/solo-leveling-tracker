@@ -22,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-2-4';
+const CACHE_VERSION = 'v9-2-5';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -38,6 +38,7 @@ const EQUIP_VERSION = 'e1';
 const EQUIP_CACHE = `solo-leveling-equip-${EQUIP_VERSION}`;
 // v9.2.0: печати свитков — то же правило: изменил файл seals/ — подними SEALS_VERSION и обнови отпечатки
 // в tests/seals-files.json (node tests/sw.test.js --seals-fp).
+// Новый файл номера не требует (v9.2.5, hum.js): прежние остаются в хранилище, докачивается только он.
 const SEALS_VERSION = 's1';
 const SEALS_CACHE = `solo-leveling-seals-${SEALS_VERSION}`;
 const NAV_TIMEOUT_MS = 3500;
@@ -146,6 +147,7 @@ const CORE_FILES = [
 const ASSET_FILES = [
   './icons/items/bone_bead.png',
   './icons/items/stone_reckoning.png',
+  './icons/items/stone_ascension.png',
   './icons/items/title_novice.png',
   './icons/items/title_awakened.png',
   './icons/items/title_determined.png',
@@ -228,6 +230,7 @@ const ASSET_FILES = [
   './icons/items-s/amulet_will.png',
   './icons/items-s/bone_bead.png',
   './icons/items-s/stone_reckoning.png',
+  './icons/items-s/stone_ascension.png',
   './icons/items-s/box_anomaly.png',
   './icons/items-s/box_rank.png',
   './icons/items-s/box_gift.png',
@@ -343,6 +346,7 @@ const SEALS_FILES = [
   './seals/seal.js',
   './seals/layers.js',
   './seals/sound.js',
+  './seals/hum.js',
   './seals/contract.js',
   './seals/focus.js',
   './seals/transfer.js',
