@@ -1,0 +1,53 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Демо 143 — показ предметов и звуки</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#020812;color:#d8ecfb;font:16px/1.4 'Exo 2','Segoe UI',Roboto,sans-serif}main{max-width:560px;margin:auto;padding:12px 12px 190px}
+h1{font-size:18px;margin:2px 0 4px}p{margin:0 0 12px;color:#93b4d0;font-size:14px}h2{font-size:14px;font-weight:600;color:#93b4d0;margin:16px 0 7px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;color:#d8ecfb;background:#071a2c;border:1px solid #2b6a99;min-height:42px;padding:8px 11px;cursor:pointer;touch-action:manipulation}button:active{background:#125a8a}button.on{background:#0d4266;border-color:#40c0ff}
+.tabs button{font-size:14px}.box{border:1px solid #2b6a99;background:#04101e;padding:12px 12px 10px}.box b{font-size:14px;letter-spacing:.08em;color:#40c0ff}
+#row{display:flex;gap:16px;overflow-x:auto;padding:12px 4px 10px;scrollbar-width:none;touch-action:pan-x}#row::-webkit-scrollbar{display:none}.i{flex:none;width:34px;height:34px;cursor:pointer;user-select:none}.i img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.i.on{filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c))}
+#nm{font-size:14px;color:#d8ecfb;min-height:20px}#nm span{color:#93b4d0}
+.v{display:block;width:100%;text-align:left;margin-bottom:7px;padding:10px 12px}.v small{display:block;color:#93b4d0;font-size:13px}.v i{float:right;font-style:normal;font-size:13px;color:#40ffaa}
+.l{display:flex;align-items:center;gap:10px;font-size:14.5px}.l input{flex:1;height:36px;accent-color:#40c0ff}.l output{width:48px;text-align:right;font-weight:700}.seg{display:flex;gap:6px}.seg button{flex:1}
+footer{position:fixed;left:0;right:0;bottom:0;background:#030c18;border-top:1px solid #2b6a99;padding:9px 12px calc(9px + env(safe-area-inset-bottom))}footer>div{max-width:536px;margin:auto}.b{display:flex;gap:7px}.b button{flex:1;font-size:14px}#s{font-size:12.5px;color:#a9c6dc;margin-top:7px;max-height:54px;overflow:auto;user-select:all}
+#sv{position:fixed;inset:0;z-index:9;display:none;touch-action:none}#sv.on{display:block}#sv .bg{position:absolute;inset:0;background:#000;opacity:0}#sv .bx{position:absolute;left:50%;top:50%;will-change:transform,opacity}
+</style></head><body><main><h1>Демо 143. Показ предметов и звуки</h1><p>Потяни иконку вниз или коснись её: предмет выйдет на экран со звуком. Касание экрана убирает. Касание звука в списке включает его без картинки.</p>
+<div class="tabs" id="T"></div><h2>Активные эффекты</h2><div class="box"><div id="row"></div><div id="nm"></div></div>
+<h2>Звук группы</h2><div id="V"></div><label class="l">Громкость<input type="range" id="vol" min="10" max="70" step="5"><output id="vo"></output></label>
+<h2>Свечение вокруг предмета, для всех групп</h2><div class="seg" id="GL"></div></main>
+<footer><div><div class="b"><button id="show">Показать</button><button id="off">Выключить звук</button><button id="cp">Скопировать сборку</button></div><div id="s"></div></div></footer>
+<div id="sv"><div class="bg"></div><div class="bx"></div></div>
+<script>/*ENGINE*/</script><script>
+const G=/*G*/,$=i=>document.getElementById(i);const GLOW=[['Слабое',.45,.5],['Среднее',.65,.6],['Сильное',.9,.65]];
+const st={};G.forEach(g=>st[g.id]={v:0,vol:55,i:0});let cg=G[0],gl=1,X=null,cur=null;
+function ctx(){if(!X){X=SLSeal.sound.init(new (window.AudioContext||window.webkitAudioContext)())}if(X.c.state!=='running')X.c.resume();return X}
+function halt(tm){if(cur){VOICES.stop(cur.h,tm);cur=null}marks()}
+function play(){const s=st[cg.id],id=cg.v[s.v];if(cur)VOICES.stop(cur.h,.3);cur={id,h:VOICES.start(id,ctx(),s.vol/100,cg.it[s.i].p)};marks()}
+const build=()=>'Сборка 143 — '+G.map(g=>`${g.n}: «${V2[g.v[st[g.id].v]].n}», ${st[g.id].vol}%`).join('; ')+`; свечение: ${GLOW[gl][0].toLowerCase()}`;
+function marks(){document.querySelectorAll('.v').forEach((b,i)=>{b.classList.toggle('on',i===st[cg.id].v);b.querySelector('i').textContent=cur&&cur.id===cg.v[i]?'звучит':''});$('s').textContent=build()}
+function item(){const s=st[cg.id],t=cg.it[s.i];document.querySelectorAll('.i').forEach((e,i)=>e.classList.toggle('on',i===s.i));$('nm').innerHTML=t.n+(cg.id==='ttl'?` <span>· ступень звука ${t.p.t} из 3</span>`:'')}
+function draw(){document.querySelectorAll('#T button').forEach((b,i)=>b.classList.toggle('on',G[i]===cg));const s=st[cg.id];
+ $('row').innerHTML=cg.it.map(t=>`<div class="i" style="--c:${t.c}" role="button" aria-label="${t.n}"><img alt="" src="data:image/webp;base64,${t.s}"></div>`).join('');$('row').scrollLeft=0;
+ $('V').innerHTML=cg.v.map(id=>`<button class="v"><i></i>${V2[id].n}<small>${V2[id].d}</small></button>`).join('');
+ document.querySelectorAll('.v').forEach((b,i)=>b.onclick=()=>{const on=cur&&cur.id===cg.v[i];st[cg.id].v=i;if(on)halt();else play()});$('vol').value=s.vol;$('vo').textContent=s.vol+'%';item();marks()}
+$('T').innerHTML=G.map(g=>`<button>${g.n}</button>`).join('');document.querySelectorAll('#T button').forEach((b,i)=>b.onclick=()=>{halt(.3);cg=G[i];draw()});
+$('GL').innerHTML=GLOW.map((g,i)=>`<button class="${i===gl?'on':''}">${g[0]}</button>`).join('');document.querySelectorAll('#GL button').forEach((b,i)=>b.onclick=()=>{gl=i;document.querySelectorAll('#GL button').forEach((x,q)=>x.classList.toggle('on',q===i));marks()});
+$('vol').oninput=e=>{const v=st[cg.id].vol=+e.target.value;$('vo').textContent=v+'%';if(cur)cur.h.m.gain.setTargetAtTime(v/100*cur.h.k,X.c.currentTime,.05);marks()};$('off').onclick=()=>halt();
+// ---- показ: движения и время — как у печатей в приложении
+const sv=$('sv'),bg=sv.querySelector('.bg'),bx=sv.querySelector('.bx');let c=null,dr=null,eat=0;const imgs={},DIM=.6;
+const load=i=>{const k=cg.id+i;return imgs[k]||(imgs[k]=new Promise(ok=>{const m=new Image();m.onload=()=>ok(m);m.src='data:image/webp;base64,'+cg.it[i].b}))};
+const place=p=>{const k0=c.r.w*1.2/c.s,x=c.r.x-innerWidth/2,y=c.r.y-innerHeight/2;return `translate(-50%,-50%) translate(${x*(1-p)}px,${y*(1-p)}px) scale(${k0+(1-k0)*p})`};
+const fx=(e,k,o)=>e.animate(k,Object.assign({fill:'both',easing:'ease'},o));
+function begin(b,i,img){const s=Math.round(Math.min(innerWidth,innerHeight,620)*.88*cg.z/100*1180/975),r=b.getBoundingClientRect();[bg,bx].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));bx.textContent='';bx.style.width=bx.style.height=s+'px';c={s,b,p:0,r:{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width},ready:Infinity};st[cg.id].i=i;item();b.style.visibility='hidden';sv.classList.add('on');const g=GLOW[gl];SLSeal.layers.pic(bx,img,Math.round(s*Math.min(devicePixelRatio||1,3)),cg.it[i].c,g[1],g[2])}
+function pull(p){c.p=p;bx.style.transform=place(p*.8);bg.style.opacity=DIM*p*.8}
+function open_(){const p0=c.p*.8;c.open=true;c.ready=performance.now()+350;fx(bx,[{transform:place(p0),opacity:1},{transform:place(1),opacity:1}],{duration:750,easing:'cubic-bezier(.2,.75,.25,1)'});fx(bg,[{opacity:DIM*p0},{opacity:DIM}],{duration:500});play()}
+function close_(){if(!c||c.cl)return;c.cl=true;halt(1.1);const o=+getComputedStyle(bg).opacity,t=getComputedStyle(bx).transform,d=c.open?500:260;fx(bg,[{opacity:o},{opacity:0}],{duration:d});fx(bx,[{transform:t,opacity:1},{transform:place(0),opacity:.25}],{duration:d,easing:'cubic-bezier(.5,0,.6,1)'}).onfinish=()=>{c.b.style.visibility='';c=null;bx.textContent='';sv.classList.remove('on')}}
+const show=(b,i)=>{if(!c)load(i).then(m=>{if(!c){begin(b,i,m);open_()}})};
+sv.addEventListener('pointerdown',e=>{e.preventDefault();if(c&&c.open&&performance.now()>=c.ready)close_()});
+$('show').onclick=()=>{const i=st[cg.id].i,b=document.querySelectorAll('.i')[i];b.scrollIntoView({block:'nearest',inline:'nearest'});show(b,i)};
+$('row').addEventListener('pointerdown',e=>{const b=e.target.closest('.i');if(!b||c)return;const i=[...$('row').children].indexOf(b);dr={b,i,x:e.clientX,y:e.clientY,id:e.pointerId};const d=dr;load(i).then(m=>d.m=m)});
+addEventListener('pointermove',e=>{const d=dr;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.on){if(Math.abs(dx)>14&&Math.abs(dx)>dy){dr=null;return}if(dy<9||dy<Math.abs(dx)||!d.m||c)return;d.on=true;try{d.b.setPointerCapture(d.id)}catch(x){}begin(d.b,d.i,d.m)}if(c)pull(Math.max(0,Math.min(1,(dy-9)/150)))});
+const up=e=>{const d=dr;if(!d||e.pointerId!==d.id)return;dr=null;if(!d.on||!c)return;eat=Date.now();if(c.p>=.55&&e.type==='pointerup')open_();else close_()};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('row').addEventListener('click',e=>{const b=e.target.closest('.i');if(!b||Date.now()-eat<350)return;show(b,[...$('row').children].indexOf(b))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt(.1)});
+$('cp').onclick=async()=>{const t=build();try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cp').textContent='Скопировано';setTimeout(()=>$('cp').textContent='Скопировать сборку',1300)};
+draw();
+</script></body></html>
