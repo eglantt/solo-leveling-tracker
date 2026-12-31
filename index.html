@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   
-  <title>Solo Leveling — Тренировочный счётчик v9.2.6 (System Codex)</title>
+  <title>Solo Leveling — Тренировочный счётчик v9.2.7 (System Codex)</title>
   <style>
     @font-face {
       font-family: 'Orbitron';
@@ -1856,6 +1856,7 @@
     .item-icon img[src$="/box_anomaly.png"] { opacity: .8; }
     /* v9.2.5 (решение пользователя): камни Расплаты и Возвышения — тоже плотные: 80% в списках, 100% в окне предмета */
     .item-icon img:is([src$="/stone_reckoning.png"], [src$="/stone_ascension.png"]) { opacity: .8; }
+    .notice-it { display: inline-block; max-width: 100%; }   /* v9.2.7: название предмета в «Получены предметы» — целиком */
     /* v9.2.6: окно предмета поверх каталога Длани — фон только темнеет: два живых размытия над лентой в 70 карточек тормозили раскрытие. Из Инвентаря и Магазина — как было */
     :is(#itemPreviewOverlay, [data-gid="itemPreviewOverlay"]).no-blur { -webkit-backdrop-filter: none; backdrop-filter: none; }
     .anom-glow { filter: drop-shadow(0 0 5px rgba(255,51,68,.55)); }
@@ -2960,7 +2961,7 @@
 </div> 
 
 <script>
-  const APP_VERSION = '9.2.6';
+  const APP_VERSION = '9.2.7';
   // v8.1.2: кольцо удержания карманов (трек, таймер, испытание) — отпечаток пальца вместо замка (демо 127):
   // в покое серый, при удержании разгорается цветом кольца вместе с заполнением (2 с), отпустили раньше — гаснет 0,3 с
   const FP_PATH = 'M7800 1463c336,174 2186,228 3624,1771 826,887 1565,2129 1638,3795 103,2355 -1303,4099 -886,4330 379,210 520,-466 614,-708 413,-1067 772,-2129 771,-3316 -3,-2928 -1969,-5463 -4783,-6154 -379,-93 -1185,-366 -978,282z M6835 4022c-1195,177 -1998,840 -2443,1612 -375,652 -543,1769 -1212,2870 -301,495 -822,1034 -705,1260 184,355 500,-92 584,-197 1131,-1412 1138,-2377 1655,-3480 960,-2051 3948,-2143 5018,-108 123,235 171,545 271,738 233,448 1014,13 -249,-1594 -492,-626 -1659,-1287 -2919,-1101z M6844 3016c-518,55 -1894,433 -2003,786 -42,135 24,485 483,217 880,-514 1957,-692 3046,-365 1744,524 3147,2404 2557,4737l-447 1412c-43,340 324,413 466,144 96,-181 184,-512 249,-713 370,-1154 526,-2013 154,-3247 -509,-1689 -2263,-3212 -4505,-2971z M11334 4363c-247,230 89,436 383,1166 630,1562 298,2947 -248,4416 -481,1292 -1231,2640 -2083,3668 -64,77 -151,170 -200,239 -222,310 80,551 334,381 227,-151 1267,-1728 1470,-2088 858,-1524 1761,-3683 1520,-5521 -60,-456 -655,-2747 -1176,-2261z M6855 2010c-3493,273 -4815,3567 -4676,3930 101,266 379,188 480,-64 441,-1095 798,-1784 1838,-2509 1560,-1088 3642,-1196 5345,-131 172,107 339,273 480,356 303,176 1050,-169 -650,-1023 -797,-401 -1775,-641 -2817,-559z M6582 1131c-527,-252 -2112,496 -2528,739 -1687,990 -2365,2240 -2958,3981 -155,455 -311,797 -513,1198 -287,571 -701,888 -551,1122 405,636 1320,-1571 1419,-1835 377,-1009 497,-1605 1075,-2394 892,-1219 2170,-2088 3704,-2356 328,-57 457,-120 352,-455z M6586 5259c-555,-281 -1337,766 -1515,1273 -657,1867 -1117,3335 -2853,4565 -422,300 -899,468 -660,768 197,246 792,-247 941,-355 833,-600 1584,-1437 2083,-2396 356,-686 631,-1324 853,-2086 488,-1668 1350,-1066 1151,-1769z M7231 5420c442,199 1136,123 1593,985 372,702 238,1355 9,2090 -564,1810 -1045,2286 -1190,2682 -73,202 26,395 244,368 158,-20 235,-199 318,-343 464,-801 1344,-2687 1355,-3823 11,-1091 -645,-1972 -1584,-2279 -368,-120 -911,-241 -745,320z M10411 8034c-14,-9 -33,-31 -47,-38 -483,-252 -413,428 -881,1631 -640,1648 -1486,2868 -2676,4083 -117,119 -692,488 -474,761 217,272 532,-124 759,-343 123,-118 204,-215 321,-338 133,-140 225,-205 344,-358 495,-636 683,-815 1159,-1563 336,-526 661,-1145 913,-1766 159,-392 700,-1662 582,-2069z M4238 4245c-351,209 -850,1103 -1015,1534 -652,1695 -848,2698 -2403,3965 -601,490 -114,628 71,562 292,-103 1066,-931 1307,-1247 1182,-1551 1092,-2356 1640,-3453 329,-657 750,-956 762,-1129 15,-215 -189,-335 -362,-232z M8264 8567c289,-438 395,-1377 149,-1882 -230,-472 -907,-900 -1639,-603 -613,249 -735,669 -946,1382 -178,602 -385,1180 -663,1708 -263,496 132,639 333,424 353,-377 841,-2225 988,-2573 262,-620 1093,-748 1447,-166 440,725 -528,1820 331,1710z M11196 1324c-458,260 268,557 822,1097 717,698 1364,1686 1695,2695 289,880 245,1728 677,1476 288,-169 -124,-1421 -229,-1704 -477,-1294 -1223,-2375 -2259,-3230 -285,-236 -500,-452 -706,-334z M7642 9182c-134,106 -123,154 -199,336 -337,806 -918,1742 -1463,2357 -517,584 -1060,1127 -1693,1598 -363,271 -99,630 230,456 192,-102 962,-791 1156,-999 893,-957 1144,-1172 1887,-2505 99,-178 503,-945 447,-1139 -52,-181 -231,-210 -365,-104z M5037 11604c319,156 366,23 535,-181 156,-189 233,-294 383,-497 579,-787 1768,-3341 1465,-3774 -21,-30 -349,-322 -472,243 -280,1289 -842,2609 -1670,3603 -161,193 -334,283 -241,606z M10064 10859c-129,104 -490,821 -613,1020 -599,965 -799,1113 -1441,1893 -56,68 -384,415 -399,444 -133,259 123,459 367,318 414,-240 2180,-2637 2437,-3366 99,-280 -116,-498 -351,-309z M1662 2588c-340,348 -930,1396 -1094,1766 -171,384 -481,1313 -528,1761 -26,251 109,461 345,342 167,-84 288,-910 369,-1172 486,-1560 1265,-2257 1362,-2461 382,-381 751,-741 1204,-1073 273,-199 542,-353 851,-508 626,-316 1256,-539 2020,-660 1149,-182 2349,-67 3425,332 236,88 791,430 959,230 297,-353 -385,-531 -609,-625 -1037,-433 -2325,-607 -3454,-479 -814,93 -1435,254 -2121,544 -396,167 -1453,745 -1700,1014 -442,348 -875,786 -1029,989l0 0z M14179 7424c-168,131 -123,629 -212,1108 -69,371 -163,714 -278,1042 -115,326 -239,636 -393,925 -60,112 -211,334 -222,443 -21,213 185,363 393,216 563,-400 1671,-4482 712,-3734z M4798 9964c-186,65 -85,-5 -206,173 -65,95 -84,118 -148,202 -425,558 -507,621 -1029,1079 -350,306 -1178,789 -1228,880 -114,206 33,403 292,344 346,-80 1450,-986 1647,-1174 141,-136 886,-965 954,-1164 83,-243 -74,-411 -282,-340z M1834 6844c-202,130 -516,1211 -1420,2011 -96,85 -232,161 -199,360 32,194 224,244 390,142 426,-260 1658,-1981 1603,-2361 -25,-169 -196,-266 -374,-152z M7418 12026c-326,-128 -424,61 -681,386 -173,220 -376,431 -561,625 -551,576 -1275,950 -968,1245 202,193 473,-99 691,-294 228,-204 412,-375 607,-578l826 -929c153,-185 171,-217 86,-455z M3023 12981c-97,1099 1737,-726 1745,-748 89,-267 -166,-419 -381,-287 -111,68 -300,260 -432,361 -315,243 -595,416 -932,674z M11581 12194c-141,63 -616,832 -611,979 6,161 145,265 330,206 116,-37 627,-795 604,-993 -19,-167 -174,-259 -323,-192z M1934 10351c-333,-118 -422,71 -637,222 -130,92 -501,265 -278,520 188,214 504,-71 632,-166 248,-185 423,-212 283,-576z';
@@ -4483,7 +4484,7 @@
     title_unyielding: { title: "Непреклонный", content: "Титул укоренившейся дисциплины — тридцать дней без единого срыва, то, что перестало быть усилием воли и стало натурой. Кредиты за любое упражнение начисляются щедрее." },
     title_limit_conqueror: { title: "Покоритель предела", content: "Титул подчинённого предела — двадцать пять раз предел был пройден так же легко, как обычный день. Кредиты во время самого Преодоления предела начисляются особенно щедро." },
     title_gate_trader: { title: "Торговец Врат", content: "Титул торгового расчёта — полсотни сделок, достаточно, чтобы перестать теряться в ценах Магазина. Продажа расходников приносит больше обычного." },
-    rank_trial: { title: "Испытание ранга", content: "Ранг отражает не уровень, а подтверждённую силу Игрока. Когда регулярные тренировки подготовили тело к следующему рубежу, открывается доступ к Испытанию ранга. Испытание проверяет силу и выносливость, и по его итогу подтверждается ранг, которого Игрок действительно достиг, иногда сразу через несколько ступеней. Условия сообщаются перед каждым испытанием. Подтверждённый ранг приносит награду, провал влечёт штраф." },   // v7.6.1: с первым предложением
+    rank_trial: { title: "Испытание ранга", content: "Ранг отражает не уровень, а подтверждённую силу Игрока. Когда регулярные тренировки подготовили тело к следующему рубежу, открывается доступ к Испытанию ранга. Испытание проверяет силу и выносливость, и по его итогу подтверждается ранг, которого Игрок действительно достиг, иногда сразу через несколько ступеней. Условия сообщаются перед каждым испытанием. Подтверждённый ранг приносит награду, провал влечёт штраф. Повторения, выполненные в испытании, засчитываются в дневное задание при любом его итоге." },   // v7.6.1: с первым предложением
     rank_e: { title: "E-Ранг", content: "Начальный ранг пробуждённого. Игрок доказал, что способен выдержать нагрузку, которую обычный человек избегает. Дисциплина дала первый измеримый результат: организм перешёл от случайных усилий к устойчивой работе. Это точка отсчёта, с которой начинается Путь эволюции." },   // v7.6.0: главы рангов — «подтверждено испытанием»
     rank_d: { title: "D-Ранг", content: "Первый этап эволюции, подтверждённый испытанием. Игрок преодолел базовую слабость E-ранга: организм адаптировался к регулярным нагрузкам." },
     rank_c: { title: "C-Ранг", content: "Устойчивый прогресс подтверждён испытанием. Физическая выносливость и скорость восстановления Игрока после нагрузок значительно превышают показатели обычного человека." },
@@ -7462,7 +7463,13 @@
   function stripNoticeMarkup(text) { return String(text).replace(/!!([^!]+)!!/g, '$1').replace(/%%([^%]+)%%/g, '$1'); }
   // v9.2.0: полученное одним списком; несколько предметов — «Получены предметы»; %%…%% — экипировка, фиолетовым
   function gotItems(names) { return `${names.length > 1 || / ×\d+$/.test(names[0]) ? 'Получены предметы' : 'Получен предмет'}: ${names.join(', ')}`; }
-  function noticeHtml(text) { return creditsHtml(text).replace(/!!([^!]+)!!/g, '<span class="notice-pen">$1</span>').replace(/%%([^%]+)%%/g, '<span class="notice-gear">$1</span>'); }
+  // v9.2.7 (решение пользователя): «Получен предмет:» / «Получены предметы:» — предметы с новой строки, название не рвётся (целиком на следующую; длиннее строки — по словам).
+  // Только уведомления о получении; в журнале — одной строкой, остальные тексты переносятся по словам.
+  function noticeHtml(text) {
+    const m = /^(Получен предмет|Получены предметы): (.+)$/.exec(String(text)); if (!m) return noticeInline(text);
+    const L = m[2].split(', '); return `${m[1]}: <br>` + L.map((t, i) => `<span class="notice-it">${noticeInline(t)}${i < L.length - 1 ? ',' : ''}</span>`).join(' ');
+  }
+  function noticeInline(text) { return creditsHtml(text).replace(/!!([^!]+)!!/g, '<span class="notice-pen">$1</span>').replace(/%%([^%]+)%%/g, '<span class="notice-gear">$1</span>'); }
   function logNotification(text) {
     text = stripNoticeMarkup(text);
     const now = new Date();
@@ -7529,6 +7536,7 @@
     let runeHalvedAny = false;
     let lastCompletedCount = 0;
     if (now >= nextReset && window.Track && Track.dayEnd) { try { Track.dayEnd(); } catch (e) {} }   // v8.1.0: остаток бега по треку — в уходящий день, до итога
+    if (now >= nextReset) { try { examCarry(true); } catch (e) {} }   // v9.2.7: повторения испытания, итог которого не досмотрен, — в уходящий день
     while (now >= nextReset) {
       const dayKey = dateKeyFromTimestamp(data.lastReset);
       // If the day was ever fully completed, record 100% even if data.completed
@@ -9859,9 +9867,17 @@
       const progDayKey = dateKeyFromTimestamp(data.lastReset);
       if (!data.dailyExerciseLog[progDayKey]) data.dailyExerciseLog[progDayKey] = { pushups: 0, squats: 0, pullups: 0, press: 0, steps: 0 };
       data.dailyExerciseLog[progDayKey][id] = (data.dailyExerciseLog[progDayKey][id] || 0) + val;
-      if (data.completed[id] >= target) {
-        questCheckDrawId = id;   // v6.9.0: галочка прорисовывается при следующей отрисовке
-        playSound('questDone');
+      if (data.completed[id] >= target) questClose(item, id);
+      saveData(); render();
+      fxRelease();
+    };
+  });
+
+  // v9.2.7: упражнение закрыто — награда и, если задание выполнено целиком, всё, что положено за день. Зовут кнопки «+» и перенос повторений
+  // испытания ранга (quiet — без надписи COMPLETE, звука и «выполнено на N%»: там одно уведомление на всё).
+  function questClose(item, id, quiet) {
+        if (!quiet) questCheckDrawId = id;   // v6.9.0: галочка прорисовывается при следующей отрисовке
+        if (!quiet) playSound('questDone');
         const expGained = getDynamicExp(parseInt(item.dataset.exp), data.level, id);
         gainExp(expGained);
         data.expGainedToday = (data.expGainedToday || 0) + expGained;
@@ -9869,7 +9885,7 @@
         let critMsg = "";
         if (data.activeScroll !== 'renunciation') {
           const critChance = Math.max(0, data.stats.agi - 10) * 0.5;
-          if (Math.random() * 100 < critChance) { creds = Math.floor(creds * 1.5); critMsg = " BONUS!"; playSound('bonus'); }
+          if (Math.random() * 100 < critChance) { creds = Math.floor(creds * 1.5); critMsg = " BONUS!"; if (!quiet) playSound('bonus'); }
           if (id === "steps" && isArtifactEquipped('crystal_speed')) creds *= 1.1;
         }
         if (data.activeScroll !== 'renunciation' && isArtifactEquipped('crystal_shadow')) creds *= 1.15;   // v6.8.4
@@ -9892,7 +9908,7 @@
           data.focusRewardExp = (data.focusRewardExp || 0) + expGained;
           data.focusRewardCredits = (data.focusRewardCredits || 0) + Math.floor(creds);
         }
-        completeFx(item, expGained, Math.floor(creds), critMsg);   // v7.4.4: новая надпись COMPLETE (демо 109)
+        if (!quiet) completeFx(item, expGained, Math.floor(creds), critMsg);   // v7.4.4: новая надпись COMPLETE (демо 109)
         // Snapshot today's completion status BEFORE checkLevelUp() — a level-up
         // raises target thresholds, which would otherwise retroactively "undo"
         // progress just counted this same click (e.g. showing "0%" right after
@@ -9911,7 +9927,7 @@
         checkLevelUp();
         if (donePct < 100 && !data.progressNoticesShown.includes(donePct)) {
           data.progressNoticesShown.push(donePct);
-          fxNotice(() => showNotice(`Задание дня выполнено на ${donePct}%.`, 'info'));
+          if (!quiet) fxNotice(() => showNotice(`Задание дня выполнено на ${donePct}%.`, 'info'));
         }
         if (!data.dailyNotices.complete && wasAllDone) {
           data.dailyNotices.complete = true;
@@ -9961,11 +9977,8 @@
           }
           if (renouncedDay) stoneGrantDay();   // v8.2.7: Камень Расплаты за день под Отречением
         }
-      }
-      saveData(); render();
-      fxRelease();
-    };
-  });
+        return { exp: expGained, cr: Math.floor(creds + 1e-9) };
+  }
 
   function incStat(stat) {
     if (data.statPoints > 0) {
@@ -12173,7 +12186,7 @@
     if (!d.run) s.vals = s.vals.map(v => v == null ? 0 : v);
     s.tUsed = Math.round(Math.min(exStageT(id), d.run ? (s.mode === 'track' ? 1210 : 2410) : exStrengthLen(exCutOf(id))));   // v8.1.0: по треку — подготовка и 20 минут   // v7.6.13: время этапа (часы испытания), не больше полного срока
     s.st = 'done'; e.act = null;
-    // повторения испытания — в ТН (с множителем режима), в «Прогресс» и в дневной журнал упражнений; в задание дня не идут
+    // повторения испытания — в ТН (с множителем режима), в «Прогресс» и в дневной журнал упражнений; в задание дня — после итога (examCarry, v9.2.7)
     const reps = d.run ? s.steps : s.vals.reduce((a, v) => a + (v || 0), 0);
     if (reps > 0) {
       tnAdd(id, reps, 0, 0);
@@ -12464,7 +12477,7 @@
     examRecordLast('ok', sc);
     data.examToday = { ok: true, rank: k };
     logNotification(`Испытание ранга пройдено. Подтверждён ранг ${RANK_BOX_NAME[k]}.`);
-    data.examPost = { kind: 'ok', ranks, xp, pace, step: 'win' };
+    data.examPost = { kind: 'ok', ranks, xp, pace, step: 'win', reps: examRepsOf(data.exam) };
     data.exam = null;
     saveData(); examAccSync();
     examRankFx(k);
@@ -12485,6 +12498,33 @@
     setTimeout(() => { document.body.classList.remove('rkfx'); examPostRun(); }, dl + 3300);
   }
   // продолжение после итога: окно ранга → Кодекс и титул → LEVEL UP → вопрос → сбой → главная
+  // v9.2.7 (решения пользователя): повторения завершённых этапов — в дневное задание при любом итоге. data.examPost.reps — { упражнение: сколько }, убирается до
+  // переноса (дважды не сработает и после перезапуска). В «Прогресс», усталость и ТН они записаны при закрытии этапа — здесь только счётчик задания и награда.
+  // Не переносятся: задание уже выполнено, раунд Предела, закрытое или снятое Переносом упражнение; лишнее сверх цели — только в «Прогрессе».
+  function examRepsOf(e) { const r = {}; if (e && e.S) EX_IDS.forEach(id => { const s = e.S[id]; if (!s || s.st !== 'done') return; const n = EX_ST[id].run ? s.steps : (s.vals || []).reduce((a, v) => a + (v || 0), 0); if (n > 0) r[id] = n; }); return Object.keys(r).length ? r : undefined; }
+  function examCarry(atReset) {   // true — что-то перенесено; atReset — итог остался с прошлого цикла: в уходящий день, до его итога
+    const p = data.examPost, reps = p && p.reps; if (!reps) return false; delete p.reps;
+    if (data.isGoalMet || allQuestsDone() || dayDoneNow() || dayEffectHold()) { saveData(); return false; }
+    const nt = [], f0 = fxNotice, done = []; let any = false, xp = 0, cr = 0;
+    fxNotice = (fn, ms) => nt.push([fn, ms]);   // уведомления дня — после уведомления о переносе
+    try {
+      EX_IDS.forEach(id => {
+        if (!(reps[id] > 0) || (data.activeScroll === 'transfer' && id === data.transferExerciseId)) return;
+        const item = document.querySelector(`.quest-item[data-id="${id}"]`), t = getDynamicTarget(parseInt(item.dataset.target), data.dailyTargetLevel, id), c = data.completed[id] || 0;
+        if (c >= t) return;
+        any = true; data.completed[id] = Math.min(t, c + reps[id]);
+        if (data.completed[id] >= t) { const r = questClose(item, id, true); done.push(EX_ST[id].nm.toLowerCase()); xp += r.exp; cr += r.cr; }
+      });
+    } finally { fxNotice = f0; }
+    saveData(); render();
+    if (!any) return false;
+    const txt = 'Повторения испытания засчитаны в дневное задание.' + (done.length ? ` Выполнено: ${done.join(', ')}. Награда: +${xp}\u00a0EXP, +${cr}\u00a0◈.` : '');
+    if (atReset) {   // день уже прошёл: журнал и уведомления дня очистятся — показать итог и полученные предметы после сброса
+      const L = [txt], sn = showNotice; showNotice = m => { if (/^Получен/.test(m)) L.push(m); }; try { nt.forEach(([fn]) => fn()); } finally { showNotice = sn; }
+      setTimeout(() => L.forEach(m => showNotice(m, 'info')), 4000);
+    } else { showNotice(txt, 'info'); nt.forEach(([fn, ms]) => fxNotice(fn, ms)); }
+    return true;
+  }
   function examPostRun() {
     const p = data.examPost; if (!p) return;
     if (p.kind === 'ok' && p.step === 'win') {
@@ -12520,10 +12560,11 @@
   }
   function examAsk() {
     const p = data.examPost; if (!p) return;
+    if (p.reps) { exAllowN = true; if (examCarry()) { examWhenIdle(examAsk, 1200); return; } }   // v9.2.7: сначала повторения — в задание, потом вопрос
     if (data.isGoalMet || allQuestsDone()) { examFinishAll(); return; }   // задание уже выполнено — вопроса нет
     const lim = data.level >= 3 ? ', Преодоление предела станет доступно' : '';
     document.getElementById('exC6').innerHTML = `<div class="danger-warning-step">
-      <div class="ex-line">${p.kind === 'ok' ? 'Испытание ранга пройдено.' : 'Испытание ранга завершено.'} Нагрузка испытания может быть засчитана вместо дневного задания: штрафа и награды за задание не будет, серия дней сохранится${lim}.</div>
+      <div class="ex-line">${p.kind === 'ok' ? 'Испытание ранга пройдено.' : 'Испытание ранга завершено.'} Повторения засчитаны, но дневное задание ещё не выполнено. Его можно закрыть испытанием: штрафа и награды за невыполненные упражнения не будет, серия дней сохранится${lim}.</div>
       <div class="danger-btn-row">${exBtn('Засчитать испытание', 'examAnswer(true)')}${exBtn('Продолжить задание', 'examAnswer(false)')}</div></div>`;
     examShowWin(6);
   }
@@ -12542,6 +12583,7 @@
     saveData();
   }
   function examFinishAll() {
+    examCarry();   // v9.2.7: отказ и истёкшее время — без вопроса; уведомление выйдет после экрана испытания
     data.examPost = null; exAllowN = false; saveData();
     if (document.body.classList.contains('exm')) examGlitch(() => { examExitUI(); examReleaseN(); });
     else { render(); examReleaseN(); }
@@ -12559,7 +12601,7 @@
     data.examToday = { ok: false, kind };
     if (e && e.act) examWake(false);
     data.exam = null;
-    data.examPost = { kind, step: kind === 'low' ? 'ask' : 'end' };
+    data.examPost = { kind, step: kind === 'low' ? 'ask' : 'end', reps: examRepsOf(e) };
     // v7.6.13: «Не пройдено» — упражнения ниже норматива следующего ранга (в порядке этапов)
     const weak = kind === 'low' && sc ? EX_IDS.filter((id, i) => sc.per[i] < rankIndex(data.rank) + 2).map(id => EX_ST[id].nm.toLowerCase()) : [];
     const why = weak.length ? 'Порог следующего ранга не достигнут. Форма не подтверждена: ' : '';
@@ -12892,6 +12934,7 @@
     if (data.exam && data.exam.st === 'offered') data.exam.min = !!data.exam.min; else if (data.exam) delete data.exam.min;   // v7.6.6: «свёрнуто» — только у предложения
     if (!data.exam) data.exam = null;
     if (data.examPost && !(data.examPost.kind && ['ok', 'late', 'refuse', 'time', 'low'].includes(data.examPost.kind))) data.examPost = null;
+    if (data.examPost && data.examPost.reps !== undefined) { const r = {}, o = data.examPost.reps; if (o && typeof o === 'object') EX_IDS.forEach(id => { if (Number.isFinite(o[id]) && o[id] > 0) r[id] = Math.min(100000, Math.floor(o[id])); }); if (Object.keys(r).length) data.examPost.reps = r; else delete data.examPost.reps; }   // v9.2.7
     if (data.examPost && data.examPost.kind === 'ok' && !(Array.isArray(data.examPost.ranks) && data.examPost.ranks.every(okRank))) data.examPost = null;
     if (data.examPost && data.examPost.kind === 'ok') { const pc = data.examPost.pace; data.examPost.pace = Number.isFinite(pc) ? Math.max(0, Math.min(EX_PACE_MAX, Math.round(pc))) : 0; }   // v7.6.13
     data.examDelayUntil = Number.isFinite(data.examDelayUntil) ? data.examDelayUntil : null;

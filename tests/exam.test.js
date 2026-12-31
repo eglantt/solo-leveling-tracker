@@ -236,8 +236,8 @@ const HIDE = `document.querySelectorAll('.status-overlay').forEach(o => o.style.
   check('X33b через 2 с — LEVEL UP (уровень вырос), очередь строго: Кодекс E, D, C → титул → «Достигнут …-й уровень.»', E(w, '__lv.length') === 1 && E(w, '__lv[0] - __t0') >= 1950 && E(w, '__lv[0] - __t0') < 2600
     && (() => { const q = J(w, '[currentNotificationBody].concat(notificationQueue.map(x => x.body))').filter(Boolean).join(' | '); return /^Записано в Кодекс: E-Ранг \| Записано в Кодекс: D-Ранг \| Записано в Кодекс: C-Ранг \| Новый титул: Пробужденный.*Достигнут \d+-й уровень\./.test(q); })(), JSON.stringify(J(w, '[__lv.map(t => t - __t0), currentNotificationBody, notificationQueue.map(x => x.body)]')));
   check('X34 после окна: главы E, D, C и «Пробужденный» вместо «Новичка»', ['rank_e', 'rank_d', 'rank_c', 'title_probuzhdenny'].every(c => J(w, 'data.codexUnlocked').includes(c)) && JSON.stringify(J(w, 'data.titlesUnlocked')) === '["Пробужденный"]' && E(w, 'data.activeTitle') === 'Пробужденный');
-  E(w, CLR + 'examAsk()');
-  check('X35 вопрос о дневном задании (с Пределом с 3-го уровня)', E(w, 'exOv6.style.display') === 'flex' && /Испытание ранга пройдено\. Нагрузка испытания может быть засчитана вместо дневного задания: штрафа и награды за задание не будет, серия дней сохранится, Преодоление предела станет доступно\./.test(E(w, 'exC6.textContent')));
+  E(w, CLR + 'examAsk()'); for (let q = 0; q < 24 && E(w, 'exOv6.style.display') !== 'flex'; q++) { await sleep(500); E(w, CLR); }   // v9.2.7: сначала перенос повторений и уведомление
+  check('X35 вопрос о дневном задании (с Пределом с 3-го уровня)', E(w, 'exOv6.style.display') === 'flex' && /Испытание ранга пройдено\. Повторения засчитаны, но дневное задание ещё не выполнено\. Его можно закрыть испытанием: штрафа и награды за невыполненные упражнения не будет, серия дней сохранится, Преодоление предела станет доступно\./.test(E(w, 'exC6.textContent')));
   E(w, 'data.consecutiveDays = 4; data.beadStreak = 0; data.consumables.bone_bead = 0; data.penaltyStreak = 4; data.penaltyRun = 2; examAnswer(true)'); await sleep(1200);
   check('X36 «Засчитать испытание»: день закрыт без награды; галочки, кнопки заблокированы; Предел доступен', E(w, 'data.isGoalMet') && E(w, 'data.examCredited') && E(w, "document.body.classList.contains('exm')") === false
     && E(w, "document.querySelector('.quest-item[data-id=\"pushups\"] .add').disabled") && E(w, "document.querySelector('.quest-item[data-id=\"pushups\"] .qcheck').classList.contains('done')") && E(w, 'allQuestsDone()'));
@@ -294,6 +294,47 @@ const HIDE = `document.querySelectorAll('.status-overlay').forEach(o => o.style.
   E(w, 'examAnswer(false)'); await sleep(1300);
   check('X48 «Продолжить задание» — обычный день', E(w, 'data.isGoalMet') === false && E(w, 'data.examCredited') === false);
   w.close();
+
+  // ---- v9.2.7: повторения испытания — в дневное задание ----
+  { const ST = (o, xtra) => `data.exam.S = {}; EX_IDS.forEach(id => data.exam.S[id] = { st: 'idle', re: 1, vals: [null, null, null, null], cut: [0, 0, 0, 0], steps: 0, t0: 0 }); ${Object.entries(o).map(([k, v]) => k === 'steps' ? `Object.assign(data.exam.S.steps, { st: 'done', steps: ${v} });` : `Object.assign(data.exam.S.${k}, { st: 'done', vals: [${v}, 0, 0, 0] });`).join(' ')} ${xtra || ''}`;
+    const T = id => E(w, `getDynamicTarget(parseInt(document.querySelector('.quest-item[data-id="${id}"]').dataset.target), data.dailyTargetLevel, '${id}')`);
+    const N = () => J(w, 'window.__M'), start = async x => { w = await mk(ready + 'examOffer(false); examGo(2); examAccept(); examStart();'); await sleep(1300); E(w, CLR + `window.__M = []; const en0 = enqueueNotification; enqueueNotification = p => { __M.push(p.body); }; data.isGoalMet = false; data.examCredited = false; data.dayDone = 0; data.dailyNotices.complete = false; data.completed = {}; Object.keys(totalStats).forEach(k => { if (typeof totalStats[k] === 'number') totalStats[k] = 0; }); data.credits = 0; data.exp = 0; data.level = 12; data.consumables = {}; data.stats.agi = 10; ${x || ''}`); };
+    const TXT = 'Повторения испытания засчитаны в дневное задание.';
+    // не дотянул
+    await start("data.completed = { pushups: 40, press: 100000 }"); const tP = T('pushups');
+    E(w, ST({ pushups: tP - 40, squats: 20, press: 30, steps: 2200 }, "data.exam.act = 'pullups'; data.exam.S.pullups.vals = [9, null, null, null];") + 'window.__tn = JSON.stringify(data.tnToday); examFail("low", examScore())');
+    check('X90 «не пройдено»: до закрытия окна провала в задание ничего не идёт, повторения запомнены', E(w, 'data.completed.pushups') === 40 && JSON.stringify(J(w, 'data.examPost.reps')) === JSON.stringify({ pushups: tP - 40, squats: 20, press: 30, steps: 2200 }), JSON.stringify(J(w, 'data.examPost')));
+    const debt0 = E(w, 'data.expDebt'), pos0 = E(w, 'xpPos()'); E(w, HIDE + 'closeExamPenalty()'); await sleep(700);
+    const xp = E(w, 'data.expGainedToday'), cr = E(w, 'data.credits');
+    check('X91 перенос: начатое закрыто, другое прибавлено, закрытое раньше не тронуто, незавершённый этап не идёт', E(w, 'data.completed.pushups') === tP && E(w, 'data.completed.squats') === 20 && E(w, 'data.completed.press') === 100000 && E(w, 'data.completed.steps') === 2200 && !E(w, 'data.completed.pullups'), JSON.stringify(J(w, 'data.completed')));
+    check('X91a награда — за одно закрытое, обычная; долг гасится; «Прогресс», ТН и усталость не удвоены', xp > 0 && cr > 0 && E(w, 'xpPos()') - pos0 === xp && debt0 > 0 && E(w, 'totalStats.pushups') === 0 && E(w, 'JSON.stringify(data.tnToday) === __tn'), JSON.stringify([xp, cr, debt0]));
+    check('X91b одно уведомление с итогом, без «выполнено на N%»', N().filter(m => m.startsWith(TXT)).join() === `${TXT} Выполнено: отжимания. Награда: +${xp}\u00a0EXP, +${cr}\u00a0◈.` && !N().some(m => /выполнено на/.test(m)), JSON.stringify(N()));
+    await sleep(2500); check('X92 потом — вопрос с новым текстом; «Засчитать»: день закрыт, награда за закрытое остаётся', E(w, 'exOv6.style.display') === 'flex' && /^\s*Испытание ранга завершено\. Повторения засчитаны, но дневное задание ещё не выполнено\./.test(E(w, 'exC6.textContent')) && !E(w, 'data.examPost.reps'), E(w, 'exC6.textContent'));
+    E(w, 'examAnswer(true)'); await sleep(900); check('X92a второй раз не переносится', E(w, 'data.examCredited') === true && E(w, 'data.completed.squats') === 20 && E(w, 'data.credits') === cr); w.close();
+    // отказ: завершённые этапы — в задание, вопроса нет
+    await start(); E(w, ST({ squats: 33 }) + "examFail('refuse')"); E(w, HIDE + 'closeExamPenalty()'); await sleep(1300);
+    check('X93 отказ: повторения в задании, вопроса нет, уведомление без списка', E(w, 'data.completed.squats') === 33 && E(w, 'exOv6.style.display') !== 'flex' && E(w, 'data.examPost') === null && N().includes(TXT), JSON.stringify(N())); w.close();
+    // всё закрылось: обычный выполненный день
+    await start("data.consecutiveDays = 2"); E(w, ST(Object.fromEntries(['pushups', 'squats', 'pullups', 'press', 'steps'].map(i => [i, T(i) + 7]))) + "examFail('time')"); E(w, HIDE + 'closeExamPenalty()'); await sleep(1300);
+    check('X94 закрылись все пять: день выполнен по-обычному (бусина, отметка дня), лишнее сверх цели не пишется', E(w, 'allQuestsDone()') && E(w, 'dayDoneNow()') && !E(w, 'data.isGoalMet') && E(w, 'data.dailyNotices.complete') && E(w, 'data.completed.pushups') === T('pushups') && /Выполнено: отжимания, приседания, подтягивания, пресс, бег\./.test(N().join('|')), JSON.stringify([N(), J(w, 'data.completed')]));
+    check('X94a уведомление о переносе — раньше уведомлений дня', N().findIndex(m => m.startsWith(TXT)) >= 0 && !N().slice(0, N().findIndex(m => m.startsWith(TXT))).some(m => /бусина|Задание/.test(m)), JSON.stringify(N())); w.close();
+    // не переносится
+    for (const [n, x] of [['задание выполнено', "EX_IDS.forEach(i => data.completed[i] = 1e6)"], ['раунд Предела', "data.isGoalMet = true; data.limitBreakRoundPending = true; data.completed = { squats: 5 }"]]) {
+      await start(x); const c0 = E(w, 'JSON.stringify(data.completed)'); E(w, ST({ squats: 40, press: 40 }) + "examFail('refuse')"); E(w, HIDE + 'closeExamPenalty()'); await sleep(1300);
+      check(`X95 ${n}: в счётчики ничего, уведомления нет`, E(w, 'JSON.stringify(data.completed)') === c0 && !N().some(m => m.startsWith(TXT)) && E(w, 'data.examPost') === null, JSON.stringify(N())); w.close(); }
+    await start("data.activeScroll = 'transfer'; data.transferExerciseId = 'squats'"); E(w, ST({ squats: 40, press: 21 }) + "examFail('refuse')"); E(w, HIDE + 'closeExamPenalty()'); await sleep(900); check('X95a снятое Переносом — пропускается', !E(w, 'data.completed.squats') && E(w, 'data.completed.press') === 21); w.close();
+    // перезапуск и сброс дня до переноса
+    await start(); E(w, ST({ squats: 44 }) + 'examFail("low", examScore()); saveData()'); const sv = E(w, "localStorage.getItem(STORAGE_KEY)"); w.close();
+    w = boot(sv); await sleep(300); E(w, CLR + HIDE); for (let q = 0; q < 24 && !E(w, 'data.completed.squats'); q++) { await sleep(500); E(w, CLR + "document.querySelectorAll('.status-overlay:not(#exOv6)').forEach(o => o.style.display = 'none')"); }
+    check('X96 закрыто на окне провала: перенос после перезапуска, один раз', E(w, 'data.completed.squats') === 44 && !(E(w, 'data.examPost') && E(w, 'data.examPost.reps')), JSON.stringify(J(w, 'data.examPost'))); w.close();
+    { const o = JSON.parse(sv); o.lastReset -= 86400000; w = boot(JSON.stringify(o)); await sleep(400); const h = J(w, 'data.history'), k = Object.keys(h).sort()[0] || ''; const kk = E(w, `dateKeyFromTimestamp(${o.lastReset})`);
+      check('X97 наступил новый день: повторения — в уходящий (журнал дня), новое задание с нуля', !(E(w, 'data.completed.squats') > 0) && !!h[kk] && !(J(w, 'data.examPost') || {}).reps, JSON.stringify([kk, h[kk], J(w, 'data.completed')])); w.close(); }
+    { const o = JSON.parse(sv); o.lastReset -= 86400000; o.examPost.reps = { pushups: 1e4, squats: 1e4, pullups: 1e4, press: 1e4, steps: 1e5 }; w = boot(JSON.stringify(o)); await sleep(400); const e = J(w, 'data.history')[E(w, `dateKeyFromTimestamp(${o.lastReset})`)] || {};
+      check('X97a и закрывает его: в Летописи «выполнено», без штрафа', e.status === 'success' && e.donePercent === 100, JSON.stringify(e)); w.close(); }
+    // уведомления о получении
+    w = await mk(); check('X98 «Получен предмет» — с новой строки, название целиком; экипировка цветная; журнал и отказы прежние', E(w, "noticeHtml('Получен предмет: Теневые наплечники.')") === 'Получен предмет: <br><span class="notice-it">Теневые наплечники.</span>'
+      && E(w, "noticeHtml('Получены предметы: %%Теневая кираса%%, Руна Роста ×2')") === 'Получены предметы: <br><span class="notice-it"><span class="notice-gear">Теневая кираса</span>,</span> <span class="notice-it">Руна Роста ×2</span>'
+      && E(w, "stripNoticeMarkup('Получены предметы: %%А%%, Б')") === 'Получены предметы: А, Б' && !/notice-it|<br>/.test(E(w, "noticeHtml('Использование Руны Роста невозможно: идёт испытание ранга.')")) && E(w, "noticeHtml('Получен предмет: <b>x</b>')").includes('&lt;b&gt;')); w.close(); }
 
   // ---- v7.6.7: «Начать раунд N», кольцо-комета, отступ в беге ----
   w = await mk(ready + "examOffer(false); examGo(2); examAccept(); examStart();"); await sleep(1300); E(w, CLR);
