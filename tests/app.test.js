@@ -953,7 +953,7 @@ async function runeBoltTests() {
   check('RB8a (v6.10.1) через ~1 с разряд ещё идёт', !!svg.querySelector('path'));
   await sleep(450);   // ~1,4 с от запуска
   check('RB8 к 1,3–1,4 с разряд погас; длительность 1,2 с', !svg.querySelector('path') && E(w, 'RUNE_BOLT_DURATION') === 1200);
-  check('RB9 видимость ограничена кругом иконки', !!svg.querySelector('clipPath circle') && svg.querySelector('g').getAttribute('clip-path').startsWith('url(#runeBoltClip'));
+  check('RB9 (v9.2.8) видимость ограничена контуром камня (многоугольник, выход за край 2 px)', (svg.querySelector('clipPath polygon') || { getAttribute: () => '' }).getAttribute('points').trim().split(/\s+/).length > 20 && svg.querySelector('g').getAttribute('clip-path').startsWith('url(#runeBoltClip'));
   const dirs = new Set(JSON.parse(E(w, `JSON.stringify(Array.from({length: 400}, () => Math.round(pickRuneBoltDirection() / (Math.PI / 4) * 1000) / 1000))`)));
   check('RB10 направления — только 8 допустимых', [...dirs].every(x => Number.isInteger(x) && x >= 0 && x <= 7) && dirs.size === 8, [...dirs].join(','));
   // интервал 8–15 с, независимый у каждой руны

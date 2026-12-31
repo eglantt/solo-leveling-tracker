@@ -109,11 +109,12 @@ function makeEnv(opts) {
     const ALL = [...new Set([].concat(...LOG.map(r => r.files)))];
     const A = u => new URL(u, BASE).href;
     const both = (r, n) => r.files.includes(`./icons/items/${n}.png`) && r.files.includes(`./icons/items-s/${n}.png`);
-    const others = ['./icons/items/rune_protection.png', './icons/items-s/rune_protection.png', './fonts/orbitron-latin-500-normal.woff2'];
-    check('S8 журнал замен: 8.2.2 — три руны, 8.2.3 — Руна Исправления и Сфера Роста, 8.2.4 — две шкатулки, 8.2.5 — снова Руна Абсолютной Защиты и Сфера Роста, 8.2.6 — Руна Искупления, 8.2.9 — иконка титула «Целеустремлённый», 8.2.17 — иконка «Преодоление предела», 8.2.35 — пять артефактов, 9.1.1 — две печати, 9.2.0 — картинка Бремени и значки печатей (большие картинки печатей убраны); у каждой большая и маленькая; все файлы существуют',
-      LOG.map(r => r.id).join() === 'v8-2-2,v8-2-3,v8-2-4,v8-2-5,v8-2-6,v8-2-9,v8-2-17,v8-2-35,v9-1-1,v9-2-0,v9-2-1'
+    const others = ['./icons/items/potion_growth.png', './icons/items-s/potion_growth.png', './fonts/orbitron-latin-500-normal.woff2'];
+    check('S8 журнал замен: 8.2.2 — три руны, 8.2.3 — Руна Исправления и Сфера Роста, 8.2.4 — две шкатулки, 8.2.5 — снова Руна Абсолютной Защиты и Сфера Роста, 8.2.6 — Руна Искупления, 8.2.9 — иконка титула «Целеустремлённый», 8.2.17 — иконка «Преодоление предела», 8.2.35 — пять артефактов, 9.1.1 — две печати, 9.2.0 — картинка Бремени и значки печатей (большие картинки печатей убраны), 9.2.8 — все 15 рун; у каждой большая и маленькая; все файлы существуют',
+      LOG.map(r => r.id).join() === 'v8-2-2,v8-2-3,v8-2-4,v8-2-5,v8-2-6,v8-2-9,v8-2-17,v8-2-35,v9-1-1,v9-2-0,v9-2-1,v9-2-8'
       && ['seal_limit', 'seal_growth'].every(n => both(LOG[8], n)) && LOG[8].files.length === 4
       && both(LOG[10], 'box_anomaly') && LOG[10].files.length === 2
+      && ['rune_protection', 'rune_stability', 'rune_protection_charged', 'rune_protection_absolute', 'rune_restoration_charged', 'rune_redemption', 'rune_return', 'rune_correction', 'rune_cleansing', 'rune_fate_cleansing', 'rune_cleansing_full', 'rune_freedom', 'rune_burden_release', 'rune_growth_charged', 'rune_limit_charged'].every(n => both(LOG[11], n)) && LOG[11].files.length === 30
       && both(LOG[9], 'effect_anomaly_burden') && LOG[9].files.length === 7 && LOG[9].gone.length === 5 && LOG[9].gone.every(u => !fs.existsSync(path.join(__dirname, '..', u)) && !code.includes("\n  '" + u + "',"))
       && ['rune_protection_absolute', 'rune_burden_release', 'rune_return'].every(n => both(LOG[0], n)) && LOG[0].files.length === 6
       && ['rune_correction', 'sphere_growth'].every(n => both(LOG[1], n)) && LOG[1].files.length === 4
@@ -123,9 +124,9 @@ function makeEnv(opts) {
       && both(LOG[5], 'title_determined') && LOG[5].files.length === 2
       && both(LOG[6], 'effect_limit_break') && LOG[6].files.length === 2
       && ['amulet_will', 'amulet_continuity', 'crystal_speed', 'crystal_insight', 'crystal_shadow'].every(n => both(LOG[7], n)) && LOG[7].files.length === 10
-      && ALL.length === 43 && ALL.every(u => fs.existsSync(path.join(__dirname, '..', u))), JSON.stringify(LOG));
+      && ALL.length === 63 && ALL.every(u => fs.existsSync(path.join(__dirname, '..', u))), JSON.stringify(LOG));
     // обновление с каждой прежней версии: отметки сделанных записей уже есть — удаляются только файлы остальных
-    for (const [from, done] of [['8.2.1', 0], ['8.2.2', 1], ['8.2.3', 2], ['8.2.4', 3], ['8.2.5', 4], ['8.2.8', 5], ['8.2.16', 6], ['8.2.34', 7], ['9.1.0', 8], ['9.1.2', 9], ['9.2.0', 10]]) {
+    for (const [from, done] of [['8.2.1', 0], ['8.2.2', 1], ['8.2.3', 2], ['8.2.4', 3], ['8.2.5', 4], ['8.2.8', 5], ['8.2.16', 6], ['8.2.34', 7], ['9.1.0', 8], ['9.1.2', 9], ['9.2.0', 10], ['9.2.7', 11]]) {
       env = makeEnv({});
       const a = new Map(); for (const u of [...ALL, ...others]) a.set(A(u), new Response('old'));
       LOG.slice(0, done).forEach(r => a.set(A('./__asset-refresh/' + r.id), new Response('1')));
@@ -144,7 +145,7 @@ function makeEnv(opts) {
     check('S8 незаменённая иконка — из кэша, без сети', (await res.text()) === 'old' && env.log.length === 0);
     a.set(A(LAST.files[1]), new Response('again'));
     await env.fire('activate').all();
-    check('S8 повторная активация: ничего не удаляется', a.has(A(LAST.files[1])) && a.has(A(LOG[0].files[1])));
+    check('S8 повторная активация: ничего не удаляется', a.has(A(LAST.files[1])) && a.has(A(LOG[10].files[1])));
     a.delete(A(LAST.files[1]));
     env.log.length = 0; await env.nav().all(); await sleep(50);
     check('S8 фоновая докачка заменённых — мимо HTTP-кэша', env.log.some(l => l.url.endsWith(LAST.files[1].slice(1))) && env.log.filter(l => ALL.some(u => l.url.endsWith(u.slice(1)))).every(l => l.cacheMode === 'reload'), env.log.filter(l => /rune_|sphere_|box_/.test(l.url)).map(l => l.url.replace(BASE, '') + ':' + l.cacheMode).join(', '));
@@ -166,11 +167,11 @@ function makeEnv(opts) {
     check('S9 повторный запрос техники — из хранилища, без сети', r.ok && env.log.length === 0);
     // обычное обновление: старый кэш каркаса удаляется, хранилище техники того же номера — остаётся; старое хранилище техники — удаляется
     env = makeEnv({ offline: true });
-    env.store.set('solo-leveling-app-v9-2-6', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
+    env.store.set('solo-leveling-app-v9-2-7', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
     env.store.set('solo-leveling-tech-t0', new Map([[BASE + 'tech/pose.js', new Response('old-tech')]]));
     env.store.set(TECH, new Map(TFILES.map(u => [new URL(u, BASE).href, new Response('cur:' + u)])));
     await env.fire('activate').all();
-    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v9-2-6') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
+    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v9-2-7') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
     r = await env.get('./tech/model.js').responded;
     check('S9 сразу после обновления, без сети: техника открывается из хранилища', r.ok && (await r.text()) === 'cur:./tech/model.js');
     // фоновая докачка — в хранилище техники, мимо HTTP-кэша, недостающие только

@@ -22,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-2-7';
+const CACHE_VERSION = 'v9-2-8';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -124,6 +124,39 @@ const ASSET_REFRESHES = [
   { id: 'v9-2-1', files: [
     './icons/items/box_anomaly.png',
     './icons/items-s/box_anomaly.png'
+  ] },
+  // v9.2.8: все 15 рун — новые камни и знаки
+  { id: 'v9-2-8', files: [
+    './icons/items/rune_protection.png',
+    './icons/items/rune_stability.png',
+    './icons/items/rune_protection_charged.png',
+    './icons/items/rune_protection_absolute.png',
+    './icons/items/rune_restoration_charged.png',
+    './icons/items/rune_redemption.png',
+    './icons/items/rune_return.png',
+    './icons/items/rune_correction.png',
+    './icons/items/rune_cleansing.png',
+    './icons/items/rune_fate_cleansing.png',
+    './icons/items/rune_cleansing_full.png',
+    './icons/items/rune_freedom.png',
+    './icons/items/rune_burden_release.png',
+    './icons/items/rune_growth_charged.png',
+    './icons/items/rune_limit_charged.png',
+    './icons/items-s/rune_protection.png',
+    './icons/items-s/rune_stability.png',
+    './icons/items-s/rune_protection_charged.png',
+    './icons/items-s/rune_protection_absolute.png',
+    './icons/items-s/rune_restoration_charged.png',
+    './icons/items-s/rune_redemption.png',
+    './icons/items-s/rune_return.png',
+    './icons/items-s/rune_correction.png',
+    './icons/items-s/rune_cleansing.png',
+    './icons/items-s/rune_fate_cleansing.png',
+    './icons/items-s/rune_cleansing_full.png',
+    './icons/items-s/rune_freedom.png',
+    './icons/items-s/rune_burden_release.png',
+    './icons/items-s/rune_growth_charged.png',
+    './icons/items-s/rune_limit_charged.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
