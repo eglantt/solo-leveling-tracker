@@ -146,6 +146,8 @@ const stones = w => E(w, 'data.consumables.stone_reckoning || 0');
     E(w, "openFullCatalog ? openFullCatalog() : null");
     const off = E(w, `(() => { const c=document.querySelector('[data-cat-id="stone_reckoning"]'); if(!c) return 'нет карточки'; const b=c.querySelectorAll('.item-btn-stack button'); return b[1] ? b[1].disabled : 'нет кнопки'; })()`);
     check('S14a каталог Длани: карточка есть, «+» при 3 неактивна', off === true, off);
+    E(w, "showItemPreview('stone_reckoning','К')"); const nb = E(w, "itemPreviewOverlay.classList.contains('no-blur')"); E(w, "itemPreviewOverlay.style.display='none'; fullCatalogOverlay.style.display='none'; openInv(); showItemPreview('stone_reckoning','К')");
+    check('S14b (v9.2.6) окно предмета: из каталога Длани — без размытия, из Инвентаря — с ним', nb === true && !E(w, "itemPreviewOverlay.classList.contains('no-blur')")); E(w, "itemPreviewOverlay.style.display='none'; invOverlay.style.display='none'");
     E(w, 'rebirthApply({items:false})');
     check('S15 Перерождение без галочки «Предметы»: камни остаются', stones(w) === 3, stones(w));
     E(w, 'rebirthApply({items:true})');
