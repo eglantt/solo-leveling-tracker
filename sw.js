@@ -22,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-2-3';
+const CACHE_VERSION = 'v9-2-4';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
