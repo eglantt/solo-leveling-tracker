@@ -1,0 +1,29 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Демо 141 — звуки</title><style>
+*{box-sizing:border-box}body{margin:0;background:#030812;color:#d8ecfb;font:16px/1.4 system-ui,sans-serif;padding:14px 14px 150px;max-width:620px;margin:auto;-webkit-tap-highlight-color:transparent}
+h1{font-size:19px;margin:2px 0 4px}.h{color:#8fb0c8;font-size:14px;margin:0 0 14px}
+section{border:1px solid #1d4c70;border-radius:10px;padding:12px;margin-bottom:14px;background:#06101d}section.r{border-color:#6b2222}
+.t{display:flex;gap:12px;align-items:center;margin-bottom:10px}.t img{width:58px;height:58px;object-fit:contain}.t b{font-size:17px;display:block}.t span{color:#8fb0c8;font-size:13.5px}
+.v{display:block;width:100%;text-align:left;background:#0a1a2c;color:inherit;border:1px solid #24557c;border-radius:8px;padding:10px 12px;margin-bottom:8px;font:inherit;cursor:pointer}.v small{display:block;color:#8fb0c8;font-size:13px;margin-top:2px}
+.v.sel{border-color:#40c0ff;background:#0d2a45}.r .v.sel{border-color:#ff6a5a;background:#2a1014}.v i{float:right;font-style:normal;font-size:13px;color:#40ffaa}.v:active{transform:scale(.985)}
+.l{display:flex;align-items:center;gap:10px;font-size:14.5px;margin-top:4px}.l input{flex:1;height:34px;accent-color:#40c0ff}.l output{width:52px;text-align:right;font-weight:700}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#050d18f5;border-top:1px solid #1d4c70;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}#bar>div{max-width:592px;margin:auto}.b{display:flex;gap:8px}.b button{flex:1;background:#0d2a45;color:#e8f6ff;border:1px solid #40c0ff;border-radius:8px;padding:11px 6px;font:600 14.5px system-ui;cursor:pointer}.b button:active{background:#17507e}
+#s{font-size:13px;color:#a9c6dc;margin-top:8px;user-select:all}
+</style></head><body><h1>Демо 141 — звуки Бремени и Предела</h1><p class="h">Касание варианта включает звук и выбирает его. Повторное касание выключает. Звук идёт без конца, как в приложении до касания. Громкость меняется на ходу.</p>
+<div id="S"></div><div id="bar"><div><div class="b"><button id="seq">Подряд по 7 с</button><button id="off">Выключить</button><button id="cp">Скопировать сборку</button></div><div id="s"></div></div></div>
+<script>ENGINE</script><script>
+const SEC=[{id:'w',t:'Ожидающее Бремя',d:'Камень спит, картинка неподвижна',img:'IMG_W',def:'w_bowl',vol:40,o:['none','w_hum','w_heart','w_bowl','w_breath']},{id:'a',t:'Активное Бремя',d:'Звук из приложения, для сравнения',img:'IMG_A',def:'burden',vol:55,o:['burden'],r:1},{id:'p',t:'Преодоление предела',d:'Картинка неподвижна',img:'IMG_P',def:'p_crystal',vol:55,o:['none','p_crystal','p_power','p_choir','p_burst']}];
+const N={none:{n:'Без звука',d:'Как сейчас'},burden:{n:'Тяжёлый гул',d:'В такт дыханию камня. Сейчас в приложении громкость 55%'}};const inf=id=>N[id]||VOICES.V[id];
+const st={};let X=null,cur=null,sq=null;const $=i=>document.getElementById(i);
+function ctx(){if(!X){const c=new (window.AudioContext||window.webkitAudioContext)();X=SLSeal.sound.init(c)}if(X.c.state!=='running')X.c.resume();return X}
+function halt(tm){if(cur){VOICES.stop(cur.h,tm);cur=null}marks()}
+function play(s,id){halt(.35);if(id==='none')return;const x=ctx(),v=st[s].vol/100;const h=id==='burden'?Object.assign(SLSeal.sound.burden(SLSeal.layers.rhythm(600),600,Math.max(v,.0001),x),{k:1.8}):VOICES.start(id,x,v);cur={s,id,h};marks()}
+function marks(){document.querySelectorAll('.v').forEach(b=>{const on=cur&&cur.id===b.dataset.id&&cur.s===b.dataset.s;b.classList.toggle('sel',st[b.dataset.s].id===b.dataset.id);b.querySelector('i').textContent=on?'▶ звучит':''});$('s').textContent=build()}
+function build(){const f=s=>st[s].id==='none'?'без звука':'«'+inf(st[s].id).n+'», '+st[s].vol+'%';return 'Сборка 141 — Ожидающее Бремя: '+f('w')+'; Активное Бремя: '+st.a.vol+'%; Предел: '+f('p')}
+function noseq(){if(sq){clearTimeout(sq);sq=null;$('seq').textContent='Подряд по 7 с'}}
+SEC.forEach(s=>{st[s.id]={id:s.def,vol:s.vol};const e=document.createElement('section');if(s.r)e.className='r';e.innerHTML=`<div class="t"><img src="${s.img}" alt=""><div><b>${s.t}</b><span>${s.d}</span></div></div>`+s.o.map(o=>`<button class="v" data-s="${s.id}" data-id="${o}"><i></i>${inf(o).n}<small>${inf(o).d}</small></button>`).join('')+`<label class="l">Громкость<input type="range" min="0" max="100" step="5" value="${s.vol}"><output>${s.vol}%</output></label>`;$('S').appendChild(e);
+ e.querySelectorAll('.v').forEach(b=>b.onclick=()=>{noseq();const on=cur&&cur.id===b.dataset.id&&cur.s===s.id;st[s.id].id=b.dataset.id;if(on)halt();else play(s.id,b.dataset.id);marks()});
+ e.querySelector('input').oninput=ev=>{st[s.id].vol=+ev.target.value;e.querySelector('output').textContent=ev.target.value+'%';if(cur&&cur.s===s.id)cur.h.m.gain.setTargetAtTime(st[s.id].vol/100*cur.h.k,X.c.currentTime,.05);marks()}});
+$('off').onclick=()=>{noseq();halt()};$('seq').onclick=()=>{if(sq){noseq();halt();return}let i=0;const q=['w','a','p'];$('seq').textContent='Остановить';const go=()=>{if(i>=3){noseq();halt();return}const s=q[i++];play(s,st[s].id);sq=setTimeout(go,7000)};go()};
+$('cp').onclick=async()=>{const t=build();let ok=0;try{await navigator.clipboard.writeText(t);ok=1}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}$('cp').textContent=ok?'Скопировано':'Скопируйте строку ниже';setTimeout(()=>$('cp').textContent='Скопировать сборку',1600)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){noseq();halt(.1)}});marks();
+</script></body></html>
