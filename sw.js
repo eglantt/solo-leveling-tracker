@@ -22,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-2-2';
+const CACHE_VERSION = 'v9-2-3';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -208,6 +208,7 @@ const ASSET_FILES = [
   './icons/items/title_limit_conqueror.png',
   './icons/items/title_gate_trader.png',
   './icons/items/effect_anomaly_burden.png',
+  './icons/items/effect_anomaly_burden_wait.png',
   './icons/items/effect_limit_break.png',
   './icons/items/scroll_transfer.png',
   './icons/items/scroll_focus.png',
@@ -246,6 +247,7 @@ const ASSET_FILES = [
   './icons/items-s/crystal_shadow.png',
   './icons/items-s/crystal_speed.png',
   './icons/items-s/effect_anomaly_burden.png',
+  './icons/items-s/effect_anomaly_burden_wait.png',
   './icons/items-s/effect_limit_break.png',
   './icons/items-s/key_crimson.png',
   './icons/items-s/key_purple.png',

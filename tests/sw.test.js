@@ -166,11 +166,11 @@ function makeEnv(opts) {
     check('S9 повторный запрос техники — из хранилища, без сети', r.ok && env.log.length === 0);
     // обычное обновление: старый кэш каркаса удаляется, хранилище техники того же номера — остаётся; старое хранилище техники — удаляется
     env = makeEnv({ offline: true });
-    env.store.set('solo-leveling-app-v9-2-1', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
+    env.store.set('solo-leveling-app-v9-2-2', new Map([[BASE + 'tech/pose.js', new Response('old-in-app')]]));
     env.store.set('solo-leveling-tech-t0', new Map([[BASE + 'tech/pose.js', new Response('old-tech')]]));
     env.store.set(TECH, new Map(TFILES.map(u => [new URL(u, BASE).href, new Response('cur:' + u)])));
     await env.fire('activate').all();
-    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v9-2-1') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
+    check('S9 обновление: хранилище техники того же номера сохранено, старое и прежний кэш каркаса удалены', env.store.has(TECH) && !env.store.has('solo-leveling-tech-t0') && !env.store.has('solo-leveling-app-v9-2-2') && env.store.get(TECH).size === TFILES.length, [...env.store.keys()].join(', '));
     r = await env.get('./tech/model.js').responded;
     check('S9 сразу после обновления, без сети: техника открывается из хранилища', r.ok && (await r.text()) === 'cur:./tech/model.js');
     // фоновая докачка — в хранилище техники, мимо HTTP-кэша, недостающие только
