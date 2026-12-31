@@ -259,11 +259,13 @@ const HIDE = `document.querySelectorAll('.status-overlay').forEach(o => o.style.
   { const ga = id => E(w, `glowAttrs('${id}')`);
     const css = [...w.document.querySelectorAll('style')].map(x => x.textContent).join('\n');
     check('X41a v7.6.5: шкатулки ранга светятся ровно (без пульсации), Shadow Monarch — шире; Шкатулка Аномалии пульсирует, как раньше',
-      /class="item-icon-img rank-glow"/.test(ga('box_rank_sss')) && !/pulse-glow-special/.test(ga('box_rank_sss')) && /rank-glow rank-glow-m/.test(ga('box_rank_monarch')) && /pulse-glow-special/.test(ga('box_anomaly'))
+      /class="item-icon-img rank-glow"/.test(ga('box_rank_sss')) && !/pulse-glow-special/.test(ga('box_rank_sss')) && /rank-glow rank-glow-m/.test(ga('box_rank_monarch')) && /pulse-glow-special/.test(ga('crystal_clarity')) && ga('box_anomaly') === ' class="item-icon-img anom-glow"'
       && /\.rank-glow \{ filter: drop-shadow\(0 0 6px var\(--glow\)\) drop-shadow\(0 0 12px var\(--glow\)\)/.test(css) && /\.rank-glow\.rank-glow-m \{ filter: drop-shadow\(0 0 10px var\(--glow\)\) drop-shadow\(0 0 22px var\(--glow\)\)/.test(css));
     E(w, HIDE + "showItemPreview('box_rank_monarch', 'Шкатулка ранга Shadow Monarch')");
     check('X41b v7.6.5: окно предмета — копия-свечение без пульсации; её правило действует и на уходящей копии окна (data-gid)',
       E(w, "itemPreviewGlow.className") === 'rank-glow rank-glow-m' && /\.item-preview-box img:is\(#itemPreviewGlow, \[data-gid="itemPreviewGlow"\]\) \{ position: absolute !important/.test(css));
+    { E(w, "showItemPreview('box_anomaly','Шкатулка Аномалии')"); const a = E(w, "[itemPreviewGlow.className, itemPreviewGlow.style.display, itemPreviewGlow.src === itemPreviewImg.src].join()"); E(w, "showItemPreview('box_basalt','Б')");
+      check('X-AN (v9.2.1) Шкатулка Аномалии: в окне предмета светится сама шкатулка, у обычной — нет', a === 'anom-glow-p,block,true' && E(w, "itemPreviewGlow.style.display") === 'none', a); E(w, "itemPreviewOverlay.style.display='none'"); }
     E(w, HIDE);
     check('X41c v7.6.5: значок испытания в Летописи — только контур, внутри квадратика (2 px от рамки, 9 px)', /fill="none" stroke="#40ffaa"/.test(E(w, "calExHex('#40ffaa')")) && /fill="none" stroke="rgba\(170,190,215,\.45\)"/.test(E(w, 'calExHex(null)'))
       && /\.day-cell \.cal-ex \{ position: absolute; top: 2px; left: 2px; width: 9px; height: 9px;/.test(css)); }
@@ -418,7 +420,7 @@ const HIDE = `document.querySelectorAll('.status-overlay').forEach(o => o.style.
     w = await mk(ready + ST + " updateSysCurrent(); sysExamCondToggle(); closeSysTools(); " + HIDE + " statusOverlay.style.display = 'flex';");
     await sleep(1800);
     const held = E(w, 'data.exam === null');
-    E(w, HIDE); await sleep(1500);
+    E(w, HIDE); for (let q = 0; q < 24 && !E(w, 'data.exam'); q++) await sleep(250);   // v9.2.1: до 6 с — на медленной машине 1,5 с не хватало
     check('X85 пока открыто окно — ждёт; окно закрыто — предложение', held && E(w, "data.exam && data.exam.st") === 'offered');
     w.close();
 

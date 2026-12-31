@@ -22,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-2-0';
+const CACHE_VERSION = 'v9-2-1';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -119,6 +119,10 @@ const ASSET_REFRESHES = [
     './icons/items/mag_seal_transfer.png',
     './icons/items/mag_seal_renunciation.png',
     './icons/items/mag_seal_freeze.png'
+  ] },
+  { id: 'v9-2-1', files: [
+    './icons/items/box_anomaly.png',
+    './icons/items-s/box_anomaly.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
