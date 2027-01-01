@@ -103,17 +103,23 @@ const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'i
   check('Y1 отнять EXP 1000 при 1500 → 500; уровень, долг, штрафы, серия, счётчик бусины — без изменений',
     E(w, 'data.exp') === 500 && E(w, 'data.level') === 20 && E(w, 'data.expDebt') === 0 && E(w, 'data.totalPenalties') === 2 && E(w, 'data.consecutiveDays') === 7 && E(w, 'data.beadStreak') === 1);
   E(w, 'data.exp = 300'); run('subExpAction', 'sysExpInput', -1000);
-  check('Y2 отнять EXP «−1000» при 300 → 0, долг не создаётся', E(w, 'data.exp') === 0 && E(w, 'data.expDebt') === 0);
+  check('Y2 (v9.2.15) минус не принимается: «−1000» — ничего; 1000 при 300 → 0, долг не создаётся', E(w, 'data.exp') === 300 && (run('subExpAction', 'sysExpInput', 1000), E(w, 'data.exp') === 0 && E(w, 'data.expDebt') === 0));
   E(w, 'data.exp = 0; data.expDebt = 300'); run('addExpAction', 'sysExpInput', 1000);
   check('Y3 добавить EXP при долге 300: +1000 → долг 0, опыт +700', E(w, 'data.expDebt') === 0 && E(w, 'data.exp') === 700);
-  E(w, 'data.exp = 0; data.expDebt = 300'); run('addExpAction', 'sysExpInput', -200);
-  check('Y4 добавить EXP «−200» при долге 300 → долг 100, опыт 0 (знак не учитывается)', E(w, 'data.expDebt') === 100 && E(w, 'data.exp') === 0);
+  E(w, 'data.exp = 0; data.expDebt = 300'); run('addExpAction', 'sysExpInput', 200);
+  check('Y4 добавить EXP 200 при долге 300 → долг 100, опыт 0', E(w, 'data.expDebt') === 100 && E(w, 'data.exp') === 0);
   E(w, 'data.expDebt = 0; data.exp = 0; data.level = 20'); run('addExpAction', 'sysExpInput', E(w, 'getExpToNext(20)') + 5);
   check('Y5 добавить EXP поднимает уровень', E(w, 'data.level') === 21);
   E(w, 'data.credits = 500'); run('subCreditsAction', 'sysCreditsInput', 300);
-  const c1 = E(w, 'data.credits'); E(w, 'data.credits = 100'); run('subCreditsAction', 'sysCreditsInput', -300);
-  const c2 = E(w, 'data.credits'); run('addCreditsAction', 'sysCreditsInput', -250);
-  check('Y6 кредиты: отнять 300 при 500 → 200, при 100 → 0, добавить «−250» → +250', c1 === 200 && c2 === 0 && E(w, 'data.credits') === 250, `${c1}/${c2}/${E(w, 'data.credits')}`);
+  const c1 = E(w, 'data.credits'); E(w, 'data.credits = 100'); run('subCreditsAction', 'sysCreditsInput', 300);
+  const c2 = E(w, 'data.credits'); run('addCreditsAction', 'sysCreditsInput', -250); run('addCreditsAction', 'sysCreditsInput', '2.5'); run('addCreditsAction', 'sysCreditsInput', '1e5'); const c3 = E(w, 'data.credits'); run('addCreditsAction', 'sysCreditsInput', 250);
+  check('Y6 кредиты: отнять 300 при 500 → 200, при 100 → 0, «−250», «2.5», «1e5» — ничего, 250 → +250', c1 === 200 && c2 === 0 && c3 === 0 && E(w, 'data.credits') === 250, `${c1}/${c2}/${E(w, 'data.credits')}`);
+  { const F = { sysExpInput: '0/9999999', sysLevelInput: '1/999', sysCreditsInput: '0/9999999', fzSetInput: '0/100' };
+    check('Y6a (v9.2.15) границы стрелок и цифровая клавиатура у всех четырёх полей; других числовых полей нет', Object.keys(F).every(i => { const e = D.getElementById(i); return e.min + '/' + e.max === F[i] && e.step === '1' && e.getAttribute('inputmode') === 'numeric'; }) && D.querySelectorAll('input[type=number]').length === 4);
+    const bi = (d, t) => { const ev = new w.Event('beforeinput', { cancelable: true }); ev.data = d; ev.inputType = t || 'insertText'; D.getElementById('sysExpInput').dispatchEvent(ev); return ev.defaultPrevented; };
+    check('Y6b минус, запятая, точка, «e» не вводятся, цифры и удаление — да', ['-', ',', '.', 'e', '+', '-5'].every(d => bi(d)) && !bi('7') && !bi(null, 'deleteContentBackward') && bi(null, 'insertFromDrop'));
+    const e = D.getElementById('sysLevelInput'); e.value = '12345'; e.dispatchEvent(new w.Event('input')); const a = e.value; e.value = '-7'; e.dispatchEvent(new w.Event('input')); check('Y6c длина — по наибольшему; прорвавшийся минус — возврат к прежнему', a === '123' && e.value === '123', a + ' ' + e.value);
+    const L = E(w, 'data.level'); run('setLevelAction', 'sysLevelInput', 0); run('setLevelAction', 'sysLevelInput', -11); check('Y6d уровень 0 и −11 — ничего', E(w, 'data.level') === L); }
   const before = E(w, 'JSON.stringify([data.exp, data.credits, data.level])');
   D.getElementById('sysExpInput').value = ''; D.getElementById('sysCreditsInput').value = 'abc';
   E(w, 'subExpAction(); addExpAction(); subCreditsAction(); addCreditsAction()');

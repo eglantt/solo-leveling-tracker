@@ -290,8 +290,8 @@ const SET = (w, v) => { E(w, `document.getElementById('fzSetInput').value = ${JS
   check('L10 пусто и не число — ничего', before === e1 && before === e2);
   SET(w, 250);
   check('L11 больше 100 → 100', near(F(w), 100));
-  SET(w, -5);
-  check('L12 меньше 0 → 0', near(F(w), 0)); }
+  SET(w, -5); SET(w, '30.5'); const n1 = near(F(w), 100); SET(w, 0);
+  check('L12 (v9.2.15) минус и дробь — ничего, 0 → 0', n1 && near(F(w), 0)); }
 { const w = fresh();
   E(w, 'data.completed={pushups:7}; data.fatigue.fast=40; data.fatigue.slow=40; data.fatigue.last={id:"pushups",t:Date.now(),x:.3,d:.2}; data.fatigue.lastEnd=Date.now(); data.fatigue.t=Date.now(); render()');
   const T0 = E(w, '__T'), reset0 = E(w, 'data.lastReset'), last0 = E(w, 'JSON.stringify(data.fatigue.last)'), lastEnd0 = E(w, 'data.fatigue.lastEnd');
