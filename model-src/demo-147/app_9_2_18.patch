@@ -1,0 +1,244 @@
+--- a/index.html
++++ b/index.html
+@@ -1872,6 +1872,30 @@
+     :is(#itemPreviewOverlay, [data-gid="itemPreviewOverlay"]).no-blur { -webkit-backdrop-filter: none; backdrop-filter: none; }
+     .anom-glow { filter: drop-shadow(0 0 5px rgba(255,51,68,.55)); }
+     .anom-glow-p { filter: drop-shadow(0 0 4px rgba(255,51,68,.6)) drop-shadow(0 0 8px rgba(255,51,68,.4)); }
++    /* v9.2.18: разделы Инвентаря и каталога Длани раскрываются касанием (демо 147–147c). Высота окна постоянная; позади — ровный тёмный фон без живого
++       размытия (замер на телефоне: с размытием 26 к/с даже в покое, без него — 60), главный экран и окно Длани под каталогом не рисуются. */
++    :is(#invOverlay, [data-gid="invOverlay"], #fullCatalogOverlay, [data-gid="fullCatalogOverlay"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0,4,12,.82) !important; }
++    body.acc-open .system-container, body.acc-cat #sysToolsOverlay { visibility: hidden !important; }
++    :is(#invOverlay, [data-gid="invOverlay"], #fullCatalogOverlay, [data-gid="fullCatalogOverlay"]) .status-window { height: 90vh; }
++    :is(#invOverlay, [data-gid="invOverlay"], #fullCatalogOverlay, [data-gid="fullCatalogOverlay"]) .status-body { flex: 1 1 auto; min-height: 0; overflow-anchor: none; }
++    .acc-stop *, .acc-stop *::before, .acc-stop *::after { animation-play-state: paused !important; }
++    .acS, .acB, .acW { position: relative; }
++    .acS { margin-bottom: 2px; }
++    .acB { padding-top: 6px; }
++    .acS:not(.op) > .acB { display: none; }
++    .acS.gone > .acB { display: block; position: absolute; left: 0; right: 0; pointer-events: none; }
++    .section-title.acH { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 0; box-sizing: border-box; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
++    .acH .nm { flex: 1; white-space: nowrap; }
++    .acH .th { order: 2; display: flex; gap: 5px; margin-left: auto; }
++    .acH .th img { display: block; width: 24px; height: 24px; object-fit: contain; }
++    .acH .ct { order: 3; margin-left: auto; font-family: 'Orbitron', 'Exo 2', sans-serif; font-size: .8rem; letter-spacing: 0; color: #9fd8ff; }
++    .acH .th + .ct { margin-left: 0; }
++    .acH .ar { order: 4; flex: 0 0 14px; width: 14px; height: 14px; transition: transform .8s ease; }
++    .acS.op > .acH .ar { transform: rotate(180deg); }
++    .acS.em > .acH { opacity: .4; cursor: default; }
++    .acS.em > .acH .ct { font-family: 'Exo 2 Text', 'Exo 2', sans-serif; font-size: .85rem; text-transform: none; }
++    .acS.em > .acH .ar { display: none; }
++    @media (max-width: 379px) { .section-title.acH { gap: 7px; } .acH .th { gap: 3px; } .acH .th img { width: 22px; height: 22px; } }
+     /* ===== v7.2.2: карточки предметов в «Классике» — раскладка как в «Системе» (Магазин, Инвентарь, каталог Длани):
+        название во всю ширину → иконка 44 px (с v7.4.7 — в рамке 58 px) + описание → кнопки. Две кнопки — пополам (зазор 10 px),
+        одна кнопка или цена — на месте второй. Строки через 4 px (до кнопок — 8 px, с v7.2.6); поля карточки, цвета и размер кнопок — прежние.
+@@ -2340,6 +2364,12 @@
+     /* v9.0.0: экипировка — в «Системе» прямые углы */
+     body.theme-sys :is(#ekOv, [data-gid="ekOv"]) .ek-stage, body.theme-sys :is(#ekOv, [data-gid="ekOv"]) .ek-b, body.theme-sys :is(#ekOv, [data-gid="ekOv"]) .ek-it, body.theme-sys :is(#ekOv, [data-gid="ekOv"]) .ek-it button, body.theme-sys .ek-row span, body.theme-sys :is(#gearOv, [data-gid="gearOv"]) .gear-list img { border-radius: 0; }
+     body.theme-sys.ek-open :is(#ekOv, [data-gid="ekOv"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(0,4,12,.82) !important; }
++    /* v9.2.18: разделы Инвентаря и каталога — в «Системе» */
++    body.theme-sys :is(#invOverlay, [data-gid="invOverlay"], #fullCatalogOverlay, [data-gid="fullCatalogOverlay"]) .sf-win.mwin { height: auto; }
++    body.theme-sys :is(#invOverlay, [data-gid="invOverlay"], #fullCatalogOverlay, [data-gid="fullCatalogOverlay"]) .sf-win.mwin > .sf-content { height: 92vh; }
++    body.theme-sys .sf-win.mwin .section-title.acH { margin: 0; gap: 9px; }
++    body.theme-sys .sf-win.mwin .acH .nm { flex: 0 0 auto; }
++    body.theme-sys .sf-win.mwin .section-title.acH::after { order: 1; }
+ </style>
+ </head>
+ <body>
+@@ -3263,9 +3293,10 @@
+   // comparison strings throughout the code were unified to use ё.
+   if (data.activeTitle === 'Целеустремленный') data.activeTitle = 'Целеустремлённый';
+   if (data.activeTitle === 'Вечный странник' || data.activeTitle === 'Странник') data.activeTitle = 'Бегущий';   // v7.5.12: «Странник» → «Бегущий»
++  if (data.activeTitle === 'Марафонец') data.activeTitle = 'Стремительный';   // v9.2.18
+   if (Array.isArray(data.titlesUnlocked)) {
+     data.titlesUnlocked = data.titlesUnlocked.map(t => t === 'Целеустремленный' ? 'Целеустремлённый' : t);
+-    data.titlesUnlocked = data.titlesUnlocked.map(t => (t === 'Вечный странник' || t === 'Странник') ? 'Бегущий' : t);
++    data.titlesUnlocked = data.titlesUnlocked.map(t => (t === 'Вечный странник' || t === 'Странник') ? 'Бегущий' : t === 'Марафонец' ? 'Стремительный' : t);
+   }
+   if (!Array.isArray(data.notificationLog)) data.notificationLog = [];
+   if (!Array.isArray(data.remindersFiredHours)) data.remindersFiredHours = [];
+@@ -3461,7 +3492,7 @@
+     "Целеустремлённый": { icon: "🔥", desc: "Ни один день не был потерян зря — семь дней подряд без единого срыва. Весь получаемый опыт увеличен на 5%." },
+     "Преодолевший предел": { icon: "⚡", desc: "Предел преодолён пять раз. Награда в кредитах во время Преодоления предела увеличена на 5%." },
+     "Бегущий": { icon: "👣", desc: "Сто тысяч шагов преодолено. Опыт за бег увеличен на 10%." },   // v7.5.12: было «Странник»
+-    "Марафонец": { icon: "🏃", desc: "Полмиллиона шагов остались позади — выносливость закалена долгим путём. Опыт за бег увеличен на 20%, а награда в кредитах — на 10%." },
++    "Стремительный": { icon: "🏃", desc: "Полмиллиона шагов остались позади — это движение уже не остановить. Опыт за бег увеличен на 20%, а награда в кредитах — на 10%." },
+     "Покоритель горизонта": { icon: "🌅", desc: "Миллион шагов преодолён — горизонт, что казался недостижимым, остался позади. Опыт за бег увеличен на 30%, а награда в кредитах — на 20%." },
+     "Неутомимый": { icon: "👊", desc: "Две тысячи отжиманий позади. Опыт за отжимания увеличен на 10%." },
+     "Несокрушимый": { icon: "🛡️", desc: "Пять тысяч отжиманий — тело закалено, воля не дрогнула. Опыт за отжимания увеличен на 20%, а награда в кредитах — на 10%." },
+@@ -4488,7 +4519,7 @@
+     title_vechny_strannik: { title: "Бегущий", content: "Титул преодолённого пути — сто тысяч шагов: расстояние, которое редко пробегают случайно. Бег отныне вознаграждается щедрее." },
+     title_preodolevshy_predel: { title: "Преодолевший предел", content: "Титул превзойдённой границы — пять раз предел был не просто достигнут, а пройден насквозь. Кредиты во время Преодоления предела начисляются щедрее обычного." },
+     title_probuzhdenny: { title: "Пробужденный", content: "Титул нового рубежа: первый ранг подтверждён испытанием. Опыт, получаемый отныне, чуть весомее прежнего." },   // v7.6.0
+-    title_marathoner: { title: "Марафонец", content: "Титул закалённой выносливости — полмиллиона шагов остались позади, путь, что закаляет не хуже самой суровой тренировки. Награда за бег растёт вместе с преодолённым расстоянием." },
++    title_marathoner: { title: "Стремительный", content: "Титул неудержимого движения — полмиллиона шагов остались позади, и путь не остановил Игрока. Награда за бег растёт вместе с преодолённым расстоянием." },
+     title_horizon_conqueror: { title: "Покоритель горизонта", content: "Титул покорённой дали — миллион шагов, цифра, что для большинства остаётся абстракцией, не личным опытом. Здесь она преодолена. Награда за бег — самая высокая из возможных." },
+     title_tireless: { title: "Неутомимый", content: "Титул неослабевающего усилия — две тысячи отжиманий, повторённых достаточно раз, чтобы перестать быть усилием и стать привычкой. Отжимания вознаграждаются щедрее." },
+     title_unbreakable: { title: "Несокрушимый", content: "Титул несломленного духа — пять тысяч отжиманий, нагрузка, способная сломить многих, но не сломившая. Награда за отжимания растёт вместе с пройденным путём." },
+@@ -4509,7 +4540,7 @@
+   };
+ 
+   const RANK_CODEX_MAP = { e:'rank_e', d:'rank_d', c:'rank_c', b:'rank_b', a:'rank_a', s:'rank_s', national:'rank_national', sss:'rank_sss', monarch:'rank_monarch' };
+-  const TITLE_CODEX_MAP = { "Целеустремлённый": "title_celeustremlenny", "Бегущий": "title_vechny_strannik", "Преодолевший предел": "title_preodolevshy_predel", "Пробужденный": "title_probuzhdenny", "Марафонец": "title_marathoner", "Покоритель горизонта": "title_horizon_conqueror", "Неутомимый": "title_tireless", "Несокрушимый": "title_unbreakable", "Сокрушитель": "title_breaker", "Непреклонный": "title_unyielding", "Покоритель предела": "title_limit_conqueror", "Торговец Врат": "title_gate_trader" };
++  const TITLE_CODEX_MAP = { "Целеустремлённый": "title_celeustremlenny", "Бегущий": "title_vechny_strannik", "Преодолевший предел": "title_preodolevshy_predel", "Пробужденный": "title_probuzhdenny", "Стремительный": "title_marathoner", "Покоритель горизонта": "title_horizon_conqueror", "Неутомимый": "title_tireless", "Несокрушимый": "title_unbreakable", "Сокрушитель": "title_breaker", "Непреклонный": "title_unyielding", "Покоритель предела": "title_limit_conqueror", "Торговец Врат": "title_gate_trader" };
+ 
+   function pickRandomNoRepeat(pool, category) {
+     let choice = pool[Math.floor(Math.random() * pool.length)];
+@@ -5268,7 +5299,7 @@
+         bonus += determinedBonus;
+       }
+       if (data.activeTitle === "Бегущий" && id === "steps") bonus += 0.10;
+-      if (data.activeTitle === "Марафонец" && id === "steps") bonus += 0.20;
++      if (data.activeTitle === "Стремительный" && id === "steps") bonus += 0.20;
+       if (data.activeTitle === "Покоритель горизонта" && id === "steps") bonus += 0.30;
+       if (data.activeTitle === "Неутомимый" && id === "pushups") bonus += 0.10;
+       if (data.activeTitle === "Несокрушимый" && id === "pushups") bonus += 0.20;
+@@ -7940,7 +7971,7 @@
+   }
+ 
+   // Order matters: index 0 = most significant title. Unknown/default title = least significant.
+-  const TITLE_PRIORITY = ["Покоритель горизонта", "Сокрушитель", "Покоритель предела", "Марафонец", "Несокрушимый", "Непреклонный", "Неутомимый", "Бегущий", "Преодолевший предел", "Целеустремлённый", "Торговец Врат", "Пробужденный", "Новичок"];
++  const TITLE_PRIORITY = ["Покоритель горизонта", "Сокрушитель", "Покоритель предела", "Стремительный", "Несокрушимый", "Непреклонный", "Неутомимый", "Бегущий", "Преодолевший предел", "Целеустремлённый", "Торговец Врат", "Пробужденный", "Новичок"];
+ 
+   function titleRank(name) {
+     const idx = TITLE_PRIORITY.indexOf(name);
+@@ -7987,7 +8018,7 @@
+     if (data.limitBreaksCount >= 5) unlockTitle("Преодолевший предел");
+     if (data.limitBreaksCount >= 25) unlockTitle("Покоритель предела");
+     if (totalStats.steps >= 100000) unlockTitle("Бегущий");
+-    if (totalStats.steps >= 500000) unlockTitle("Марафонец");
++    if (totalStats.steps >= 500000) unlockTitle("Стремительный");
+     if (totalStats.steps >= 1000000) unlockTitle("Покоритель горизонта");
+     if (totalStats.pushups >= 2000) unlockTitle("Неутомимый");
+     if (totalStats.pushups >= 5000) unlockTitle("Несокрушимый");
+@@ -8289,8 +8320,10 @@
+           </div>
+         </div>`;
+     }
++    Acc.before('cat');
+     cont.innerHTML = html;
+     document.getElementById('fullCatalogOverlay').style.display = 'flex';
++    Acc.after('cat');
+     relicFxCatalog();   // v7.7.6: блик и блёстки на иконке Чаши — всегда (карточка обновляется на месте, слой не пропадает)
+   }
+ 
+@@ -8430,8 +8463,78 @@
+     return ` class="item-icon-img pulse-glow-special" style="--glow:${color};--dur:${dur}s;--delay:${delay}s;"`;
+   }
+ 
++  // ===== v9.2.18: РАЗДЕЛЫ ИНВЕНТАРЯ И КАТАЛОГА ДЛАНИ (демо 147–147c, сборка пользователя) =====
++  // Окна собираются как раньше, затем before/after раскладывают список по разделам: .acS > .acH (заголовок) + .acB (карточки). Открыто сколько угодно
++  // разделов; что открыто — помнится до перезапуска (в сохранения не пишется). Движение — крупными кусками: весь список, всё ниже раздела, карточки
++  // раздела; только transform и прозрачность; сначала всё строится и рисуется на исходном месте, потом едет; рамка на это время стоит.
++  var Acc = (() => {
++    const MS = 800, EASE = 'cubic-bezier(.3,.05,.2,1)', AR = '<svg class="ar" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5 7 10l5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
++    const W = { inv: { ov: 'invOverlay', c: 'invContent', pics: true }, cat: { ov: 'fullCatalogOverlay', c: 'fullCatalogContent', pics: false } };
++    Object.values(W).forEach(w => { w.open = new Set(); w.an = []; w.st = 0; w.y = -1; });
++    const $ = id => document.getElementById(id), C = w => $(w.c), body = w => C(w).parentElement, secs = w => [...C(w).querySelectorAll('.acS')], top = e => e.getBoundingClientRect().top;
++    const sync = w => { if (typeof SysTheme !== 'undefined' && SysTheme && SysTheme.syncScroll) SysTheme.syncScroll($(w.ov)); };
++    function shade() {
++      const on = w => $(w.ov).style.display === 'flex', cat = on(W.cat);
++      document.body.classList.toggle('acc-open', on(W.inv) || cat); document.body.classList.toggle('acc-cat', cat);
++    }
++    function stop(w) {
++      w.an.forEach(a => { try { a.cancel(); } catch (e) {} }); w.an = []; w.st = 0; $(w.ov).classList.remove('acc-stop');
++      C(w).querySelectorAll('.acW').forEach(x => x.replaceWith(...x.childNodes));
++      C(w).querySelectorAll('.acS.gone').forEach(s => { s.classList.remove('gone'); s.lastChild.style.top = ''; });
++    }
++    function init(w) {
++      w.ready = true;
++      C(w).addEventListener('click', e => { const h = e.target.closest('.acH'); if (h) toggle(w, h.parentElement); });
++      C(w).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('acH')) { e.preventDefault(); toggle(w, e.target.parentElement); } });
++      new MutationObserver(() => { if (typeof document !== 'undefined' && document) shade(); }).observe($(w.ov), { attributes: true, attributeFilter: ['style'] });
++    }
++    function before(k) {   // окно уже открыто — раздел и прокрутка останутся на месте
++      const w = W[k]; if (!w.ready) init(w); stop(w); const was = $(w.ov).style.display === 'flex'; w.y = was ? body(w).scrollTop : -1;
++      C(w).style.minHeight = was ? C(w).offsetHeight + 'px' : '';
++    }
++    function after(k) {
++      const w = W[k], c = C(w), out = []; let b = null;
++      [...c.childNodes].forEach(n => {
++        if (n.nodeType === 1 && n.classList.contains('section-title')) {
++          const s = document.createElement('div'); s.className = 'acS'; s.dataset.s = n.textContent.trim(); b = document.createElement('div'); b.className = 'acB';
++          n.classList.add('acH'); n.setAttribute('role', 'button'); n.setAttribute('tabindex', '0'); s.append(n, b); out.push(s);
++        } else if (b) b.append(n);
++      });
++      c.textContent = ''; c.append(...out);
++      out.forEach(s => {
++        const name = s.dataset.s, L = [...s.lastChild.querySelectorAll('.item-card')], h = s.firstChild;
++        if (!L.length) { s.classList.add('em'); w.open.delete(name); } const on = w.open.has(name); s.classList.toggle('op', on); h.setAttribute('aria-expanded', String(on));
++        const th = w.pics ? L.slice(0, 4).map(x => x.querySelector('.item-icon img')).filter(Boolean).map(i => `<img src="${i.getAttribute('src')}" alt="">`).join('') : '';
++        h.innerHTML = `<span class="nm">${escapeHtml(name)}</span>${w.pics ? `<span class="th">${th}</span>` : ''}<span class="ct">${L.length || 'пусто'}</span>${AR}`;
++      });
++      c.style.minHeight = ''; shade(); sync(w); body(w).scrollTop = Math.max(0, w.y);
++    }
++    function toggle(w, s) {
++      if (!s || s.classList.contains('em')) return; stop(w);
++      const sc = body(w), H = secs(w), i = H.indexOf(s), on = !s.classList.contains('op'), y0 = H.map(x => top(x)), box = sc.getBoundingClientRect(), hh = s.firstChild.offsetHeight;
++      s.classList.toggle('op', on); s.firstChild.setAttribute('aria-expanded', String(on)); w.open[on ? 'add' : 'delete'](s.dataset.s);
++      sc.scrollTop += top(s) - (on ? box.top : y0[i]);   // открыли — заголовок наверх; закрыли — остаётся под пальцем
++      sync(w); if (!C(w).animate) return;
++      const cut = d => Math.max(-box.height, Math.min(box.height, d)), A = [], add = (e, kf, o) => { const a = e.animate(kf, Object.assign({ duration: MS, easing: EASE, fill: 'both' }, o)); a.pause(); A.push(a); };
++      const d = cut(y0[i] - top(s)), low = H.slice(i + 1);
++      const shift = low.length ? cut(y0[i + 1] - top(low[0]) - d) : 0;
++      if (Math.abs(d) > .5) add(C(w), [{ transform: `translateY(${d}px)` }, { transform: 'none' }]);
++      if (Math.abs(shift) > .5) { const x = document.createElement('div'); x.className = 'acW'; low[0].before(x); x.append(...low); add(x, [{ transform: `translateY(${shift}px)` }, { transform: 'none' }]); }
++      if (on) add(s.lastChild, [{ opacity: 0 }, { opacity: 1 }], { duration: MS * .65, delay: MS * .2, easing: 'ease-out' });
++      else { s.classList.add('gone'); s.lastChild.style.top = hh + 'px'; add(s.lastChild, [{ opacity: 1 }, { opacity: 0 }], { duration: MS / 3, easing: 'ease-out' }); }
++      w.an = A; w.st = 1; $(w.ov).classList.add('acc-stop');
++      // картинки, которые будут видны, раскодировать заранее (не дольше 0,2 с), затем два кадра на отрисовку — и ехать
++      const pics = on ? [...s.lastChild.querySelectorAll('.item-icon img')].slice(0, 7).map(m => m.decode ? m.decode().catch(() => {}) : 0) : [];
++      Promise.race([Promise.all(pics), new Promise(z => setTimeout(z, 200))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
++        if (w.an !== A) return; w.st = 2; A.forEach(a => a.play()); setTimeout(() => { if (w.an === A) stop(w); }, MS + 30);
++      })));
++    }
++    return { before, after, W, toggle: (k, name) => toggle(W[k], secs(W[k]).find(s => s.dataset.s === name)) };
++  })();
++
+   function openInv() {
+     const cont = document.getElementById('invContent');
++    Acc.before('inv');
+     cont.innerHTML = `<div class="section-title">Титулы</div>`;
+     data.titlesUnlocked.forEach(tName => {
+         const t = TITLES_DB[tName];
+@@ -8547,6 +8650,7 @@
+         </div>`;
+     });
+     document.getElementById('invOverlay').style.display = 'flex';
++    Acc.after('inv');
+     if (relicIds.length) relicFxInv();   // v7.7.5: блик и блёстки на иконке Чаши
+   }
+ 
+@@ -8568,7 +8672,7 @@
+     "Целеустремлённый": "title_determined",
+     "Преодолевший предел": "title_limitbreaker",
+     "Бегущий": "title_wanderer",
+-    "Марафонец": "title_marathoner",
++    "Стремительный": "title_marathoner",
+     "Покоритель горизонта": "title_horizon_conqueror",
+     "Неутомимый": "title_tireless",
+     "Несокрушимый": "title_unbreakable",
+@@ -9987,7 +10091,7 @@
+         if (data.creditBoostToday > 0) creds *= (1 + data.creditBoostToday);
+         if (data.activeScroll !== 'renunciation') {
+           if (data.activeTitle === "Преодолевший предел" && data.isGoalMet) creds *= 1.05;
+-          if (data.activeTitle === "Марафонец" && id === "steps") creds *= 1.1;
++          if (data.activeTitle === "Стремительный" && id === "steps") creds *= 1.1;
+           if (data.activeTitle === "Покоритель горизонта" && id === "steps") creds *= 1.2;
+           if (data.activeTitle === "Несокрушимый" && id === "pushups") creds *= 1.1;
+           if (data.activeTitle === "Сокрушитель" && id === "pushups") creds *= 1.2;
+@@ -10515,6 +10619,7 @@
+     const fixTitleSpelling = t => {
+       if (t === 'Целеустремленный') return 'Целеустремлённый';
+       if (t === 'Вечный странник' || t === 'Странник') return 'Бегущий';   // v7.5.12
++      if (t === 'Марафонец') return 'Стремительный';   // v9.2.18
+       return t;
+     };
+     let cleanTitlesUnlocked = Array.isArray(s.titlesUnlocked) ? s.titlesUnlocked.map(fixTitleSpelling).filter(k => TITLES_DB[k]) : [];
+@@ -11653,6 +11758,7 @@
+     const place = () => { if (!o.isConnected) return; const cs = getComputedStyle(img), px = v => parseFloat(v) || 0, pl = px(cs.paddingLeft), pr = px(cs.paddingRight), pt = px(cs.paddingTop), pb = px(cs.paddingBottom);
+       o.style.left = (img.offsetLeft + img.clientLeft + pl) + 'px'; o.style.top = (img.offsetTop + img.clientTop + pt) + 'px';
+       o.style.width = Math.max(0, img.clientWidth - pl - pr) + 'px'; o.style.height = Math.max(0, img.clientHeight - pt - pb) + 'px'; };
++    if (typeof ResizeObserver === 'function') new ResizeObserver(place).observe(img);   // v9.2.18: раздел был закрыт — место появляется с раскрытием
+     host.appendChild(o); place(); requestAnimationFrame(place); setTimeout(place, 120);
+     if (!img.complete) img.addEventListener('load', place, { once: true });
+     const every = big ? 650 : 1700;
