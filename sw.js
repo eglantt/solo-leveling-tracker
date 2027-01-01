@@ -22,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-2-11';
+const CACHE_VERSION = 'v9-2-12';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -256,6 +256,10 @@ const ASSET_REFRESHES = [
     './icons/items/armor_bracers.png',
     './icons/items/armor_greaves.png',
     './icons/items/sword_shadow.png'
+  ] },
+  // v9.2.12: полный доспех — большая картинка 1024
+  { id: 'v9-2-12', files: [
+    './icons/items/armor_full.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
