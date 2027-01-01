@@ -22,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-2-13';
+const CACHE_VERSION = 'v9-2-14';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -260,6 +260,19 @@ const ASSET_REFRESHES = [
   // v9.2.12: полный доспех — большая картинка 1024
   { id: 'v9-2-12', files: [
     './icons/items/armor_full.png'
+  ] },
+  // v9.2.14: новые картинки пяти свитков
+  { id: 'v9-2-14', files: [
+    './icons/items/scroll_freeze.png',
+    './icons/items/scroll_transfer.png',
+    './icons/items/scroll_focus.png',
+    './icons/items/scroll_contract.png',
+    './icons/items/scroll_renunciation.png',
+    './icons/items-s/scroll_freeze.png',
+    './icons/items-s/scroll_transfer.png',
+    './icons/items-s/scroll_focus.png',
+    './icons/items-s/scroll_contract.png',
+    './icons/items-s/scroll_renunciation.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
@@ -352,6 +365,7 @@ const ASSET_FILES = [
   './icons/items/scroll_focus.png',
   './icons/items/scroll_renunciation.png',
   './icons/items/scroll_contract.png',
+  './icons/items/scroll_exclusion.png',
   './icons/items/scroll_freeze.png',
   './icons/items/ice_layer_freeze.png',
   './icons/items/armor_pauldrons.png',
@@ -393,6 +407,7 @@ const ASSET_FILES = [
   './icons/items-s/key_scarlet.png',
   './icons/items-s/key_shadow.png',
   './icons/items-s/mag_seal_contract.png',
+  './icons/items-s/mag_seal_exclusion.png',
   './icons/items-s/mag_seal_freeze.png',
   './icons/items-s/mag_seal_renunciation.png',
   './icons/items-s/mag_seal_transfer.png',
@@ -416,6 +431,7 @@ const ASSET_FILES = [
   './icons/items-s/rune_return.png',
   './icons/items-s/rune_stability.png',
   './icons/items-s/scroll_contract.png',
+  './icons/items-s/scroll_exclusion.png',
   './icons/items-s/scroll_freeze.png',
   './icons/items-s/scroll_renunciation.png',
   './icons/items-s/scroll_transfer.png',
@@ -477,7 +493,7 @@ const EQUIP_FILES = [
   './equip/scene.js'
 ];
 
-// v9.2.0: печати свитков — рисование, звук и контуры пяти печатей. Докачиваются в фоне после иконок, один раз.
+// v9.2.0: печати свитков — рисование, звук и контуры шести печатей. Докачиваются в фоне после иконок, один раз.
 const SEALS_FILES = [
   './seals/seal.js',
   './seals/layers.js',
@@ -488,7 +504,8 @@ const SEALS_FILES = [
   './seals/focus.js',
   './seals/transfer.js',
   './seals/renunciation.js',
-  './seals/freeze.js'
+  './seals/freeze.js',
+  './seals/exclusion.js'
 ];
 
 function isAssetPath(pathname) {

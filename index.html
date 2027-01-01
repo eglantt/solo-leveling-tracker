@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   
-  <title>Solo Leveling — Тренировочный счётчик v9.2.13 (System Codex)</title>
+  <title>Solo Leveling — Тренировочный счётчик v9.2.14 (System Codex)</title>
   <style>
     @font-face {
       font-family: 'Orbitron';
@@ -665,6 +665,7 @@
     .danger-icon { font-size: 2rem; color: #ff5555; text-shadow: 0 0 15px rgba(255,0,0,0.6); margin-bottom: 10px; }
     .danger-text { font-size: 0.85rem; color: #ffbbbb; margin-bottom: 14px; line-height: 1.4; white-space: pre-line; }
     .danger-text strong { color: #ffe066; letter-spacing: 1px; }
+    .danger-text .exc-info { display: block; margin-top: 10px; }
     /* Окно правил (v6.5.33): строки, подзаголовок, «штраф», печать по буквам. */
     .rules-line { margin-bottom: 0.75em; }
     .rules-line:last-child { margin-bottom: 0; }
@@ -2959,7 +2960,7 @@
 </div> 
 
 <script>
-  const APP_VERSION = '9.2.13';
+  const APP_VERSION = '9.2.14';
   // v8.1.2: кольцо удержания карманов (трек, таймер, испытание) — отпечаток пальца вместо замка (демо 127):
   // в покое серый, при удержании разгорается цветом кольца вместе с заполнением (2 с), отпустили раньше — гаснет 0,3 с
   const FP_PATH = 'M7800 1463c336,174 2186,228 3624,1771 826,887 1565,2129 1638,3795 103,2355 -1303,4099 -886,4330 379,210 520,-466 614,-708 413,-1067 772,-2129 771,-3316 -3,-2928 -1969,-5463 -4783,-6154 -379,-93 -1185,-366 -978,282z M6835 4022c-1195,177 -1998,840 -2443,1612 -375,652 -543,1769 -1212,2870 -301,495 -822,1034 -705,1260 184,355 500,-92 584,-197 1131,-1412 1138,-2377 1655,-3480 960,-2051 3948,-2143 5018,-108 123,235 171,545 271,738 233,448 1014,13 -249,-1594 -492,-626 -1659,-1287 -2919,-1101z M6844 3016c-518,55 -1894,433 -2003,786 -42,135 24,485 483,217 880,-514 1957,-692 3046,-365 1744,524 3147,2404 2557,4737l-447 1412c-43,340 324,413 466,144 96,-181 184,-512 249,-713 370,-1154 526,-2013 154,-3247 -509,-1689 -2263,-3212 -4505,-2971z M11334 4363c-247,230 89,436 383,1166 630,1562 298,2947 -248,4416 -481,1292 -1231,2640 -2083,3668 -64,77 -151,170 -200,239 -222,310 80,551 334,381 227,-151 1267,-1728 1470,-2088 858,-1524 1761,-3683 1520,-5521 -60,-456 -655,-2747 -1176,-2261z M6855 2010c-3493,273 -4815,3567 -4676,3930 101,266 379,188 480,-64 441,-1095 798,-1784 1838,-2509 1560,-1088 3642,-1196 5345,-131 172,107 339,273 480,356 303,176 1050,-169 -650,-1023 -797,-401 -1775,-641 -2817,-559z M6582 1131c-527,-252 -2112,496 -2528,739 -1687,990 -2365,2240 -2958,3981 -155,455 -311,797 -513,1198 -287,571 -701,888 -551,1122 405,636 1320,-1571 1419,-1835 377,-1009 497,-1605 1075,-2394 892,-1219 2170,-2088 3704,-2356 328,-57 457,-120 352,-455z M6586 5259c-555,-281 -1337,766 -1515,1273 -657,1867 -1117,3335 -2853,4565 -422,300 -899,468 -660,768 197,246 792,-247 941,-355 833,-600 1584,-1437 2083,-2396 356,-686 631,-1324 853,-2086 488,-1668 1350,-1066 1151,-1769z M7231 5420c442,199 1136,123 1593,985 372,702 238,1355 9,2090 -564,1810 -1045,2286 -1190,2682 -73,202 26,395 244,368 158,-20 235,-199 318,-343 464,-801 1344,-2687 1355,-3823 11,-1091 -645,-1972 -1584,-2279 -368,-120 -911,-241 -745,320z M10411 8034c-14,-9 -33,-31 -47,-38 -483,-252 -413,428 -881,1631 -640,1648 -1486,2868 -2676,4083 -117,119 -692,488 -474,761 217,272 532,-124 759,-343 123,-118 204,-215 321,-338 133,-140 225,-205 344,-358 495,-636 683,-815 1159,-1563 336,-526 661,-1145 913,-1766 159,-392 700,-1662 582,-2069z M4238 4245c-351,209 -850,1103 -1015,1534 -652,1695 -848,2698 -2403,3965 -601,490 -114,628 71,562 292,-103 1066,-931 1307,-1247 1182,-1551 1092,-2356 1640,-3453 329,-657 750,-956 762,-1129 15,-215 -189,-335 -362,-232z M8264 8567c289,-438 395,-1377 149,-1882 -230,-472 -907,-900 -1639,-603 -613,249 -735,669 -946,1382 -178,602 -385,1180 -663,1708 -263,496 132,639 333,424 353,-377 841,-2225 988,-2573 262,-620 1093,-748 1447,-166 440,725 -528,1820 331,1710z M11196 1324c-458,260 268,557 822,1097 717,698 1364,1686 1695,2695 289,880 245,1728 677,1476 288,-169 -124,-1421 -229,-1704 -477,-1294 -1223,-2375 -2259,-3230 -285,-236 -500,-452 -706,-334z M7642 9182c-134,106 -123,154 -199,336 -337,806 -918,1742 -1463,2357 -517,584 -1060,1127 -1693,1598 -363,271 -99,630 230,456 192,-102 962,-791 1156,-999 893,-957 1144,-1172 1887,-2505 99,-178 503,-945 447,-1139 -52,-181 -231,-210 -365,-104z M5037 11604c319,156 366,23 535,-181 156,-189 233,-294 383,-497 579,-787 1768,-3341 1465,-3774 -21,-30 -349,-322 -472,243 -280,1289 -842,2609 -1670,3603 -161,193 -334,283 -241,606z M10064 10859c-129,104 -490,821 -613,1020 -599,965 -799,1113 -1441,1893 -56,68 -384,415 -399,444 -133,259 123,459 367,318 414,-240 2180,-2637 2437,-3366 99,-280 -116,-498 -351,-309z M1662 2588c-340,348 -930,1396 -1094,1766 -171,384 -481,1313 -528,1761 -26,251 109,461 345,342 167,-84 288,-910 369,-1172 486,-1560 1265,-2257 1362,-2461 382,-381 751,-741 1204,-1073 273,-199 542,-353 851,-508 626,-316 1256,-539 2020,-660 1149,-182 2349,-67 3425,332 236,88 791,430 959,230 297,-353 -385,-531 -609,-625 -1037,-433 -2325,-607 -3454,-479 -814,93 -1435,254 -2121,544 -396,167 -1453,745 -1700,1014 -442,348 -875,786 -1029,989l0 0z M14179 7424c-168,131 -123,629 -212,1108 -69,371 -163,714 -278,1042 -115,326 -239,636 -393,925 -60,112 -211,334 -222,443 -21,213 185,363 393,216 563,-400 1671,-4482 712,-3734z M4798 9964c-186,65 -85,-5 -206,173 -65,95 -84,118 -148,202 -425,558 -507,621 -1029,1079 -350,306 -1178,789 -1228,880 -114,206 33,403 292,344 346,-80 1450,-986 1647,-1174 141,-136 886,-965 954,-1164 83,-243 -74,-411 -282,-340z M1834 6844c-202,130 -516,1211 -1420,2011 -96,85 -232,161 -199,360 32,194 224,244 390,142 426,-260 1658,-1981 1603,-2361 -25,-169 -196,-266 -374,-152z M7418 12026c-326,-128 -424,61 -681,386 -173,220 -376,431 -561,625 -551,576 -1275,950 -968,1245 202,193 473,-99 691,-294 228,-204 412,-375 607,-578l826 -929c153,-185 171,-217 86,-455z M3023 12981c-97,1099 1737,-726 1745,-748 89,-267 -166,-419 -381,-287 -111,68 -300,260 -432,361 -315,243 -595,416 -932,674z M11581 12194c-141,63 -616,832 -611,979 6,161 145,265 330,206 116,-37 627,-795 604,-993 -19,-167 -174,-259 -323,-192z M1934 10351c-333,-118 -422,71 -637,222 -130,92 -501,265 -278,520 188,214 504,-71 632,-166 248,-185 423,-212 283,-576z';
@@ -3086,7 +3087,7 @@
         titlesUnlocked: oldData.titlesUnlocked || ["Новичок"],
         playerName: oldData.playerName || "",
         nameNextAvailableAt: oldData.nameNextAvailableAt || null,
-        insuranceHoldScroll: ['contract', 'transfer', 'focus'].includes(oldData.insuranceHoldScroll) ? oldData.insuranceHoldScroll : null,
+        insuranceHoldScroll: ['contract', 'transfer', 'focus', 'exclusion'].includes(oldData.insuranceHoldScroll) ? oldData.insuranceHoldScroll : null,
         dailyNotices: oldData.dailyNotices || { morning: false, complete: false },
         notifiedLimitBreakUnlock: typeof oldData.notifiedLimitBreakUnlock === 'boolean' ? oldData.notifiedLimitBreakUnlock : (oldData.level >= 3),
         history: oldData.history || {},
@@ -3114,6 +3115,7 @@
         pendingScroll: oldData.pendingScroll || null,
         transferExerciseId: oldData.transferExerciseId || null,
         transferStreakDays: oldData.transferStreakDays || 0,
+        exclusionId: oldData.exclusionId || null, exclusionStreak: oldData.exclusionStreak || 0,   // v9.2.14: Свиток Исключения
         focusExerciseId: oldData.focusExerciseId || null,   // v7.2.0: Свиток Сосредоточения
         focusRewardExp: oldData.focusRewardExp || 0,
         focusRewardCredits: oldData.focusRewardCredits || 0,
@@ -3175,7 +3177,7 @@
         targetDiscountToday: false, targetDiscountRate: 0, expBoostToday: 0, creditBoostToday: 0, streakShield: false,
         expBoostSourceId: null, creditBoostSourceId: null, targetDiscountSourceId: null,
         insuranceSourceId: null, streakShieldSourceId: null,
-        activeScroll: null, pendingScroll: null, transferExerciseId: null, transferStreakDays: 0,
+        activeScroll: null, pendingScroll: null, transferExerciseId: null, transferStreakDays: 0, exclusionId: null, exclusionStreak: 0,
         focusExerciseId: null, focusRewardExp: 0, focusRewardCredits: 0,
         keys: {}, extraLimitBreaksToday: 0, expGainedToday: 0, creditsGainedToday: 0, playerId: null,
         opensToday: 0, totalOpens: 0, opensYesterday: 0, lastSyncPeriod: null, syncNoticeShown: false,
@@ -3198,7 +3200,7 @@
   if (typeof data.limitBreaksCompletedToday !== 'number') data.limitBreaksCompletedToday = 0;
   if (typeof data.playerName !== 'string') data.playerName = "";
   if (typeof data.nameNextAvailableAt !== 'number') data.nameNextAvailableAt = null;
-  if (!['contract', 'transfer', 'focus'].includes(data.insuranceHoldScroll)) data.insuranceHoldScroll = null;
+  if (!['contract', 'transfer', 'focus', 'exclusion'].includes(data.insuranceHoldScroll)) data.insuranceHoldScroll = null;
   if (!data.dailyNotices || typeof data.dailyNotices !== 'object') data.dailyNotices = {};
   data.dailyNotices.morning = !!data.dailyNotices.morning;
   data.dailyNotices.complete = !!data.dailyNotices.complete;
@@ -3237,26 +3239,6 @@
   data.setPrefs = sanitizeSetPrefs(data.setPrefs);
   data.setRun = sanitizeSetRun(data.setRun);
   data.fatigue = data.fatigueOn ? sanitizeFatigue(data.fatigue) : emptyFatigue();
-  // Догоняющая проверка — та же логика, что уже применена выше к title_probuzhdenny.
-  // Разблокировка индивидуальных глав свитков обычно срабатывает только в момент
-  // достижения нужного уровня (внутри checkLevelUp()) или находки — игроки, уже
-  // прошедшие нужный уровень до появления этого свитка в игре, иначе никогда не
-  // получили бы главу. Все три свитка учтены ниже.
-  if (data.level >= 12 && !data.codexUnlocked.includes('scroll_renunciation')) {
-    data.codexUnlocked.push('scroll_renunciation');
-  }
-  if (data.level >= 4 && !data.codexUnlocked.includes('scroll_transfer')) {
-    data.codexUnlocked.push('scroll_transfer');
-  }
-  if (data.level >= 5 && !data.codexUnlocked.includes('scroll_focus')) {   // v7.2.0
-    data.codexUnlocked.push('scroll_focus');
-  }
-  if (data.level >= 2 && !data.codexUnlocked.includes('scroll_freeze')) {
-    data.codexUnlocked.push('scroll_freeze');
-  }
-  if (data.level >= 8 && !data.codexUnlocked.includes('scroll_contract')) {
-    data.codexUnlocked.push('scroll_contract');
-  }
   // Retroactive fix: unlockCodexChapter() for a title only ever fires the
   // first time that title is granted (inside unlockTitle()'s "not yet
   // unlocked" branch). Players who already had "Пробужденный" before this
@@ -3328,6 +3310,10 @@
   if (typeof data.pendingScroll !== 'string') data.pendingScroll = null;
   if (typeof data.transferExerciseId !== 'string') data.transferExerciseId = null;
   if (typeof data.transferStreakDays !== 'number') data.transferStreakDays = 0;
+  if (!QUEST_IDS_FOCUS.includes(data.exclusionId)) data.exclusionId = null;   // v9.2.14
+  data.exclusionStreak = Number.isFinite(data.exclusionStreak) ? Math.max(0, Math.floor(data.exclusionStreak)) : 0;
+  if (!data.exclusionId && data.activeScroll === 'exclusion') data.activeScroll = null;
+  if (data.pendingScroll === 'exclusion') data.pendingScroll = null;   // в очередь не встаёт
   if (!QUEST_IDS_FOCUS.includes(data.focusExerciseId)) data.focusExerciseId = null;   // v7.2.0
   if (!data.focusExerciseId && data.activeScroll === 'focus') data.activeScroll = null;   // свиток без выбранного упражнения не действует
   if (!data.focusExerciseId && data.pendingScroll === 'focus') data.pendingScroll = null;
@@ -3491,6 +3477,7 @@
     "scroll_transfer": { name: "Свиток Переноса", icon: "📜", desc: "Снимает одно выбранное упражнение дневного задания — без цели, без награды. Оставшиеся четыре получают +30% к цели, а при использовании подряд эта надбавка растёт ещё на 10% за каждый день.", price: 2000, level: 4 },
     "scroll_focus": { name: "Свиток Сосредоточения", icon: "📜", desc: "Повышает цель одного выбранного упражнения дневного задания на 50%. Остальные четыре остаются прежними и обязательны. За полное исполнение — доплата в размере награды за выбранное упражнение. При срыве — обычный штраф, без доплаты.", price: 2400, level: 5 },
     "scroll_contract": { name: "Свиток Договора", icon: "📜", desc: "Поднимает все пять целей дневного задания на 25%. За полное исполнение — доплата +50% к заработанным опыту и кредитам. При срыве — обычный штраф, без бонуса.", price: 2800, level: 8 },
+    "scroll_exclusion": { name: "Свиток Исключения", icon: "📜", desc: "Оставляет в дневном задании одно выбранное упражнение, остальные четыре исключаются. Цель и награда за него увеличены в 1,5 раза. При использовании подряд цель растёт ещё на 50% за каждый день. При срыве — обычный штраф.", price: 3600, level: 6 },
     "scroll_freeze": { name: "Свиток Заморозки", icon: "📜", desc: "Приостанавливает дневное задание на 7 циклов — без исхода, без награды, без штрафа. Уже сделанное сегодня сохраняется до конца срока. Активация возможна раз в 30 дней.", price: 8000, level: 2 },
   };
 
@@ -3892,6 +3879,7 @@
     if (data.pendingCurse && runeCarryHold()) return 'ожидает эффект «Бремя Аномалии»';   // v7.2.3: защита перенесётся в цикл Бремени
     if (data.activeScroll === 'contract') return 'активен Свиток Договора';
     if (data.activeScroll === 'transfer') return 'активен Свиток Переноса';
+    if (data.activeScroll === 'exclusion') return 'активен Свиток Исключения';
     if (data.activeScroll === 'focus') return 'активен Свиток Сосредоточения';
     if (data.insurance) {
       const cur = PROTECTION_TIER[data.insuranceSourceId] || 1;
@@ -3909,6 +3897,7 @@
     if (data.pendingCurse && runeCarryHold()) { const h = runeCarryHold(); return h === 'veil' ? VEIL_TEXTS.protBurdenVeil : h === 'trace' ? VEIL_TEXTS.protBurdenTrace : VEIL_TEXTS.protBurdenFreeze; }
     if (data.activeScroll === 'contract') return "Активен Свиток Договора. Его условия не допускают обычной защиты от штрафа до следующего цикла.";
     if (data.activeScroll === 'transfer') return "Активен Свиток Переноса. Его условия не допускают обычной защиты от штрафа до следующего цикла.";
+    if (data.activeScroll === 'exclusion') return "Активен Свиток Исключения. Его условия не допускают обычной защиты от штрафа до следующего цикла.";
     if (data.activeScroll === 'focus') return "Активен Свиток Сосредоточения. Его условия не допускают обычной защиты от штрафа до следующего цикла.";
     if (data.insurance && (PROTECTION_TIER[data.insuranceSourceId] || 1) > tier) return `Действует более сильная защита: ${getConsumableInfo(data.insuranceSourceId).name}.`;
     return useNo(pid, 'защита от штрафа уже действует');
@@ -3963,7 +3952,7 @@
   const LOAD_RUNE_IDS = ['rune_burden_release', 'rune_freedom'];
   function isLoadRuneOnHold() {
     return data.targetDiscountToday && LOAD_RUNE_IDS.includes(data.targetDiscountSourceId) &&
-      (data.activeScroll === 'contract' || data.activeScroll === 'transfer' || isFocusDealOn());
+      (data.activeScroll === 'contract' || data.activeScroll === 'transfer' || data.activeScroll === 'exclusion' || isFocusDealOn());
   }
   // v7.2.0: Свиток Сосредоточения — «сделка» до выполнения дневного задания (как Договор, который
   // снимает себя при выполнении); сам свиток действует до сброса — ради +50% в раундах Предела.
@@ -4002,7 +3991,7 @@
           ? 'Действие руны приостановлено до окончания действия Свитка Договора.'
           : data.activeScroll === 'focus'
             ? 'Действие руны приостановлено до окончания действия Свитка Сосредоточения.'
-            : 'Действие руны приостановлено Свитком Переноса до следующего цикла.',
+            : `Действие руны приостановлено Свитком ${data.activeScroll === 'exclusion' ? 'Исключения' : 'Переноса'} до следующего цикла.`,
         isPending: true,
         sparkCount: 1
       });
@@ -4011,7 +4000,7 @@
     const streakShieldIsAbsolute = data.streakShield && data.streakShieldSourceId === 'rune_protection_absolute';
     const insuranceHoldScroll = getInsuranceHoldScroll();
     const insuranceHeld = insuranceHoldScroll !== null;
-    const insuranceHoldName = insuranceHoldScroll === 'contract' ? 'Договора' : insuranceHoldScroll === 'focus' ? 'Сосредоточения' : 'Переноса';
+    const insuranceHoldName = insuranceHoldScroll === 'contract' ? 'Договора' : insuranceHoldScroll === 'focus' ? 'Сосредоточения' : insuranceHoldScroll === 'exclusion' ? 'Исключения' : 'Переноса';
     if (insuranceIsAbsolute && (streakShieldIsAbsolute || !data.streakShield)) {
       const item = getConsumableInfo('rune_protection_absolute');
       if (item) effects.push({ icon: 'icons/items/rune_protection_absolute.png', name: item.name, text: item.desc });
@@ -4086,6 +4075,14 @@
         icon: 'icons/items/mag_seal_transfer.png',
         name: 'Свиток Переноса',
         text: `${QUEST_DISPLAY_NAMES[data.transferExerciseId]} снято на сегодня — ни цель, ни награда по нему не учитываются. Его вес лёг на оставшиеся четыре.`,
+        spinning: true
+      });
+    }
+    if (data.activeScroll === 'exclusion') {   // v9.2.14
+      effects.push({
+        icon: 'icons/items/mag_seal_exclusion.png',
+        name: 'Свиток Исключения',
+        text: `Дневное задание сведено к одному упражнению: ${exclName(data.exclusionId).toLowerCase()}. Цель увеличена в ${exclNum(exclMul(data.exclusionStreak))}\u00A0раза, награда — в ${exclNum(EXCL.reward)}\u00A0раза.`,
         spinning: true
       });
     }
@@ -4336,9 +4333,9 @@
   // Simple weighted loot pools via repetition. Extensible: add tiers/pools here in future stages.
   const BOX_LOOT_POOLS = {
     "box_basalt": ["rune_cleansing", "rune_cleansing", "rune_protection", "potion_restoration", "rune_stability", "potion_growth"],
-    "box_onyx": ["rune_cleansing", "rune_protection", "rune_protection", "potion_restoration", "potion_restoration", "rune_freedom", "rune_stability", "potion_growth", "potion_growth", "scroll_renunciation", "scroll_transfer", "scroll_focus", "scroll_contract"],
-    "box_obsidian": ["rune_cleansing", "rune_protection", "potion_restoration", "rune_freedom", "rune_stability", "potion_growth", "rune_restoration_charged", "rune_growth_charged", "rune_protection_charged", "shard_limit", "scroll_renunciation", "scroll_transfer", "scroll_focus", "scroll_contract", "scroll_freeze"],
-    "box_dark_quartz": ["rune_restoration_charged", "rune_restoration_charged", "rune_growth_charged", "rune_growth_charged", "rune_protection_charged", "rune_limit_charged", "shard_limit", "crystal_restoration", "crystal_clarity", "scroll_renunciation", "scroll_transfer", "scroll_focus", "scroll_contract", "scroll_freeze"],
+    "box_onyx": ["rune_cleansing", "rune_protection", "rune_protection", "potion_restoration", "potion_restoration", "rune_freedom", "rune_stability", "potion_growth", "potion_growth", "scroll_renunciation", "scroll_transfer", "scroll_focus", "scroll_contract", "scroll_exclusion"],
+    "box_obsidian": ["rune_cleansing", "rune_protection", "potion_restoration", "rune_freedom", "rune_stability", "potion_growth", "rune_restoration_charged", "rune_growth_charged", "rune_protection_charged", "shard_limit", "scroll_renunciation", "scroll_transfer", "scroll_focus", "scroll_contract", "scroll_exclusion", "scroll_freeze"],
+    "box_dark_quartz": ["rune_restoration_charged", "rune_restoration_charged", "rune_growth_charged", "rune_growth_charged", "rune_protection_charged", "rune_limit_charged", "shard_limit", "crystal_restoration", "crystal_clarity", "scroll_renunciation", "scroll_transfer", "scroll_focus", "scroll_contract", "scroll_exclusion", "scroll_freeze"],
     "box_scarlet": ["rune_restoration_charged", "rune_growth_charged", "rune_protection_charged", "rune_limit_charged", "rune_fate_cleansing", "rune_cleansing_full", "shard_limit_double"],
     "box_crimson": ["rune_fate_cleansing", "rune_cleansing_full", "potion_restoration_full", "rune_protection_absolute", "shard_limit_double"],
     "box_purple": ["potion_restoration_full", "rune_protection_absolute", "rune_burden_release", "rune_return", "crystal_impulse"],
@@ -4456,6 +4453,7 @@
     scroll_contract: { title: "Свиток Договора", content: "Свиток Договора поднимает цели всех упражнений дневного задания. Полное исполнение вознаграждается сверх обычного. Условие устанавливается до начала выполнения." },
     bone_bead: { title: "Костяная бусина", content: "Костяная бусина — знак, который Игрок может получить за выполненное дневное задание. Её использование активирует на следующий цикл эффект «Пелена покоя»: пока он действует, Система не назначает упражнений, не выдаёт наград и не начисляет штраф, а серия не прерывается и не растёт — Игрок может восстановить силы. Бусин немного: чем дальше путь Игрока, тем реже они ему попадаются." },
     relic_rebirth: { title: "Чаша Перерождения", content: "Чаша была создана много веков назад Абсолютным Существом — тем, кто дал начало всем правителям и самой мере силы. Её содержимое способно повернуть время вспять для одного-единственного существа. Мир не замечает перемены, но тот, кто испил из Чаши, вновь стоит у начала пути. Сила, обретённая трудом, не исчезает: исчезает лишь пройденная дорога. Чаша достаётся лишь тому, кто достиг вершины. Испить из неё можно лишь однажды.\nИспивший из Чаши возвращается к первому уровню. Предметы, артефакты, кредиты, ранг и Летопись остаются при нём; вложенные очки характеристик вновь становятся свободными." },   // v7.7.5
+    scroll_exclusion: { title: "Свиток Исключения", content: "Свиток Исключения сводит дневное задание к одному упражнению. Остальные четыре в этот день исключаются. Оставшееся становится тяжелее и вознаграждается выше обычного. При использовании подряд нагрузка растёт с каждым днём, награда остаётся прежней. Серия дней продолжается. Если действует эффект «Бремя Аномалии», свиток бессилен." },
     scroll_freeze: { title: "Свиток Заморозки", content: "Свиток Заморозки — дневное задание приостанавливается на несколько циклов, без исхода, без награды, без штрафа. Уже сделанное сегодня не пропадает — Система лишь откладывает его до истечения срока заморозки. Серия дней при этом прерывается: заморозка — это честная причина остановки, а не способ её скрыть. Повторно использовать Свиток Заморозки можно не раньше чем через 30 дней после предыдущей активации." },
     archive: { title: "Архив", content: "Система хранит полный архив данных Игрока. Через него можно изменить имя, сохранить текущее состояние, восстановить его при необходимости или стереть весь путь и начать заново. Там же настраиваются сигналы и уведомления Системы, учёт усталости и оформление." },
     limit_break: { title: "Преодоление Предела", content: "Игрок достиг 3-го уровня. Система открывает доступ к превышению дневного задания — раз в сутки Игрок может продолжить выполнение, получая удвоенное вознаграждение в кредитах." },
@@ -4513,6 +4511,12 @@
   // Unlocks a Codex chapter (personal order — never tied to a fixed table of contents,
   // so there are never gaps even though different players unlock chapters in different order).
   var rbQuiet = false;   // v7.7.4: Перерождение — титулы и главы по сохранённому прогрессу возвращаются тихо
+  // v9.2.14 (решение пользователя): глава любого свитка — с уведомлением: при достижении уровня (вместе с товаром Магазина), при находке в шкатулке раньше,
+  // а у кого уровень уже есть, а главы нет — один раз при запуске. До 9.2.14 главы прежних пяти свитков добавлялись молча при следующем запуске.
+  function scrollChapters() {
+    Object.keys(SHOP_CATALOG).filter(k => k.startsWith('scroll_') && CODEX_CHAPTERS[k] && data.level >= SHOP_CATALOG[k].level && !data.codexUnlocked.includes(k))
+      .sort((a, b) => SHOP_CATALOG[a].level - SHOP_CATALOG[b].level).forEach(unlockCodexChapter);
+  }
   function unlockCodexChapter(id) {
     if (data.codexUnlocked.includes(id)) return;
     data.codexUnlocked.push(id);
@@ -4849,6 +4853,7 @@
     "scroll_transfer": { rank: "E", type: "Свиток", usage: "Одноразовое использование" },
     "scroll_focus": { rank: "D", type: "Свиток", usage: "Одноразовое использование" },
     "scroll_contract": { rank: "C", type: "Свиток", usage: "Одноразовое использование" },
+    "scroll_exclusion": { rank: "C", type: "Свиток", usage: "Одноразовое использование" },
     "scroll_freeze": { rank: "B", type: "Свиток", usage: "Одноразовое использование" },
     "bone_bead": { rank: "E", type: "Особый расходный предмет", usage: "Одноразовое использование" },
     "stone_reckoning": { rank: "E", type: "Особый расходный предмет", usage: "Одноразовое использование" },   // v8.2.7
@@ -5230,6 +5235,7 @@
       const transferTax = 1.3 + (Math.max(1, data.transferStreakDays) - 1) * 0.1;
       val = Math.floor(val * transferTax);
     }
+    if (data.activeScroll === 'exclusion' && id !== undefined && id === data.exclusionId) val = Math.floor(val * exclMul(data.exclusionStreak));   // v9.2.14
     if (id === 'steps') val = Math.max(110, Math.round(val / 110) * 110);   // v8.0.0: цель бега — кратна 0,1 км (1 км = 1100 шагов)
     return val;
   }
@@ -5266,6 +5272,7 @@
     if (STRENGTH_EXERCISES.includes(id) && data.activeScroll !== 'renunciation') mul *= 1 + Math.max(0, data.stats.str - 10) * 0.0015;
     mul *= staRewardMul();   // v8.1.3: Выносливость — +0,1% за очко выше 10, до +40%, к итоговой награде упражнения задания
     if (data.expBoostToday > 0) mul *= 1 + data.expBoostToday;   // v8.2.34: расходник умножает фактическую награду (было: прибавлялся к начальной и слабел с уровнем)
+    mul *= exclReward(id);   // v9.2.14
     return Math.floor(base * mul + 1e-9);
   }
   var STRENGTH_EXERCISES = ['pushups', 'squats', 'pullups', 'press'];
@@ -5276,17 +5283,27 @@
     if (data.examCredited) return true;   // v7.6.1: день засчитан испытанием (до запуска Предела)
     const targets = { pushups:100, squats:120, pullups:40, press:100, steps:10000 };
     for (let id in targets) {
-      if (data.activeScroll === 'transfer' && id === data.transferExerciseId) continue;
+      if (isQuestOff(id)) continue;
       if ((data.completed[id] || 0) < getDynamicTarget(targets[id], data.dailyTargetLevel, id)) return false;
     }
     return true;
   }
 
+  // v9.2.14: Свиток Исключения — в задании одно упражнение (exclusionId); цель ×1,5, подряд +0,5 за день, не выше ×3; день без свитка сбрасывает.
+  // Награда ×1,5 — только за дневное задание (раунды Предела — обычная). Бусина и Чаша за такой день не выпадают.
+  const EXCL = { mul: 1.5, step: .5, cap: 3, reward: 1.5 };
+  function exclMul(days) { return Math.min(EXCL.cap, EXCL.mul + (Math.max(1, days) - 1) * EXCL.step); }
+  function exclNum(x) { return String(x).replace('.', ','); }
+  function exclReward(id) { return data.activeScroll === 'exclusion' && id === data.exclusionId && !data.isGoalMet ? EXCL.reward : 1; }
+  function exclName(id) { return id === 'steps' ? 'Бег' : QUEST_DISPLAY_NAMES[id]; }
+  // упражнение снято с задания свитком: Переносом — одно, Исключением — все, кроме выбранного
+  function isQuestOff(id) { return (data.activeScroll === 'transfer' && id === data.transferExerciseId) || (data.activeScroll === 'exclusion' && id !== data.exclusionId); }
+
   function countDoneQuests() {
     const targets = { pushups:100, squats:120, pullups:40, press:100, steps:10000 };
     let count = 0;
     for (let id in targets) {
-      if (data.activeScroll === 'transfer' && id === data.transferExerciseId) continue;
+      if (isQuestOff(id)) continue;
       if ((data.completed[id] || 0) >= getDynamicTarget(targets[id], data.dailyTargetLevel, id)) count++;
     }
     return count;
@@ -5295,7 +5312,7 @@
   // Обычно 5 упражнений, каждое стоит 20% дня. Пока активен Перенос — одно
   // снято целиком, значит реальных слотов четыре, и каждый стоит уже 25%.
   function questPercentUnit() {
-    return data.activeScroll === 'transfer' ? 25 : 20;
+    return data.activeScroll === 'exclusion' ? 100 : data.activeScroll === 'transfer' ? 25 : 20;
   }
 
   let pendingConfirmAction = null;
@@ -5426,6 +5443,8 @@
     protBurdenFreeze: 'Обычная защита бессильна против эффекта «Бремя Аномалии», который наступит после окончания Заморозки.',
     transferActive: 'Использование Свитка Переноса невозможно, пока действует эффект «Пелена покоя».',
     transferTrace: 'Использование Свитка Переноса невозможно, пока действует остаточный эффект «Пелены покоя».',
+    exclusionActive: 'Использование Свитка Исключения невозможно, пока действует эффект «Пелена покоя».',
+    exclusionTrace: 'Использование Свитка Исключения невозможно, пока действует остаточный эффект «Пелены покоя».',
     timerActive: 'Пелена покоя<br class="br-narrow"> рассеется через',
     timerTrace: 'До сброса без штрафа',
     chronicle: 'Пелена покоя',
@@ -5527,6 +5546,7 @@
     return r ? `${d} ${plural(d, D)} и ${r} ${plural(r, H)}` : `${d} ${plural(d, D)}`;
   }
   function grantBoneBead() {
+    if (data.activeScroll === 'exclusion') return false;   // v9.2.14: день Исключения — ни шага, ни бусины
     if (data.activeScroll === 'veil') return false;   // день со снятой Пеленой не считается: ни шага, ни бусины
     if ((data.consumables.bone_bead || 0) >= BEAD_MAX) { data.beadStreak = 0; return false; }   // v6.10.3: карман полон — находки не копятся
     data.beadStreak = (data.beadStreak || 0) + 1;
@@ -5555,7 +5575,7 @@
   // v7.1.1: отказ свитку (или null). Пока ждёт Пелена покоя, свиток можно использовать, только если он
   // включается сразу (действует до ближайшего сброса и с Пеленой не пересекается); в очередь — отказ.
   // v8.2.15: родительный падеж свитков — для отказов «Использование … невозможно: …».
-  const SCROLL_GEN = { contract: 'Свитка Договора', renunciation: 'Свитка Отречения', focus: 'Свитка Сосредоточения', freeze: 'Свитка Заморозки', transfer: 'Свитка Переноса' };
+  const SCROLL_GEN = { contract: 'Свитка Договора', renunciation: 'Свитка Отречения', focus: 'Свитка Сосредоточения', freeze: 'Свитка Заморозки', transfer: 'Свитка Переноса', exclusion: 'Свитка Исключения' };
   function scrollGate(activatesNow, id) {
     const me = SCROLL_GEN[id] || 'свитка';
     const busy = (k, how) => `Использование ${me} невозможно: ${how} эффект ${SCROLL_GEN[k] || 'другого свитка'}.`;
@@ -5587,6 +5607,7 @@
     if (!now) lines.push(veilQueuePrefix() + (id === 'scroll_freeze' ? VEIL_TEXTS.queueTailFreeze : VEIL_TEXTS.queueTail));
     const burdenTail = id === 'scroll_focus' ? 'цель выбранного упражнения вырастет ещё на 40%.'
       : id === 'scroll_contract' ? 'нагрузка и штраф будут выше обычного.' : null;
+    if (id === 'scroll_renunciation' && now && data.curseActiveToday) lines.push('Действует эффект «Бремя Аномалии»: штраф при срыве будет выше обычного.');   // v9.2.14
     if (burdenTail) {
       if (now && data.curseActiveToday) lines.push('Действует эффект «Бремя Аномалии»: ' + burdenTail);
       else if (!now && data.pendingCurse) lines.push('Ожидает эффект «Бремя Аномалии»: в следующем цикле ' + burdenTail);
@@ -7554,7 +7575,7 @@
       let dayStatus;
       let expLostThatDay = 0;
       let completedExercisesThatDay = null;
-      const scrollWasContractOrTransfer = data.activeScroll === 'contract' || data.activeScroll === 'transfer' || isFocusDealOn();   // v7.2.0: Сосредоточение — пока день не выполнен
+      const scrollWasContractOrTransfer = data.activeScroll === 'contract' || data.activeScroll === 'transfer' || data.activeScroll === 'exclusion' || isFocusDealOn();   // v7.2.0: Сосредоточение — пока день не выполнен
       const veilHold = data.activeScroll === 'veil' && !data.veilLifted;   // v6.10.6: дневные эффекты ждали окончания Пелены — не сгорают
       if (data.activeScroll === 'veil') {   // v6.10.0: Пелена покоя
         if (data.veilLifted && (data.isGoalMet || allQuestsDone() || dayDoneNow())) { applyPenaltyLogic(); dayStatus = 'success'; }
@@ -7646,6 +7667,7 @@
       // сам счётчик остаётся (он уже увеличен в момент активации), но
       // конкретный выбранный id упражнения обнуляется — новый день начинает
       // выбор заново, если свиток будет использован снова.
+      if (data.activeScroll !== 'exclusion') data.exclusionStreak = 0; else data.exclusionId = null;   // v9.2.14: любой день без свитка (в т.ч. Пелена, Заморозка, провал) — снова ×1,5
       if (data.activeScroll !== 'transfer') {
         data.transferStreakDays = 0;
       } else {
@@ -7770,7 +7792,7 @@
   // Абсолютная руна и руна при действующем Бремени не спят никогда.
   function getInsuranceHoldScroll() {
     if (!data.insurance || data.insuranceSourceId === 'rune_protection_absolute' || data.curseActiveToday) return null;
-    if (data.activeScroll === 'contract' || data.activeScroll === 'transfer' || data.activeScroll === 'focus') return data.activeScroll;
+    if (data.activeScroll === 'contract' || data.activeScroll === 'transfer' || data.activeScroll === 'focus' || data.activeScroll === 'exclusion') return data.activeScroll;
     return data.insuranceHoldScroll || null;
   }
 
@@ -8618,11 +8640,11 @@
   // вращаются элементы, а не печать целиком; рисуют готовые слои (transform и opacity), не холст.
   // act — активация свитка: проявление по частям от центра (5 с), до касания, закрыть можно только собранную; show — из «Активных эффектов»: из значка и обратно, до касания;
   // ожидающий свиток — затемнённый до wait (v9.2.2: не прозрачностью), ожидающее Бремя — своя картинка (v9.2.3: потухший камень, слабое свечение, яркость 70% с v9.2.4), неподвижны. Без звука — только ожидающие свитки (v9.2.5). Картинки (SEAL_PICS) — в размере pics от печати. Пока печать на экране: уведомления, LEVEL UP и окна ждут (sealOn), анимации под ней стоят.
-  const SEAL_LOOK = { dim: .6, spd: .7, size: .88, pics: .6, vol: .55, show: .4, vols: { burden_wait: .45 }, build: 5, wait: .6, contract: [.9, .65, .9], focus: [.9, .65, .9], transfer: [.9, .65, .9], renunciation: [.9, .65, .8], freeze: [.9, .65, .9], burden: [.65, .55, .95], burden_wait: [.25, .55, .7], limit: [.9, .65, .9] };   // свечение, ширина свечения, яркость
+  const SEAL_LOOK = { dim: .6, spd: .7, size: .88, pics: .6, vol: .55, show: .4, vols: { burden_wait: .45 }, build: 5, wait: .6, contract: [.9, .65, .9], focus: [.9, .65, .9], transfer: [.9, .65, .9], renunciation: [.9, .65, .8], freeze: [.9, .65, .9], exclusion: [.9, .65, .9], burden: [.65, .55, .95], burden_wait: [.25, .55, .7], limit: [.9, .65, .9] };   // свечение, ширина свечения, яркость
   const SEAL_PICS = { burden: ['effect_anomaly_burden', '#ff1c14'], burden_wait: ['effect_anomaly_burden_wait', '#ff1c14'], limit: ['effect_limit_break', '#38a8ff'] };
   // v9.2.10 (демо 143, сборка пользователя): предметы, титулы, артефакты и экипировка из «Активных эффектов» — картинка и звук группы (seals/items.js).
   // Действующий — цветной, со звуком; свечение (v9.2.12) — только у экипировки; полный доспех — full; sharp — доводка чёткости при сильном уменьшении: [порог, сила]; ожидающий — затемнён до wait; подавленный — чёрно-белый (sup); у обоих ни свечения, ни звука. Третье число — высота звука, у титулов — ступень (1…3).
-  const SHOW_LOOK = { size: .45, gear: .5, full: 1, glow: [.65, .6], sharp: [.6, .22], sup: .8, vol: .4 };
+  const SHOW_LOOK = { size: .45, gear: .5, full: 1, glow: [.65, .6], sharp: [.6, .22], sup: .8, vol: .4, title: .3 };
   const SHOW_ITEMS = {
     rune_protection: ['rune', '#3FD37A', 1], rune_stability: ['rune', '#3FD37A', .944], rune_protection_charged: ['rune', '#3FD37A', .891], rune_protection_absolute: ['rune', '#3FD37A', .794], rune_growth_charged: ['rune', '#F2C43D', 1.335], rune_return: ['rune', '#38B6F5', 1.189], rune_freedom: ['rune', '#A97BFF', 1.122], rune_burden_release: ['rune', '#A97BFF', 1.06],
     crystal_clarity: ['crystal', '#1fd6ae', 1], crystal_impulse: ['crystal', '#6a7cff', .841],
@@ -8641,7 +8663,7 @@
     const keyOf = sealKeyOf, item = k => SHOW_ITEMS[k], isPic = k => !!(SEAL_PICS[k] || SHOW_ITEMS[k]), solid = k => k === 'burden' || k === 'burden_wait' || !!item(k);   // Бремя и предметы — всегда плотные
     function load(k) {
       const L = ['seals/seal.js', 'seals/layers.js', 'seals/sound.js'].concat(isPic(k) ? [] : [`seals/${k}.js`]), hum = k === 'burden_wait' || k === 'limit' ? [techScript('seals/hum.js').catch(() => {})] : item(k) ? [techScript('seals/items.js').catch(() => {})] : [], pic = isPic(k) && (imgs[k] || (imgs[k] = new Promise((ok, no) => { const i = new Image(); i.onload = () => item(k) && i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i); i.onerror = () => { delete imgs[k]; no(new Error(k)); }; i.src = `icons/items/${SEAL_PICS[k] ? SEAL_PICS[k][0] : k}.png`; })));
-      return Promise.all(L.map(f => techScript(f)).concat(hum, pic || [])).then(a => pic ? a[a.length - 1] : null);
+      return Promise.all(L.map(f => techScript(f)).concat(hum, pic || [])).then(a => { const X = !pic && self.SL_SEALS && self.SL_SEALS[k]; if (X && X.mount) { self.SLSeal.bake.COL[k] = X.col; self.SLSeal.sound.CH[k] = X.voice; } return a; }).then(a => pic ? a[a.length - 1] : null);
     }
     const bakeOf = k => self.SLSeal.bake.get(k, pxOf(), SEAL_LOOK[k][0], SEAL_LOOK[k][1]);
     function warm(k) { if (can()) load(k).then(() => { if (!cur && !isPic(k)) { clearTimeout(freeT); bakeOf(k); later(); } }).catch(() => {}); }   // описание открыто — готовим заранее
@@ -8665,7 +8687,8 @@
     function fill(c, img) {   // печать или картинка
       if (item(c.k)) { const on = !c.sleep && !c.sup, lit = on && item(c.k)[0] === 'gear'; const px = pxOf(c.k), low = Math.min(px, 560); c.pic = self.SLSeal.layers.pic(c.bx, img, low, item(c.k)[1], lit ? SHOW_LOOK.glow[0] : 0, SHOW_LOOK.glow[1] * (c.k === 'armor_full' ? SHOW_LOOK.gear / SHOW_LOOK.full : 1)); if (!lit) c.pic.g.remove(); if (px > low && c.pic.c && c.pic.c.getContext) { const e = c.pic.c, x = e.getContext('2d'), z = px * .8, m = (px - z) / 2; e.width = e.height = px; x.imageSmoothingQuality = 'high'; x.drawImage(img, m, m, z, z); } if (c.pic.c && c.pic.c.width * .8 < img.naturalWidth * SHOW_LOOK.sharp[0]) try { sharp(c.pic.c, SHOW_LOOK.sharp[1]); } catch (e) { console.warn('без доводки чёткости', e); } if (!on) { if (c.sup) gray(c.pic.c, img); shade(c.pic.c, c.sup ? SHOW_LOOK.sup : SEAL_LOOK.wait); } return; }
       if (SEAL_PICS[c.k]) { const v = SEAL_LOOK[c.k]; c.pic = self.SLSeal.layers.pic(c.bx, img, pxOf(c.k), SEAL_PICS[c.k][1], v[0], v[1]); if (solid(c.k)) [c.pic.c, c.pic.g].forEach(e => shade(e, v[2])); return; }
-      c.v = self.SLSeal.layers.mount(c.bx, c.k, bakeOf(c.k), c.s, { mode: c.act ? 'build' : c.sleep ? 'still' : 'show', A: SEAL_LOOK.build, spd: SEAL_LOOK.spd });
+      const own = self.SL_SEALS && self.SL_SEALS[c.k] && self.SL_SEALS[c.k].mount;   // v9.2.14: печать со своим движением (seals/exclusion.js)
+      c.v = (own || self.SLSeal.layers.mount)(c.bx, c.k, bakeOf(c.k), c.s, { mode: c.act ? 'build' : c.sleep ? 'still' : 'show', A: SEAL_LOOK.build, spd: SEAL_LOOK.spd });
     }
     function end() {   // убрать всё и отпустить очередь
       const c = cur; if (!c) return; cancelAnimationFrame(raf); clearTimeout(c.late); if (c.v) c.v.remove(); c.bx.textContent = ''; [c.bx, c.bg].forEach(e => e.getAnimations().forEach(a => a.cancel())); if (c.btn) c.btn.style.visibility = ''; if (item(c.k)) delete imgs[c.k]; cur = null;
@@ -8686,7 +8709,7 @@
       const c = cur, p0 = c.p * .8; c.open = true; c.ready = performance.now() + 350; const m = SEAL_LOOK.dim;
       fx(c.bx, [{ transform: place(c, p0), opacity: c.p || solid(c.k) ? vis(c, c.p) : 0 }, { transform: place(c, 1), opacity: c.op }], { duration: 750, easing: 'cubic-bezier(.2,.75,.25,1)' }); fx(c.bg, [{ opacity: m * p0 }, { opacity: m }], { duration: 500 });
       if (c.v && !c.sleep) { c.v.fly(.45); if (data.soundEnabled) snd().play(c.k, 600, SEAL_LOOK.show); }
-      if (item(c.k)) { const [g, , q] = item(c.k); if (!c.sleep && !c.sup && data.soundEnabled && voice()) voice().play(g, SHOW_LOOK.vol, g === 'title' ? { t: q } : { f: q }); return; }   // v9.2.10
+      if (item(c.k)) { const [g, , q] = item(c.k); if (!c.sleep && !c.sup && data.soundEnabled && voice()) voice().play(g, g === 'title' ? SHOW_LOOK.title : SHOW_LOOK.vol, g === 'title' ? { t: q } : { f: q }); return; }   // v9.2.10
       if (c.pic && c.k !== 'burden' && data.soundEnabled && hum()) hum().play(c.k, SEAL_LOOK.vols[c.k] || SEAL_LOOK.show);   // v9.2.5: ожидающее Бремя и Предел — картинка неподвижна, звук есть (нет файла — без звука)
       if (c.k === 'burden' && !c.sleep) { const R = self.SLSeal.layers.rhythm(600), t0 = performance.now(); if (data.soundEnabled) snd().burden(R, 600, SEAL_LOOK.vol);
         const step = n => { if (cur !== c) return; const e = self.SLSeal.layers.level(R, (n - t0) / 1000); c.pic.c.style.transform = `scale(${(1 + .055 * e).toFixed(4)})`; c.pic.g.style.transform = `scale(${(1 + .13 * e).toFixed(4)})`; c.pic.g.style.opacity = (.6 + .4 * e).toFixed(3); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }
@@ -8806,11 +8829,11 @@
       } else if (id === 'crystal_restoration') {
           used = useRecoveryItem(0.7, 'Кристалл использован', false, id);
       } else if (id === 'rune_freedom') {
-          if (data.activeScroll === 'contract' || data.activeScroll === 'transfer' || isFocusDealOn()) { showNotice(data.activeScroll === 'contract'
+          if (data.activeScroll === 'contract' || data.activeScroll === 'transfer' || data.activeScroll === 'exclusion' || isFocusDealOn()) { showNotice(data.activeScroll === 'contract'
             ? "Активен Свиток Договора. Его условия не допускают снижения нагрузки Руной Освобождения. Руну можно будет использовать после выполнения дневного задания."
             : data.activeScroll === 'focus'
               ? "Активен Свиток Сосредоточения. Его условия не допускают снижения нагрузки Руной Освобождения. Руну можно будет использовать после выполнения дневного задания."
-              : "Активен Свиток Переноса. Его условия не допускают снижения нагрузки Руной Освобождения до следующего цикла.", 'warn', true); }
+              : `Активен Свиток ${data.activeScroll === 'exclusion' ? 'Исключения' : 'Переноса'}. Его условия не допускают снижения нагрузки Руной Освобождения до следующего цикла.`, 'warn', true); }
           else if ((data.targetDiscountRate || 0) < 0.1) { data.targetDiscountToday = true; data.targetDiscountRate = 0.1; data.targetDiscountSourceId = id; used = true; showNotice("Руна использована. Нагрузка на сегодня снижена.", 'info'); }
           else { showNotice(useNo(id, 'нагрузка задания уже снижена в равной или большей степени'), 'warn', true); }
       } else if (id === 'rune_stability') {
@@ -8863,8 +8886,35 @@
                       saveData(); render(); openInv();
                       SealUI.act('transfer');   // v7.0.2: сначала печать, уведомление ждёт её
                       showNotice(`${QUEST_DISPLAY_NAMES[chosenId]} снято на сегодня — его вес лёг на оставшиеся четыре.`, 'info');
-                  });
+                  }, null, data.curseActiveToday ? `Действует эффект «Бремя Аномалии»: цели оставшихся упражнений уже увеличены на 40% и вырастут ещё на ${30 + 10 * (data.transferStreakDays || 0)}%.` : null);   // v9.2.14: предупреждение
               }
+          }
+      } else if (id === 'scroll_exclusion') {
+          // v9.2.14: включается только сразу, в очередь не встаёт; списание — после выбора (used остаётся false). Отказ проверяется и в момент выбора.
+          const why = () => {
+              if (data.activeScroll === 'veil' && !data.pendingScroll) return data.veilLifted ? VEIL_TEXTS.exclusionTrace : VEIL_TEXTS.exclusionActive;
+              const g = scrollGate(true, 'exclusion'); if (g) return g;
+              const no = t => `Использование Свитка Исключения невозможно: ${t}.`;
+              if (data.curseActiveToday) return no('действует эффект «Бремя Аномалии»');
+              if (data.isGoalMet || data.dailyNotices.complete || dayDoneNow()) return no('дневное задание уже выполнено');
+              return scrollActivatesNow('scroll_exclusion') ? null : no('уже есть выполненные упражнения');
+          };
+          const w0 = why();
+          if (w0) showNotice(w0, 'warn', true);
+          else {
+              const next = (data.exclusionStreak || 0) + 1, m = exclMul(next), rw = exclNum(EXCL.reward), again = m > EXCL.mul;
+              const line = again ? `Цель увеличится в ${exclNum(m)}\u00A0раза, награда — в ${rw}\u00A0раза. Остальные четыре исключаются.` : `Цель и награда за него увеличатся в ${rw}\u00A0раза. Остальные четыре исключаются.`;
+              showExerciseChoice(QUEST_IDS_FOCUS, (chosenId) => {
+                  const w1 = why(); if (w1) { showNotice(w1, 'warn', true); return; }
+                  data.activeScroll = 'exclusion'; data.exclusionId = chosenId; data.exclusionStreak = next;
+                  QUEST_IDS_FOCUS.forEach(q => { if (q !== chosenId) setsStop(q); });   // отсчёты исключённых упражнений останавливаются
+                  if (chosenId !== 'steps' && window.Track) Track.halt('abort');   // и бег по треку
+                  data.consumables[id]--;
+                  if (data.consumables[id] <= 0) delete data.consumables[id];
+                  saveData(); render(); openInv();
+                  SealUI.act('exclusion');   // сначала печать, уведомление ждёт её
+                  showNotice(`${exclName(chosenId)} — единственное упражнение на сегодня. Цель увеличена в ${exclNum(m)}\u00A0раза.`, 'info');
+              }, 'Какое упражнение оставить на сегодня?' + (again ? '' : `<span class="exc-info">${line}</span>`), again ? line : null);
           }
       } else if (id === 'scroll_focus') {
           // v7.2.0: как Перенос — сначала выбор упражнения, списание в колбэке (used остаётся false);
@@ -9065,11 +9115,11 @@
           if (didSomething) { used = true; showNotice(`Руна использована: ${msgParts.join(', ')}.`, 'info'); }
           else { showNotice(useNo(id, 'защита от штрафа и защита серии дней уже действуют'), 'warn', true); }
       } else if (id === 'rune_burden_release') {
-          if (data.activeScroll === 'contract' || data.activeScroll === 'transfer' || isFocusDealOn()) { showNotice(data.activeScroll === 'contract'
+          if (data.activeScroll === 'contract' || data.activeScroll === 'transfer' || data.activeScroll === 'exclusion' || isFocusDealOn()) { showNotice(data.activeScroll === 'contract'
             ? "Активен Свиток Договора. Его условия не допускают снижения нагрузки Руной Снятия Бремени. Руну можно будет использовать после выполнения дневного задания."
             : data.activeScroll === 'focus'
               ? "Активен Свиток Сосредоточения. Его условия не допускают снижения нагрузки Руной Снятия Бремени. Руну можно будет использовать после выполнения дневного задания."
-              : "Активен Свиток Переноса. Его условия не допускают снижения нагрузки Руной Снятия Бремени до следующего цикла.", 'warn', true); }
+              : `Активен Свиток ${data.activeScroll === 'exclusion' ? 'Исключения' : 'Переноса'}. Его условия не допускают снижения нагрузки Руной Снятия Бремени до следующего цикла.`, 'warn', true); }
           else if ((data.targetDiscountRate || 0) < 0.25) {
               data.targetDiscountToday = true; data.targetDiscountRate = 0.25;
               data.targetDiscountSourceId = id;
@@ -9457,6 +9507,8 @@
       });
       if (gainedCredits > 0) names.push(`Кредиты ${gainedCredits} ◈`);
       if (names.length) showNotice(gotItems(names), 'info');
+      const newCh = [...new Set(gainedItems)].filter(k => k.startsWith('scroll_') && CODEX_CHAPTERS[k] && !data.codexUnlocked.includes(k));   // v9.2.14: свиток найден раньше своего уровня
+      if (newCh.length) { newCh.forEach(unlockCodexChapter); saveData(); }
     });
   }
 
@@ -9674,6 +9726,7 @@
         const item = SHOP_CATALOG[sid];
         if (item) fxNotice(() => showNotice(`Магазин Системы: доступен новый товар — ${item.name}.`, 'info'));
       });
+      scrollChapters();   // v9.2.14: глава свитка — вместе с появлением в Магазине
       fxNotice(() => showNotice('Система рекомендует сохранить прогресс в Архиве. Регулярное сохранение убережёт от случайной потери данных.', 'danger', false, 'saveReminder'));
     }
   }
@@ -9812,7 +9865,7 @@
       const counterEl = document.getElementById(qid);
       if (counterEl) {
         const isCursed = !!data.curseActiveToday;
-        const isScroll = data.activeScroll === 'contract' || data.activeScroll === 'transfer' ||
+        const isScroll = data.activeScroll === 'contract' || data.activeScroll === 'transfer' || data.activeScroll === 'exclusion' ||
           (data.activeScroll === 'focus' && qid === data.focusExerciseId);   // v7.2.0: Сосредоточение — только выбранное упражнение
         // v6.6.2: голубой — весь день после запуска Предела (isGoalMet ставится при первом
         // раунде Предела и снимается только сбросом), в т.ч. в закрытом раунде.
@@ -9838,7 +9891,7 @@
     renderVeil();   // v6.10.0
     document.querySelectorAll('.quest-item').forEach(item => {
       const id = item.dataset.id;
-      const isTransferred = data.activeScroll === 'transfer' && id === data.transferExerciseId;
+      const isTransferred = isQuestOff(id);   // v9.2.14: Перенос или Исключение
       item.style.display = isTransferred ? 'none' : '';
       if (isTransferred) return;
       const target = getDynamicTarget(parseInt(item.dataset.target), data.dailyTargetLevel, id);
@@ -9922,6 +9975,7 @@
           if (data.activeTitle === "Покоритель предела" && data.isGoalMet) creds *= 1.2;
         }
         creds *= staRewardMul();   // v8.1.3: Выносливость — к кредитам упражнения задания (в раундах Предела — 1)
+        creds *= exclReward(id);   // v9.2.14
         if (data.isGoalMet) creds *= 2;
         data.credits += Math.floor(creds + 1e-9);
         data.creditsGainedToday = (data.creditsGainedToday || 0) + Math.floor(creds);
@@ -9955,7 +10009,7 @@
           data.dailyNotices.complete = true;
           data.dayDone = data.lastReset;   // v8.2.8: страховка — задание этого цикла выполнено, итог дня это помнит
           grantBoneBead();   // v6.10.0: +1 Костяная бусина за выполненный день (не больше 3)
-          relicTryFind();    // v7.7.5: Чаша Перерождения — 100+, Shadow Monarch, выдержка 10 дней, шанс 10% + 4% за каждый день без находки
+          if (data.activeScroll !== 'exclusion') relicTryFind();    // v9.2.14: в день Исключения — нет; v7.7.5: Чаша Перерождения — 100+, Shadow Monarch, выдержка 10 дней, шанс 10% + 4% за каждый день без находки
           if (data.insurance && data.insuranceSourceId !== 'rune_protection_absolute') {
             // Спящая руна (усыплена Договором/Переносом) переживает успешный
             // день и ждёт следующего цикла. Проверка стоит ДО того, как
@@ -10565,7 +10619,7 @@
       titlesUnlocked: cleanTitlesUnlocked,
       playerName: sanitizePlayerName(typeof s.playerName === 'string' ? s.playerName : ''),
       nameNextAvailableAt: (typeof s.nameNextAvailableAt === 'number') ? s.nameNextAvailableAt : null,
-      insuranceHoldScroll: ['contract', 'transfer', 'focus'].includes(s.insuranceHoldScroll) ? s.insuranceHoldScroll : null,
+      insuranceHoldScroll: ['contract', 'transfer', 'focus', 'exclusion'].includes(s.insuranceHoldScroll) ? s.insuranceHoldScroll : null,
       dailyNotices: cleanDailyNotices,
       notifiedLimitBreakUnlock: !!s.notifiedLimitBreakUnlock,
       history: cleanHistory,
@@ -10586,6 +10640,7 @@
       pendingScroll: (typeof s.pendingScroll === 'string') ? s.pendingScroll : null,
       transferExerciseId: (typeof s.transferExerciseId === 'string') ? s.transferExerciseId : null,
       transferStreakDays: sanitizeNumber(s.transferStreakDays, 0),
+      exclusionId: (typeof s.exclusionId === 'string') ? s.exclusionId : null, exclusionStreak: sanitizeNumber(s.exclusionStreak, 0),   // v9.2.14
       focusExerciseId: QUEST_IDS_FOCUS.includes(s.focusExerciseId) ? s.focusExerciseId : null,   // v7.2.0
       focusRewardExp: Math.max(0, sanitizeNumber(s.focusRewardExp, 0)),
       focusRewardCredits: Math.max(0, sanitizeNumber(s.focusRewardCredits, 0)),
@@ -11476,7 +11531,7 @@
     Object.assign(data, { insurance: false, insuranceHoldScroll: null, insuranceSourceId: null,
       targetDiscountToday: false, targetDiscountRate: 0, targetDiscountSourceId: null, expBoostToday: 0, expBoostSourceId: null,
       creditBoostToday: 0, creditBoostSourceId: null, streakShield: false, streakShieldSourceId: null,
-      activeScroll: null, pendingScroll: null, transferExerciseId: null, transferStreakDays: 0, focusExerciseId: null, focusRewardExp: 0, focusRewardCredits: 0,
+      activeScroll: null, pendingScroll: null, transferExerciseId: null, transferStreakDays: 0, exclusionId: null, exclusionStreak: 0, focusExerciseId: null, focusRewardExp: 0, focusRewardCredits: 0,
       extraLimitBreaksToday: 0, limitBreaksToday: 0, limitBreaksCompletedToday: 0, limitBreakRoundPending: false,
       pendingCurse: false, curseActiveToday: false,
       freezeEndTimestamp: null, freezeAnimPlayed: false, freezeJustEndedWithCurse: false, freezeNextAvailableAt: null,
@@ -12531,7 +12586,7 @@
     fxNotice = (fn, ms) => nt.push([fn, ms]);   // уведомления дня — после уведомления о переносе
     try {
       EX_IDS.forEach(id => {
-        if (!(reps[id] > 0) || (data.activeScroll === 'transfer' && id === data.transferExerciseId)) return;
+        if (!(reps[id] > 0) || isQuestOff(id)) return;
         const item = document.querySelector(`.quest-item[data-id="${id}"]`), t = getDynamicTarget(parseInt(item.dataset.target), data.dailyTargetLevel, id), c = data.completed[id] || 0;
         if (c >= t) return;
         any = true; data.completed[id] = Math.min(t, c + reps[id]);
@@ -12855,6 +12910,7 @@
     giftQuiet += 1000; if (giftQuiet < 3000) return;
     giftQuiet = 0; giftShow();
   }
+  setTimeout(() => examWhenIdle(() => { scrollChapters(); saveData(); }, 2000), 5000);   // v9.2.14: недостающие главы свитков — после стартового уведомления
   function giftShow() {
     const ov = document.getElementById('giftOv'); if (!ov) return;
     giftOpen = true;
