@@ -45,7 +45,7 @@ const freshB = s => { const w = fresh(s); w.TextEncoder = TextEncoder; w.TextDec
 (async () => {
 // ===== v6.10.3: счётчик бусины при полном запасе =====
 { const w = fresh('data.level = 45; data.consumables.bone_bead = 3; data.beadStreak = 1;'); complete(w); await sleep(4700);
-  check('F1 запас 3: выполненный день счётчик не двигает и держит на нуле, бусины нет', E(w, 'data.beadStreak') === 0 && E(w, 'data.consumables.bone_bead') === 3 && !N(w).includes('Костяная бусина')); }
+  check('F1 запас 3: выполненный день счётчик не двигает и держит на нуле, бусины нет', E(w, 'data.beadStreak') === 0 && E(w, 'data.consumables.bone_bead') === 3 && !N(w).includes('Колокол Спокойствия')); }
 { const w = fresh('data.level = 55; data.consumables.bone_bead = 3; data.beadStreak = 0;');   // v7.6.0: каждый 2-й день — с 50-го уровня
   complete(w); reset(w); E(w, 'data.consumables.bone_bead = 2');
   complete(w); const a = E(w, 'data.consumables.bone_bead'), s1 = E(w, 'data.beadStreak'); reset(w);

@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   
-  <title>Solo Leveling — Тренировочный счётчик v9.2.15 (System Codex)</title>
+  <title>Solo Leveling — Тренировочный счётчик v9.2.16 (System Codex)</title>
   <style>
     @font-face {
       font-family: 'Orbitron';
@@ -866,7 +866,7 @@
     .effect-icon-btn img { width: 32px; height: 32px; object-fit: contain; }
     .effect-icon-btn.active img { filter: drop-shadow(0 0 4px #40c0ff) drop-shadow(0 0 8px #40c0ff); }
     .effect-icon-btn.active.anomaly-active img { filter: drop-shadow(0 0 4px #ff5555) drop-shadow(0 0 8px #ff5555); }
-    /* v7.4.7 (демо 110, вариант Б): Костяная бусина в панели — всегда слабое голубое свечение, чтобы тёмный край шара не сливался с панелью
+    /* v7.4.7 (демо 110, вариант Б): Колокол Спокойствия в панели — всегда слабое голубое свечение, чтобы тёмный край шара не сливался с панелью
        (иначе бусина кажется сжатой сверху и снизу). Обе темы. При нажатии — прежнее полное свечение (.active). */
     .effect-icon-btn.bead-glow:not(.active) img { filter: drop-shadow(0 0 3px rgba(64,192,255,.5)) drop-shadow(0 0 6px rgba(64,192,255,.3)); }
     .effect-detail { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
@@ -1092,6 +1092,18 @@
     .effect-icon-btn.bead-out img { animation: beadFadeOut .5s ease-in forwards; }
     @keyframes beadFadeOut { to { opacity: 0; filter: blur(2px); } }
     .effect-icon-btn.bead-trace img { opacity: 0; }
+    /* v9.2.16 (демо 146a, сборка пользователя): Колокол Спокойствия — ±4,5° за 3,2 с; свечение — на всём значке, не на слоях. В показе (#sealView) качание идёт и под общей паузой анимаций */
+    .blB { position: relative; display: block; width: 32px; height: 32px; flex-shrink: 0; filter: drop-shadow(0 0 3px rgba(64,192,255,.5)) drop-shadow(0 0 6px rgba(64,192,255,.3)); }
+    .effect-icon-btn.active .blB { filter: drop-shadow(0 0 4px #40c0ff) drop-shadow(0 0 8px #40c0ff); }
+    .effect-icon-btn.bead-glow .blB > img, .effect-icon-btn.active .blB > img, .blB > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; filter: none; }
+    .blB > img.m { transform-origin: 49.97% 8.59%; animation: bellSway 3.2s infinite; will-change: transform; }
+    @keyframes bellSway {
+      0%, 100% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.33,.6,.6,1); }
+      25% { transform: rotate(4.5deg); animation-timing-function: cubic-bezier(.4,0,.6,1); }
+      75% { transform: rotate(-4.5deg); animation-timing-function: cubic-bezier(.4,0,.67,.4); } }
+    .effect-icon-btn.bead-out .blB > img { animation: beadFadeOut .5s ease-in forwards; }
+    #sealView .blB { position: absolute; left: 10%; top: 10%; width: 80%; height: 80%; filter: none; }
+    #sealView .blB > img.m { animation-play-state: running !important; }
     .bdp { position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; border-radius: 50%; background: #e2eaff; box-shadow: 0 0 5px #b8ccff; z-index: 3; pointer-events: none;
       animation: beadDustFly var(--dd) ease-out forwards; }
     @keyframes beadDustFly { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.35); } }
@@ -2729,7 +2741,7 @@
         <button class="reset-all" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, forceFullResetAction)">Принудительный сброс дня</button>
         <button class="reset-all" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, resetChronicleAction)">Сбросить историю Летописи</button>
         <button id="resetFreezePauseBtn" class="reset-all" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, () => { data.freezeNextAvailableAt = null; saveData(); this.disabled = true; })">Сбросить паузу Заморозки</button>
-        <button id="resetBeadPauseBtn" class="reset-all" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, () => { data.beadBlockUntil = null; saveData(); this.disabled = true; })">Сбросить паузу Костяной бусины</button>
+        <button id="resetBeadPauseBtn" class="reset-all" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, () => { data.beadBlockUntil = null; saveData(); this.disabled = true; })">Сбросить паузу Колокола Спокойствия</button>
         <button id="resetNamePauseBtn" class="reset-all" style="margin-top:10px;" onclick="sysToolsFlashThenRun(this, () => { data.nameNextAvailableAt = null; saveData(); this.disabled = true; })">Сбросить паузу смены имени</button>
       </div>
       <!-- v7.7.4: Перерождение — уровень 1 и сброс всего, что меняется игрой; ID, имя и настройки — не трогаются -->
@@ -2960,7 +2972,7 @@
 </div> 
 
 <script>
-  const APP_VERSION = '9.2.15';
+  const APP_VERSION = '9.2.16';
   // v8.1.2: кольцо удержания карманов (трек, таймер, испытание) — отпечаток пальца вместо замка (демо 127):
   // в покое серый, при удержании разгорается цветом кольца вместе с заполнением (2 с), отпустили раньше — гаснет 0,3 с
   const FP_PATH = 'M7800 1463c336,174 2186,228 3624,1771 826,887 1565,2129 1638,3795 103,2355 -1303,4099 -886,4330 379,210 520,-466 614,-708 413,-1067 772,-2129 771,-3316 -3,-2928 -1969,-5463 -4783,-6154 -379,-93 -1185,-366 -978,282z M6835 4022c-1195,177 -1998,840 -2443,1612 -375,652 -543,1769 -1212,2870 -301,495 -822,1034 -705,1260 184,355 500,-92 584,-197 1131,-1412 1138,-2377 1655,-3480 960,-2051 3948,-2143 5018,-108 123,235 171,545 271,738 233,448 1014,13 -249,-1594 -492,-626 -1659,-1287 -2919,-1101z M6844 3016c-518,55 -1894,433 -2003,786 -42,135 24,485 483,217 880,-514 1957,-692 3046,-365 1744,524 3147,2404 2557,4737l-447 1412c-43,340 324,413 466,144 96,-181 184,-512 249,-713 370,-1154 526,-2013 154,-3247 -509,-1689 -2263,-3212 -4505,-2971z M11334 4363c-247,230 89,436 383,1166 630,1562 298,2947 -248,4416 -481,1292 -1231,2640 -2083,3668 -64,77 -151,170 -200,239 -222,310 80,551 334,381 227,-151 1267,-1728 1470,-2088 858,-1524 1761,-3683 1520,-5521 -60,-456 -655,-2747 -1176,-2261z M6855 2010c-3493,273 -4815,3567 -4676,3930 101,266 379,188 480,-64 441,-1095 798,-1784 1838,-2509 1560,-1088 3642,-1196 5345,-131 172,107 339,273 480,356 303,176 1050,-169 -650,-1023 -797,-401 -1775,-641 -2817,-559z M6582 1131c-527,-252 -2112,496 -2528,739 -1687,990 -2365,2240 -2958,3981 -155,455 -311,797 -513,1198 -287,571 -701,888 -551,1122 405,636 1320,-1571 1419,-1835 377,-1009 497,-1605 1075,-2394 892,-1219 2170,-2088 3704,-2356 328,-57 457,-120 352,-455z M6586 5259c-555,-281 -1337,766 -1515,1273 -657,1867 -1117,3335 -2853,4565 -422,300 -899,468 -660,768 197,246 792,-247 941,-355 833,-600 1584,-1437 2083,-2396 356,-686 631,-1324 853,-2086 488,-1668 1350,-1066 1151,-1769z M7231 5420c442,199 1136,123 1593,985 372,702 238,1355 9,2090 -564,1810 -1045,2286 -1190,2682 -73,202 26,395 244,368 158,-20 235,-199 318,-343 464,-801 1344,-2687 1355,-3823 11,-1091 -645,-1972 -1584,-2279 -368,-120 -911,-241 -745,320z M10411 8034c-14,-9 -33,-31 -47,-38 -483,-252 -413,428 -881,1631 -640,1648 -1486,2868 -2676,4083 -117,119 -692,488 -474,761 217,272 532,-124 759,-343 123,-118 204,-215 321,-338 133,-140 225,-205 344,-358 495,-636 683,-815 1159,-1563 336,-526 661,-1145 913,-1766 159,-392 700,-1662 582,-2069z M4238 4245c-351,209 -850,1103 -1015,1534 -652,1695 -848,2698 -2403,3965 -601,490 -114,628 71,562 292,-103 1066,-931 1307,-1247 1182,-1551 1092,-2356 1640,-3453 329,-657 750,-956 762,-1129 15,-215 -189,-335 -362,-232z M8264 8567c289,-438 395,-1377 149,-1882 -230,-472 -907,-900 -1639,-603 -613,249 -735,669 -946,1382 -178,602 -385,1180 -663,1708 -263,496 132,639 333,424 353,-377 841,-2225 988,-2573 262,-620 1093,-748 1447,-166 440,725 -528,1820 331,1710z M11196 1324c-458,260 268,557 822,1097 717,698 1364,1686 1695,2695 289,880 245,1728 677,1476 288,-169 -124,-1421 -229,-1704 -477,-1294 -1223,-2375 -2259,-3230 -285,-236 -500,-452 -706,-334z M7642 9182c-134,106 -123,154 -199,336 -337,806 -918,1742 -1463,2357 -517,584 -1060,1127 -1693,1598 -363,271 -99,630 230,456 192,-102 962,-791 1156,-999 893,-957 1144,-1172 1887,-2505 99,-178 503,-945 447,-1139 -52,-181 -231,-210 -365,-104z M5037 11604c319,156 366,23 535,-181 156,-189 233,-294 383,-497 579,-787 1768,-3341 1465,-3774 -21,-30 -349,-322 -472,243 -280,1289 -842,2609 -1670,3603 -161,193 -334,283 -241,606z M10064 10859c-129,104 -490,821 -613,1020 -599,965 -799,1113 -1441,1893 -56,68 -384,415 -399,444 -133,259 123,459 367,318 414,-240 2180,-2637 2437,-3366 99,-280 -116,-498 -351,-309z M1662 2588c-340,348 -930,1396 -1094,1766 -171,384 -481,1313 -528,1761 -26,251 109,461 345,342 167,-84 288,-910 369,-1172 486,-1560 1265,-2257 1362,-2461 382,-381 751,-741 1204,-1073 273,-199 542,-353 851,-508 626,-316 1256,-539 2020,-660 1149,-182 2349,-67 3425,332 236,88 791,430 959,230 297,-353 -385,-531 -609,-625 -1037,-433 -2325,-607 -3454,-479 -814,93 -1435,254 -2121,544 -396,167 -1453,745 -1700,1014 -442,348 -875,786 -1029,989l0 0z M14179 7424c-168,131 -123,629 -212,1108 -69,371 -163,714 -278,1042 -115,326 -239,636 -393,925 -60,112 -211,334 -222,443 -21,213 185,363 393,216 563,-400 1671,-4482 712,-3734z M4798 9964c-186,65 -85,-5 -206,173 -65,95 -84,118 -148,202 -425,558 -507,621 -1029,1079 -350,306 -1178,789 -1228,880 -114,206 33,403 292,344 346,-80 1450,-986 1647,-1174 141,-136 886,-965 954,-1164 83,-243 -74,-411 -282,-340z M1834 6844c-202,130 -516,1211 -1420,2011 -96,85 -232,161 -199,360 32,194 224,244 390,142 426,-260 1658,-1981 1603,-2361 -25,-169 -196,-266 -374,-152z M7418 12026c-326,-128 -424,61 -681,386 -173,220 -376,431 -561,625 -551,576 -1275,950 -968,1245 202,193 473,-99 691,-294 228,-204 412,-375 607,-578l826 -929c153,-185 171,-217 86,-455z M3023 12981c-97,1099 1737,-726 1745,-748 89,-267 -166,-419 -381,-287 -111,68 -300,260 -432,361 -315,243 -595,416 -932,674z M11581 12194c-141,63 -616,832 -611,979 6,161 145,265 330,206 116,-37 627,-795 604,-993 -19,-167 -174,-259 -323,-192z M1934 10351c-333,-118 -422,71 -637,222 -130,92 -501,265 -278,520 188,214 504,-71 632,-166 248,-185 423,-212 283,-576z';
@@ -3494,7 +3506,7 @@
   // Shop (SHOP_CATALOG's generic for-loop in openShop() would otherwise list
   // them for purchase, so they deliberately live in a separate catalog).
   const UNIQUE_CATALOG = {
-    "bone_bead": { name: "Костяная бусина", icon: "📿", desc: "Следующий цикл проходит без задания: наград и штрафа нет, серия дней не прерывается и не растёт. Может быть получена за выполненное дневное задание." },
+    "bone_bead": { name: "Колокол Спокойствия", icon: "🔔", desc: "Следующий цикл проходит без задания: наград и штрафа нет, серия дней не прерывается и не растёт. Может быть получен за выполненное дневное задание." },
     "stone_reckoning": { name: "Камень Расплаты", icon: "💎", desc: "Уменьшает долг Системы и возвращает тяжесть штрафа к начальной." },   // v8.2.7
     "stone_ascension": { name: "Камень Возвышения", icon: "💎", desc: "Высвобождает заключённую в камне энергию, сокращая путь до следующего уровня." },   // v9.2.5: пока только из каталога Длани
     "crystal_restoration": { name: "Кристалл Восстановления", icon: "💠", desc: "Восстанавливает 70% опыта от последнего штрафа." },
@@ -4249,6 +4261,8 @@
     requestAnimationFrame(step);
   }
 
+  // v9.2.16: Колокол Спокойствия — три слоя (колокол, обруч, передняя ветвь звена): колокол качается вокруг точки подвеса, обруч стоит
+  function bellHtml(dir) { return `<span class="blB">${['back', 'hoop', 'front'].map(k => `<img class="${k === 'hoop' ? 'h' : 'm'}" alt="" src="icons/${dir}/bell_${k}.png">`).join('')}</span>`; }
   function renderActiveEffects() {
     const effects = getActiveEffects();
     const container = document.getElementById('effectsContainer');
@@ -4268,7 +4282,7 @@
     let sparkN = 0;   // v7.1.10: каждое кольцо искр стартует со своего места на круге (шаг «золотого сечения»), скорость общая
     const sparkPhase = () => `animation-delay:-${(((sparkN++) * 0.618034) % 1 * 0.84).toFixed(3)}s`;
     document.getElementById('effectsRow').innerHTML = effects.map((e, i) =>
-      `<div data-i="${i}" class="effect-icon-btn${sealKeyOf(e) ? ' seal-i' : ''}${/icons\/items\/(rune_|mag_seal_)/.test(e.icon) ? ' glow-deep' : ''}${e.beadTrace ? ' bead-trace' : ''}${e.beadSparks || e.beadTrace ? ' bead-eff' : ''}${/bone_bead|effect_limit_break/.test(e.icon) ? ' bead-glow' : ''}${e.isGear ? ' gear' : ''}${e.gearGlow ? ' gear-glow' : ''}${e.gearPart ? ' gear-part' : ''}" onclick="toggleActiveEffect(${i})">${e.isPending ? `<div class="spark-ring-wrap${e.sparkCount === 1 ? ' spark-count-1' : ''}${e.sparkRed ? ' spark-red' : ''}" style="${sparkPhase()}"><div class="trail"></div><div class="head"></div><div class="head"></div><div class="head"></div></div>` : ''}<img class="${e.spinning ? 'spinning' : ''}${e.isSuppressed ? ' suppressed' : ''}" src="${smallIconSrc(e.icon)}" alt="">${e.isArtifact ? '<span class="eff-dot art"></span>' : e.isTitle ? '<span class="eff-dot ttl"></span>' : e.isGear ? '<span class="eff-dot gr"></span>' : ''}${e.beadSparks ? beadSparksHtml() : ''}${isWorkingRune(e) ? runeBoltSvg(i, e) : ''}</div>`
+      `<div data-i="${i}" class="effect-icon-btn${sealKeyOf(e) ? ' seal-i' : ''}${/icons\/items\/(rune_|mag_seal_)/.test(e.icon) ? ' glow-deep' : ''}${e.beadTrace ? ' bead-trace' : ''}${e.beadSparks || e.beadTrace ? ' bead-eff' : ''}${/bone_bead|effect_limit_break/.test(e.icon) ? ' bead-glow' : ''}${e.isGear ? ' gear' : ''}${e.gearGlow ? ' gear-glow' : ''}${e.gearPart ? ' gear-part' : ''}" onclick="toggleActiveEffect(${i})">${e.isPending ? `<div class="spark-ring-wrap${e.sparkCount === 1 ? ' spark-count-1' : ''}${e.sparkRed ? ' spark-red' : ''}" style="${sparkPhase()}"><div class="trail"></div><div class="head"></div><div class="head"></div><div class="head"></div></div>` : ''}${e.beadSparks ? bellHtml('items-s') : `<img class="${e.spinning ? 'spinning' : ''}${e.isSuppressed ? ' suppressed' : ''}" src="${smallIconSrc(e.icon)}" alt="">`}${e.isArtifact ? '<span class="eff-dot art"></span>' : e.isTitle ? '<span class="eff-dot ttl"></span>' : e.isGear ? '<span class="eff-dot gr"></span>' : ''}${e.beadSparks ? beadSparksHtml() : ''}${isWorkingRune(e) ? runeBoltSvg(i, e) : ''}</div>`
     ).join('');
     document.querySelectorAll('#effectsRow .rune-bolt').forEach(scheduleRuneBolt);
     updateEffectsFade();
@@ -4317,17 +4331,17 @@
     "box_shadow": { name: "Шкатулка Теней", icon: "🎁", desc: "Заперта. Для открытия нужен Ключ Теней. Содержит 3–5 предметов высшей ценности, иногда — кредиты.", weight: 1, minItems: 3, maxItems: 5, level: 75, requiresKey: "key_shadow", creditChance: 0.05, creditAmount: 10000 },
     "box_anomaly": { name: "Шкатулка Аномалии", icon: "🎁", desc: "Содержимое непредсказуемо — ценная награда либо временное усложнение дневного задания.", level: 3 },
     // v7.6.1: шкатулки ранга — награда за подтверждённый ранг (по одной на ранг); при повышении уровня не выпадают, в Магазине не продаются
-    "box_rank_e": { name: "Шкатулка ранга E", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "e" },
-    "box_rank_d": { name: "Шкатулка ранга D", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "d" },
-    "box_rank_c": { name: "Шкатулка ранга C", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "c" },
-    "box_rank_b": { name: "Шкатулка ранга B", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "b" },
-    "box_rank_a": { name: "Шкатулка ранга A", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "a" },
-    "box_rank_s": { name: "Шкатулка ранга S", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "s" },
-    "box_rank_national": { name: "Шкатулка ранга National Level", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "national" },
-    "box_rank_sss": { name: "Шкатулка ранга SSS", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "sss" },
+    "box_rank_e": { name: "Шкатулка ранга E", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.", rankBox: "e" },
+    "box_rank_d": { name: "Шкатулка ранга D", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.", rankBox: "d" },
+    "box_rank_c": { name: "Шкатулка ранга C", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.", rankBox: "c" },
+    "box_rank_b": { name: "Шкатулка ранга B", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.", rankBox: "b" },
+    "box_rank_a": { name: "Шкатулка ранга A", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.", rankBox: "a" },
+    "box_rank_s": { name: "Шкатулка ранга S", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.", rankBox: "s" },
+    "box_rank_national": { name: "Шкатулка ранга National Level", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.", rankBox: "national" },
+    "box_rank_sss": { name: "Шкатулка ранга SSS", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.", rankBox: "sss" },
     // v8.2.1: Подарочная Шкатулка — подарок Системы к Новому году (GIFT_*); не выпадает, в Магазине нет, ключ не нужен
-    "box_gift": { name: "Подарочная Шкатулка", icon: "🎁", desc: "Содержит редкие и ценные предметы. Расходуется при открытии.", gift: true },
-    "box_rank_monarch": { name: "Шкатулка ранга Shadow Monarch", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.", rankBox: "monarch" }
+    "box_gift": { name: "Подарочная Шкатулка", icon: "🎁", desc: "Содержит редкие и ценные предметы.", gift: true },
+    "box_rank_monarch": { name: "Шкатулка ранга Shadow Monarch", icon: "🎁", desc: "Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.", rankBox: "monarch" }
   };
 
   // Simple weighted loot pools via repetition. Extensible: add tiers/pools here in future stages.
@@ -4451,7 +4465,7 @@
     scroll_transfer: { title: "Свиток Переноса", content: "Свиток Переноса снимает одно упражнение дневного задания — ни цель, ни награда по нему в этот день не учитываются. Освобождённый вес не исчезает: он ложится на оставшиеся четыре, соразмерно увеличивая их цель. При частом использовании подряд эта компенсация становится заметнее — нагрузка на оставшиеся четыре упражнения растёт с каждым днём непрерывного применения." },
     scroll_focus: { title: "Свиток Сосредоточения", content: "Свиток Сосредоточения позволяет выбрать одно упражнение и поднять его цель. Остальные упражнения остаются обязательными. За полное исполнение Система повторно начисляет награду за выбранное упражнение." },
     scroll_contract: { title: "Свиток Договора", content: "Свиток Договора поднимает цели всех упражнений дневного задания. Полное исполнение вознаграждается сверх обычного. Условие устанавливается до начала выполнения." },
-    bone_bead: { title: "Костяная бусина", content: "Костяная бусина — знак, который Игрок может получить за выполненное дневное задание. Её использование активирует на следующий цикл эффект «Пелена покоя»: пока он действует, Система не назначает упражнений, не выдаёт наград и не начисляет штраф, а серия не прерывается и не растёт — Игрок может восстановить силы. Бусин немного: чем дальше путь Игрока, тем реже они ему попадаются." },
+    bone_bead: { title: "Колокол Спокойствия", content: "Колокол Спокойствия — особый предмет, который Игрок может получить за выполненное дневное задание. Его звон накладывает на следующий дневной цикл Пелену покоя: в этот день Система не назначает упражнений, не выдаёт наград и не начисляет штраф, а серия не прерывается и не растёт — Игрок может восстановить силы. Чем дальше путь Игрока, тем реже такие колокола можно будет найти." },
     relic_rebirth: { title: "Чаша Перерождения", content: "Чаша была создана много веков назад Абсолютным Существом — тем, кто дал начало всем правителям и самой мере силы. Её содержимое способно повернуть время вспять для одного-единственного существа. Мир не замечает перемены, но тот, кто испил из Чаши, вновь стоит у начала пути. Сила, обретённая трудом, не исчезает: исчезает лишь пройденная дорога. Чаша достаётся лишь тому, кто достиг вершины. Испить из неё можно лишь однажды.\nИспивший из Чаши возвращается к первому уровню. Предметы, артефакты, кредиты, ранг и Летопись остаются при нём; вложенные очки характеристик вновь становятся свободными." },   // v7.7.5
     scroll_exclusion: { title: "Свиток Исключения", content: "Свиток Исключения сводит дневное задание к одному упражнению. Остальные четыре в этот день исключаются. Оставшееся становится тяжелее и вознаграждается выше обычного. При использовании подряд нагрузка растёт с каждым днём, награда остаётся прежней. Серия дней продолжается. Если действует эффект «Бремя Аномалии», свиток бессилен." },
     scroll_freeze: { title: "Свиток Заморозки", content: "Свиток Заморозки — дневное задание приостанавливается на несколько циклов, без исхода, без награды, без штрафа. Уже сделанное сегодня не пропадает — Система лишь откладывает его до истечения срока заморозки. Серия дней при этом прерывается: заморозка — это честная причина остановки, а не способ её скрыть. Повторно использовать Свиток Заморозки можно не раньше чем через 30 дней после предыдущей активации." },
@@ -5418,20 +5432,20 @@
     return true;
   }
   const VEIL_TEXTS = {
-    used: 'Костяная бусина использована. Пелена покоя наступит с началом следующего цикла.',
-    nameActive: 'Костяная бусина', namePending: 'Костяная бусина (ожидает)', nameTrace: 'Костяная бусина (остаточный эффект)',
+    used: 'Колокол Спокойствия использован. Пелена покоя наступит с началом следующего цикла.',
+    nameActive: 'Колокол Спокойствия', namePending: 'Колокол Спокойствия (ожидает)', nameTrace: 'Колокол Спокойствия (остаточный эффект)',
     descActive: 'Действует эффект «Пелена покоя»: задание не назначено, наград и штрафа нет, серия дней не прерывается и не растёт.',
     descPending: 'Эффект «Пелена покоя» наступит с началом следующего цикла: задания не будет, наград и штрафа нет, серия дней не прерывается и не растёт.',
     descTrace: 'Эффект «Пелена покоя» снят досрочно: при выполнении задания Игрок получит награду, при невыполнении штрафа не будет.',
-    confirmLift: 'Действует эффект «Пелена покоя». Снять его досрочно? Задание станет доступно до сброса: при выполнении Игрок получит награду, при невыполнении штрафа не будет. Бусина не возвращается.',
-    lifted: 'Пелена покоя снята. Задание доступно до сброса. Следующая активация Костяной бусины будет доступна через два дня.',
+    confirmLift: 'Действует эффект «Пелена покоя». Снять его досрочно? Задание станет доступно до сброса: при выполнении Игрок получит награду, при невыполнении штрафа не будет. Колокол не возвращается.',
+    lifted: 'Пелена покоя снята. Задание доступно до сброса. Следующая активация Колокола Спокойствия будет доступна через два дня.',
     // v8.2.15: отказы — «Использование … невозможно: причина.»
-    refuseCurse: 'Использование Костяной бусины невозможно: действует эффект «Бремя Аномалии».',
-    refuseFreeze: 'Использование Костяной бусины невозможно: действует эффект Свитка Заморозки.',
-    refuseFreezePending: 'Использование Костяной бусины невозможно: ожидает эффект Свитка Заморозки.',
-    refuseCursePending: 'Использование Костяной бусины невозможно: с началом следующего цикла наступит эффект «Бремя Аномалии».',
-    refuseScrollPending: g => `Использование Костяной бусины невозможно: ожидает эффект ${g}.`,
-    refuseVeilPending: 'Использование Костяной бусины невозможно: эффект «Пелена покоя» уже ожидает начала следующего цикла.',
+    refuseCurse: 'Использование Колокола Спокойствия невозможно: действует эффект «Бремя Аномалии».',
+    refuseFreeze: 'Использование Колокола Спокойствия невозможно: действует эффект Свитка Заморозки.',
+    refuseFreezePending: 'Использование Колокола Спокойствия невозможно: ожидает эффект Свитка Заморозки.',
+    refuseCursePending: 'Использование Колокола Спокойствия невозможно: с началом следующего цикла наступит эффект «Бремя Аномалии».',
+    refuseScrollPending: g => `Использование Колокола Спокойствия невозможно: ожидает эффект ${g}.`,
+    refuseVeilPending: 'Использование Колокола Спокойствия невозможно: эффект «Пелена покоя» уже ожидает начала следующего цикла.',
     scrollBlocked: g => `Использование ${g} невозможно: с началом следующего цикла наступит эффект «Пелена покоя».`,
     scrollQueueActive: 'Действует эффект «Пелена покоя». ',   // v7.2.1: начало уведомления — свиток уходит в очередь
     scrollQueueTrace: 'Действует остаточный эффект «Пелены покоя». ',
@@ -5555,7 +5569,7 @@
     const have = data.consumables.bone_bead || 0;
     if (have >= BEAD_MAX) return false;
     data.consumables.bone_bead = have + 1;
-    fxNotice(() => showNotice('Получен предмет: Костяная бусина', 'info'));
+    fxNotice(() => showNotice('Получен предмет: Колокол Спокойствия', 'info'));
     unlockCodexChapter('bone_bead');
     return true;
   }
@@ -5567,8 +5581,8 @@
     if (data.pendingCurse) return VEIL_TEXTS.refuseCursePending;
     if (data.pendingScroll === 'veil') return VEIL_TEXTS.refuseVeilPending;
     if (data.pendingScroll) return VEIL_TEXTS.refuseScrollPending(SCROLL_GEN[data.pendingScroll] || 'свитка');
-    if (data.activeScroll === 'veil') return `Активация Костяной бусины будет доступна через ${formatWaitRu(getNextCleanReset(Date.now()) - Date.now())}.`;
-    if (data.beadBlockUntil && Date.now() < data.beadBlockUntil) return `Активация Костяной бусины будет доступна через ${formatWaitRu(data.beadBlockUntil - Date.now())}.`;
+    if (data.activeScroll === 'veil') return `Активация Колокола Спокойствия будет доступна через ${formatWaitRu(getNextCleanReset(Date.now()) - Date.now())}.`;
+    if (data.beadBlockUntil && Date.now() < data.beadBlockUntil) return `Активация Колокола Спокойствия будет доступна через ${formatWaitRu(data.beadBlockUntil - Date.now())}.`;
     return null;
   }
   // Отказ свитку: если на следующий цикл уже назначена Пелена покоя — своё сообщение.
@@ -8661,9 +8675,12 @@
     const root = () => document.getElementById('sealView'), part = c => root().querySelector(c);
     const can = () => typeof document.body.animate === 'function' && !/jsdom/i.test(navigator.userAgent);
     const side = k => Math.round(Math.min(innerWidth, innerHeight, 620) * SEAL_LOOK.size * (SEAL_PICS[k] ? SEAL_LOOK.pics : SHOW_ITEMS[k] ? (k === 'armor_full' ? SHOW_LOOK.full : showSize(SHOW_ITEMS[k][0] === 'gear' ? 'gear' : 'size')) : 1) * 1180 / 975), pxOf = k => Math.min(1200, Math.round(side(k) * Math.min(devicePixelRatio || 1, 3)));
+    const BELL = 'bone_bead';   // v9.2.16: свой звук (seals/bell.js) и слои — качается и при показе, пока действует
     const keyOf = sealKeyOf, item = k => SHOW_ITEMS[k], isPic = k => !!(SEAL_PICS[k] || SHOW_ITEMS[k]), solid = k => k === 'burden' || k === 'burden_wait' || !!item(k);   // Бремя и предметы — всегда плотные
+    let bellOk = null;   // слои загружены — можно качать; нет — неподвижная картинка
+    function bellReady() { return bellOk ? null : Promise.all(['back', 'hoop', 'front'].map(n => new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i); i.onerror = no; i.src = `icons/items/bell_${n}.png`; }))).then(a => { bellOk = a; }, () => {}); }
     function load(k) {
-      const L = ['seals/seal.js', 'seals/layers.js', 'seals/sound.js'].concat(isPic(k) ? [] : [`seals/${k}.js`]), hum = k === 'burden_wait' || k === 'limit' ? [techScript('seals/hum.js').catch(() => {})] : item(k) ? [techScript('seals/items.js').catch(() => {})] : [], pic = isPic(k) && (imgs[k] || (imgs[k] = new Promise((ok, no) => { const i = new Image(); i.onload = () => item(k) && i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i); i.onerror = () => { delete imgs[k]; no(new Error(k)); }; i.src = `icons/items/${SEAL_PICS[k] ? SEAL_PICS[k][0] : k}.png`; })));
+      const L = ['seals/seal.js', 'seals/layers.js', 'seals/sound.js'].concat(isPic(k) ? [] : [`seals/${k}.js`]), hum = k === 'burden_wait' || k === 'limit' ? [techScript('seals/hum.js').catch(() => {})] : item(k) ? [techScript(k === BELL ? 'seals/bell.js' : 'seals/items.js').catch(() => {})].concat(k === BELL ? [bellReady()] : []) : [], pic = isPic(k) && (imgs[k] || (imgs[k] = new Promise((ok, no) => { const i = new Image(); i.onload = () => item(k) && i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i); i.onerror = () => { delete imgs[k]; no(new Error(k)); }; i.src = `icons/items/${SEAL_PICS[k] ? SEAL_PICS[k][0] : k}.png`; })));
       return Promise.all(L.map(f => techScript(f)).concat(hum, pic || [])).then(a => { const X = !pic && self.SL_SEALS && self.SL_SEALS[k]; if (X && X.mount) { self.SLSeal.bake.COL[k] = X.col; self.SLSeal.sound.CH[k] = X.voice; } return a; }).then(a => pic ? a[a.length - 1] : null);
     }
     const bakeOf = k => self.SLSeal.bake.get(k, pxOf(), SEAL_LOOK[k][0], SEAL_LOOK[k][1]);
@@ -8686,17 +8703,18 @@
     function gray(e, img) { const x = e.getContext && e.getContext('2d'); if (!x) return; const p = e.width, z = p * .8, m = (p - z) / 2; x.save(); x.globalCompositeOperation = 'saturation'; x.fillStyle = '#000'; x.fillRect(0, 0, p, p); x.globalCompositeOperation = 'destination-in'; x.drawImage(img, m, m, z, z); x.restore(); }   // v9.2.10: подавленный предмет — чёрно-белый, без отдельной картинки
     const vis = (c, p) => solid(c.k) ? 1 : c.op * (.45 + .55 * p);   // Бремя плотное и пока его тянут
     function fill(c, img) {   // печать или картинка
-      if (item(c.k)) { const on = !c.sleep && !c.sup, lit = on && item(c.k)[0] === 'gear'; const px = pxOf(c.k), low = Math.min(px, 560); c.pic = self.SLSeal.layers.pic(c.bx, img, low, item(c.k)[1], lit ? SHOW_LOOK.glow[0] : 0, SHOW_LOOK.glow[1] * (c.k === 'armor_full' ? SHOW_LOOK.gear / SHOW_LOOK.full : 1)); if (!lit) c.pic.g.remove(); if (px > low && c.pic.c && c.pic.c.getContext) { const e = c.pic.c, x = e.getContext('2d'), z = px * .8, m = (px - z) / 2; e.width = e.height = px; x.imageSmoothingQuality = 'high'; x.drawImage(img, m, m, z, z); } if (c.pic.c && c.pic.c.width * .8 < img.naturalWidth * SHOW_LOOK.sharp[0]) try { sharp(c.pic.c, SHOW_LOOK.sharp[1]); } catch (e) { console.warn('без доводки чёткости', e); } if (!on) { if (c.sup) gray(c.pic.c, img); shade(c.pic.c, c.sup ? SHOW_LOOK.sup : SEAL_LOOK.wait); } return; }
+      if (item(c.k)) { const on = !c.sleep && !c.sup, lit = on && item(c.k)[0] === 'gear'; const px = pxOf(c.k), low = Math.min(px, 560); c.pic = self.SLSeal.layers.pic(c.bx, img, low, item(c.k)[1], lit ? SHOW_LOOK.glow[0] : 0, SHOW_LOOK.glow[1] * (c.k === 'armor_full' ? SHOW_LOOK.gear / SHOW_LOOK.full : 1)); if (!lit) c.pic.g.remove(); if (c.k === BELL && on && bellOk) { c.pic.c.style.visibility = 'hidden'; c.bx.insertAdjacentHTML('beforeend', bellHtml('items')); } if (px > low && c.pic.c && c.pic.c.getContext) { const e = c.pic.c, x = e.getContext('2d'), z = px * .8, m = (px - z) / 2; e.width = e.height = px; x.imageSmoothingQuality = 'high'; x.drawImage(img, m, m, z, z); } if (c.pic.c && c.pic.c.width * .8 < img.naturalWidth * SHOW_LOOK.sharp[0]) try { sharp(c.pic.c, SHOW_LOOK.sharp[1]); } catch (e) { console.warn('без доводки чёткости', e); } if (!on) { if (c.sup) gray(c.pic.c, img); shade(c.pic.c, c.sup ? SHOW_LOOK.sup : SEAL_LOOK.wait); } return; }
       if (SEAL_PICS[c.k]) { const v = SEAL_LOOK[c.k]; c.pic = self.SLSeal.layers.pic(c.bx, img, pxOf(c.k), SEAL_PICS[c.k][1], v[0], v[1]); if (solid(c.k)) [c.pic.c, c.pic.g].forEach(e => shade(e, v[2])); return; }
       const own = self.SL_SEALS && self.SL_SEALS[c.k] && self.SL_SEALS[c.k].mount;   // v9.2.14: печать со своим движением (seals/exclusion.js)
       c.v = (own || self.SLSeal.layers.mount)(c.bx, c.k, bakeOf(c.k), c.s, { mode: c.act ? 'build' : c.sleep ? 'still' : 'show', A: SEAL_LOOK.build, spd: SEAL_LOOK.spd });
+      if (!c.act && !c.sleep) c.v.fly(-5);   // v9.2.16: при показе мечи Договора и стрелы Сосредоточения сразу на местах (прилёт уже «закончился»); прилетают только при активации
     }
     function end() {   // убрать всё и отпустить очередь
       const c = cur; if (!c) return; cancelAnimationFrame(raf); clearTimeout(c.late); if (c.v) c.v.remove(); c.bx.textContent = ''; [c.bx, c.bg].forEach(e => e.getAnimations().forEach(a => a.cancel())); if (c.btn) c.btn.style.visibility = ''; if (item(c.k)) delete imgs[c.k]; cur = null;
       root().classList.remove('on'); document.body.classList.remove('seal-on'); sealBusyUntil = 0; AnimPause.update(); later(); after.splice(0).forEach(f => { try { f(); } catch (e) {} }); setTimeout(processNotificationQueue, 50);
     }
-    const snd = () => self.SLSeal && self.SLSeal.sound, hum = () => self.SLSeal && self.SLSeal.hum, voice = () => self.SLSeal && self.SLSeal.items;
-    function mute(tm) { if (snd()) snd().stop(tm); if (hum()) hum().stop(tm); if (voice()) voice().stop(tm); }
+    const snd = () => self.SLSeal && self.SLSeal.sound, hum = () => self.SLSeal && self.SLSeal.hum, voice = () => self.SLSeal && (cur && cur.k === BELL ? self.SLSeal.bell : self.SLSeal.items);
+    function mute(tm) { if (snd()) snd().stop(tm); if (hum()) hum().stop(tm); ['items', 'bell'].forEach(n => { const v = self.SLSeal && self.SLSeal[n]; if (v) v.stop(tm); }); }
     // ---- активация свитка
     function act(k) {
       if (cur) end(); if (!can()) { sealBusyUntil = 0; setTimeout(processNotificationQueue, 0); return; }
@@ -8709,7 +8727,7 @@
     function open() {
       const c = cur, p0 = c.p * .8; c.open = true; c.ready = performance.now() + 350; const m = SEAL_LOOK.dim;
       fx(c.bx, [{ transform: place(c, p0), opacity: c.p || solid(c.k) ? vis(c, c.p) : 0 }, { transform: place(c, 1), opacity: c.op }], { duration: 750, easing: 'cubic-bezier(.2,.75,.25,1)' }); fx(c.bg, [{ opacity: m * p0 }, { opacity: m }], { duration: 500 });
-      if (c.v && !c.sleep) { c.v.fly(.45); if (data.soundEnabled) snd().play(c.k, 600, SEAL_LOOK.show); }
+      if (c.v && !c.sleep) { if (data.soundEnabled) snd().play(c.k, 600, SEAL_LOOK.show); }
       if (item(c.k)) { const [g, , q] = item(c.k); if (!c.sleep && !c.sup && data.soundEnabled && voice()) voice().play(g, g === 'title' ? SHOW_LOOK.title : SHOW_LOOK.vol, g === 'title' ? { t: q } : { f: q }); return; }   // v9.2.10
       if (c.pic && c.k !== 'burden' && data.soundEnabled && hum()) hum().play(c.k, SEAL_LOOK.vols[c.k] || SEAL_LOOK.show);   // v9.2.5: ожидающее Бремя и Предел — картинка неподвижна, звук есть (нет файла — без звука)
       if (c.k === 'burden' && !c.sleep) { const R = self.SLSeal.layers.rhythm(600), t0 = performance.now(); if (data.soundEnabled) snd().burden(R, 600, SEAL_LOOK.vol);
@@ -10009,7 +10027,7 @@
         if (!data.dailyNotices.complete && wasAllDone) {
           data.dailyNotices.complete = true;
           data.dayDone = data.lastReset;   // v8.2.8: страховка — задание этого цикла выполнено, итог дня это помнит
-          grantBoneBead();   // v6.10.0: +1 Костяная бусина за выполненный день (не больше 3)
+          grantBoneBead();   // v6.10.0: +1 Колокол Спокойствия за выполненный день (не больше 3)
           if (data.activeScroll !== 'exclusion') relicTryFind();    // v9.2.14: в день Исключения — нет; v7.7.5: Чаша Перерождения — 100+, Shadow Monarch, выдержка 10 дней, шанс 10% + 4% за каждый день без находки
           if (data.insurance && data.insuranceSourceId !== 'rune_protection_absolute') {
             // Спящая руна (усыплена Договором/Переносом) переживает успешный

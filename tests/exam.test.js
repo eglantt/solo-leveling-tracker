@@ -524,7 +524,7 @@ const HIDE = `document.querySelectorAll('.status-overlay').forEach(o => o.style.
       && /body\.theme-sys \.sf-win\.mwin #exRefuseBtn:not\(:disabled\):hover[^{]*\{ background: rgba\(255,60,80,\.16\) !important;/.test(css) && /button\.ex-gold:not\(:disabled\):active/.test(css) && /#exRefuseBtn:not\(:disabled\):active/.test(css)); }
   check('X53 тексты: глава «Испытание ранга», глава «Шкатулки» без тире, описание шкатулки ранга', /^Ранг отражает не уровень, а подтверждённую силу Игрока\./.test(E(w, 'CODEX_CHAPTERS.rank_trial.content'))
     && /За каждый ранг, подтверждённый испытанием, Игрок получает шкатулку ранга\. Чем выше подтверждённый ранг, тем ценнее её содержимое\.$/.test(E(w, 'CODEX_CHAPTERS.boxes.content')) && !/—/.test(E(w, 'CODEX_CHAPTERS.boxes.content'))
-    && E(w, 'BOX_CATALOG.box_rank_e.desc') === 'Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы. Расходуется при открытии.');
+    && E(w, 'BOX_CATALOG.box_rank_e.desc') === 'Награда за ранг, подтверждённый испытанием. Содержит кредиты и ценные предметы.');
   w.close();
 
   console.log(`\nИтого: ${pass} OK, ${fail} FAIL`);

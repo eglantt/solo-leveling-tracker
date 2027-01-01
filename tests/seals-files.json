@@ -12,6 +12,7 @@
     "freeze.js": "5e7507f832d9a95f663bd885b5aaa6c741a9253e6abf17e7df7eca48d9379595",
     "hum.js": "22bd77d5a8e08eff70a8ef0e52c718155b04b62475a6a043402ee6507ff5b7c4",
     "items.js": "fe8126cb15d5a1cbe86432e047f3a1f1daeb65c9897cf11bdd1c84f71ab07525",
-    "exclusion.js": "e4b65de1f49994fe63d5ad5e1793455df08e09c6a2a58082eb606b1abf86cce5"
+    "exclusion.js": "e4b65de1f49994fe63d5ad5e1793455df08e09c6a2a58082eb606b1abf86cce5",
+    "bell.js": "fea75c6b3d0bc43a3d7b3157c8f915a12dc55b9570ad51675abeed7731215310"
   }
 }

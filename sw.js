@@ -22,7 +22,7 @@
 // установку, ни активацию.
 // ============================================================================
 
-const CACHE_VERSION = 'v9-2-15';
+const CACHE_VERSION = 'v9-2-16';
 const ASSETS_VERSION = 'v2';
 const APP_CACHE = `solo-leveling-app-${CACHE_VERSION}`;
 const ASSETS_CACHE = `solo-leveling-assets-${ASSETS_VERSION}`;
@@ -273,6 +273,11 @@ const ASSET_REFRESHES = [
     './icons/items-s/scroll_focus.png',
     './icons/items-s/scroll_contract.png',
     './icons/items-s/scroll_renunciation.png'
+  ] },
+  // v9.2.16: Колокол Спокойствия вместо Костяной бусины (имя файла прежнее)
+  { id: 'v9-2-16', files: [
+    './icons/items/bone_bead.png',
+    './icons/items-s/bone_bead.png'
   ] }
 ];
 const ASSET_REFRESH_PATHS = [].concat(...ASSET_REFRESHES.map((r) => r.files)).map((u) => new URL(u, self.location.href).pathname);
@@ -295,6 +300,9 @@ const CORE_FILES = [
 // Файл, забытый в этом списке, всё равно попадёт в кэш при первом показе.
 const ASSET_FILES = [
   './icons/items/bone_bead.png',
+  './icons/items/bell_back.png',
+  './icons/items/bell_hoop.png',
+  './icons/items/bell_front.png',
   './icons/items/stone_reckoning.png',
   './icons/items/stone_ascension.png',
   './icons/items/title_novice.png',
@@ -379,6 +387,9 @@ const ASSET_FILES = [
   './icons/items-s/amulet_continuity.png',
   './icons/items-s/amulet_will.png',
   './icons/items-s/bone_bead.png',
+  './icons/items-s/bell_back.png',
+  './icons/items-s/bell_hoop.png',
+  './icons/items-s/bell_front.png',
   './icons/items-s/stone_reckoning.png',
   './icons/items-s/stone_ascension.png',
   './icons/items-s/box_anomaly.png',
@@ -505,7 +516,8 @@ const SEALS_FILES = [
   './seals/transfer.js',
   './seals/renunciation.js',
   './seals/freeze.js',
-  './seals/exclusion.js'
+  './seals/exclusion.js',
+  './seals/bell.js'
 ];
 
 function isAssetPath(pathname) {

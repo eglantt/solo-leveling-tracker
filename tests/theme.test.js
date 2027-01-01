@@ -100,7 +100,7 @@ const w = boot(); const D = w.document; await tick();
 // ===== карточки и настройки =====
 { E(w, "data.consumables = { bone_bead: 1 }; const k = Object.keys(SHOP_CATALOG)[0]; data.consumables[k] = 1; openInv()"); await tick();
   const stacks = [...D.querySelectorAll('#invContent .item-card[data-consumable-id] .item-btn-stack')].map(s => s.closest('.item-card').dataset.consumableId + ':' + [...s.children].map(b => b.textContent).join('+'));
-  check('T15 Инвентарь: у продаваемого предмета две кнопки, у Костяной бусины — одна «Использовать» (в теме «Система» встаёт справа)',
+  check('T15 Инвентарь: у продаваемого предмета две кнопки, у Колокола Спокойствия — одна «Использовать» (в теме «Система» встаёт справа)',
     stacks.some(x => /:ПРОДАТЬ\+ИСПОЛЬЗОВАТЬ$/.test(x)) && stacks.includes('bone_bead:ИСПОЛЬЗОВАТЬ'), stacks.join(' '));
   closeAll(w); await tick();
   E(w, 'openChronicle()'); await tick();
@@ -813,7 +813,7 @@ const w = boot(); const D = w.document; await tick();
   check('T116 (v7.4.6) «Система»: у прокручиваемого «Статуса» нижний запас 16 px (правило :is после правила отступов «Статуса» и общего правила mw-scroll), у копии при закрытии — то же; «Классика» — прежние 0, верхний отступ прежний 14 px',
     cssOk && sy.pb0 === '16px' && sy.pb1 === '16px' && cl.pb0 === '0px' && cl.pb1 === '0px' && sy.pt0 === '14px' && cl.pt0 === '14px', JSON.stringify({ cssOk, iRule, iBase, iSys, sy, cl })); }
 
-// ===== v7.4.7: рамки иконок в «Классике» (демо 110) и свечение Костяной бусины в панели «Активные эффекты» =====
+// ===== v7.4.7: рамки иконок в «Классике» (демо 110) и свечение Колокола Спокойствия в панели «Активные эффекты» =====
 { const x = boot(); const XD = x.document; await tick(); const cs = el => x.getComputedStyle(el);
   const css = normGid(XD.querySelectorAll('style')[0].textContent);
   const P = 'body:not(.theme-sys) .status-overlay:not(#leaderboardOverlay)';
@@ -856,12 +856,12 @@ const w = boot(); const D = w.document; await tick();
       f0: bead && cs(bead.querySelector('img')).filter };
     bead.click(); o.f1 = cs(bead.querySelector('img')).filter; bead.click();
     E(x, "data.pendingScroll = null; data.activeScroll = 'veil'; data.veilLifted = false; renderActiveEffects()");
-    const b2 = [...XD.querySelectorAll('#effectsRow .effect-icon-btn')].find(b => /bone_bead/.test(b.querySelector('img').getAttribute('src')));
-    o.act = !!b2 && b2.classList.contains('bead-glow') && b2.classList.contains('bead-eff');
+    const b2 = [...XD.querySelectorAll('#effectsRow .effect-icon-btn')].find(b => b.querySelector('.blB'));   // v9.2.16: действует — три слоя, свечение на всём значке
+    o.act = !!b2 && b2.classList.contains('bead-glow') && b2.classList.contains('bead-eff') && /3px/.test(cs(b2.querySelector('.blB')).filter) && cs(b2.querySelector('.blB img')).filter === 'none'; if (b2) { b2.click(); o.act = o.act && /8px/.test(cs(b2.querySelector('.blB')).filter); b2.click(); }
     E(x, 'data.activeScroll = null; renderActiveEffects()'); return o; };
   const cl = probe('classic'), sy = probe('system');
   const ok = o => o.bead && o.cls && o.others === 0 && /3px/.test(o.f0) && /6px/.test(o.f0) && /4px/.test(o.f1) && /8px/.test(o.f1) && o.act;
-  check('T118 (v7.4.7) Костяная бусина в панели «Активные эффекты» (ожидает и действует, обе темы): всегда слабое голубое свечение 3 / 6 px, при нажатии — прежнее полное 4 / 8 px; у других иконок свечения нет',
+  check('T118 (v7.4.7) Колокол Спокойствия в панели «Активные эффекты» (ожидает и действует, обе темы): всегда слабое голубое свечение 3 / 6 px, при нажатии — прежнее полное 4 / 8 px; у других иконок свечения нет',
     cssOk && ok(cl) && ok(sy), JSON.stringify({ cssOk, cl, sy })); }
 
 // ===== v7.5.1: знак открытой пустой ячейки контура (демо 112) =====

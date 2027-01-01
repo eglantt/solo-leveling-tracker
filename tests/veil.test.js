@@ -50,18 +50,18 @@ const useB = w => { let b = E(w, 'data.consumables.bone_bead || 0'); if (!b) { E
   E(w, "window.__N = []; flashThenRun = (sel, fn) => fn(); performUseItem('bone_bead')"); return { notice: N(w), spent: E(w, 'data.consumables.bone_bead || 0') === b - 1 }; };
 const lastDay = w => { const k = Object.keys(E(w, 'data.history')).sort().pop(); return E(w, `data.history['${k}'].status`); };
 (async () => {
-// ===== v6.10.0 / v6.10.2: Костяная бусина и «Пелена покоя» =====
+// ===== v6.10.0 / v6.10.2: Колокол Спокойствия и «Пелена покоя» =====
 // --- предмет и тексты ---
 { const w = fresh();
   check('B1 предмет: название, ранг E, тип, не продаётся и не выпадает из шкатулок',
-    E(w, "getConsumableInfo('bone_bead').name") === 'Костяная бусина' && E(w, "ITEM_META.bone_bead.rank") === 'E' && E(w, "ITEM_META.bone_bead.type") === 'Особый расходный предмет'
+    E(w, "getConsumableInfo('bone_bead').name") === 'Колокол Спокойствия' && E(w, "ITEM_META.bone_bead.rank") === 'E' && E(w, "ITEM_META.bone_bead.type") === 'Особый расходный предмет'
     && E(w, "!SHOP_CATALOG.bone_bead") && !require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf-8').match(/"box_[a-z_]+": \[[^\]]*bone_bead/));
-  check('B2 описание (v6.10.2)', E(w, "getConsumableInfo('bone_bead').desc") === 'Следующий цикл проходит без задания: наград и штрафа нет, серия дней не прерывается и не растёт. Может быть получена за выполненное дневное задание.');
+  check('B2 описание (v6.10.2)', E(w, "getConsumableInfo('bone_bead').desc") === 'Следующий цикл проходит без задания: наград и штрафа нет, серия дней не прерывается и не растёт. Может быть получен за выполненное дневное задание.');
   const pv = E(w, "itemPreviewText('bone_bead')");
   check('B3 превью: «Одноразовое использование», без строки перерыва', pv.includes('Применение: Одноразовое использование') && !pv.includes('Перерыв') && pv.includes('Эффект: Следующий цикл проходит без задания'), pv);
   const fw = J(w, "[1,14,22,24,38,101].map(h => formatWaitRu(h * 3600000))");
   check('B5 формат ожидания: часы до суток, дальше дни и часы', fw === JSON.stringify(['1 час', '14 часов', '22 часа', '1 день', '1 день и 14 часов', '4 дня и 5 часов']), fw);
-  check('B7 глава Кодекса (v6.10.2)', E(w, "CODEX_CHAPTERS.bone_bead.content") === 'Костяная бусина — знак, который Игрок может получить за выполненное дневное задание. Её использование активирует на следующий цикл эффект «Пелена покоя»: пока он действует, Система не назначает упражнений, не выдаёт наград и не начисляет штраф, а серия не прерывается и не растёт — Игрок может восстановить силы. Бусин немного: чем дальше путь Игрока, тем реже они ему попадаются.');
+  check('B7 глава Кодекса (v9.2.16)', E(w, "CODEX_CHAPTERS.bone_bead.content") === 'Колокол Спокойствия — особый предмет, который Игрок может получить за выполненное дневное задание. Его звон накладывает на следующий дневной цикл Пелену покоя: в этот день Система не назначает упражнений, не выдаёт наград и не начисляет штраф, а серия не прерывается и не растёт — Игрок может восстановить силы. Чем дальше путь Игрока, тем реже такие колокола можно будет найти.');
   check('B7a панель: описания «действует» и «ожидает» (v6.10.2)', E(w, 'VEIL_TEXTS.descActive') === 'Действует эффект «Пелена покоя»: задание не назначено, наград и штрафа нет, серия дней не прерывается и не растёт.'
     && E(w, 'VEIL_TEXTS.descPending') === 'Эффект «Пелена покоя» наступит с началом следующего цикла: задания не будет, наград и штрафа нет, серия дней не прерывается и не растёт.'); }
 // --- получение: порог по рангу, «подряд без штрафа» ---
@@ -70,7 +70,7 @@ const lastDay = w => { const k = Object.keys(E(w, 'data.history')).sort().pop();
   check('C1 порог (v7.6.0): до 49-го уровня каждый день, с 50-го — каждый 2-й', need === '[1,1,1,1,2,2,2,2,2,2]', need); }
 { const w = fresh("data.level = 1; data.codexUnlocked = data.codexUnlocked.filter(c => c !== 'bone_bead'); data.consumables.bone_bead = 0; data.beadStreak = 0; render();");
   complete(w); await sleep(4700);
-  check('C2 E–B: бусина за выполненный день, уведомление, глава Кодекса', E(w, 'data.consumables.bone_bead') === 1 && N(w).includes('Получен предмет: Костяная бусина') && E(w, "data.codexUnlocked.includes('bone_bead')") && E(w, 'data.beadStreak') === 0, N(w)); }
+  check('C2 E–B: бусина за выполненный день, уведомление, глава Кодекса', E(w, 'data.consumables.bone_bead') === 1 && N(w).includes('Получен предмет: Колокол Спокойствия') && E(w, "data.codexUnlocked.includes('bone_bead')") && E(w, 'data.beadStreak') === 0, N(w)); }
 { const w = fresh('data.level = 55; data.consumables.bone_bead = 0; data.beadStreak = 0;');
   complete(w); const a1 = E(w, 'data.consumables.bone_bead'), s1 = E(w, 'data.beadStreak'); reset(w);
   complete(w); const a2 = E(w, 'data.consumables.bone_bead');
@@ -100,7 +100,7 @@ const lastDay = w => { const k = Object.keys(E(w, 'data.history')).sort().pop();
   E(w, "data.activeScroll = 'freeze'; data.freezeEndTimestamp = Date.now() + 3 * 86400000; data.freezeStartTimestamp = Date.now();"); reset(w); reset(w);
   check('C9 Заморозка счётчик не трогает', E(w, 'data.beadStreak') === 1); }
 { const w = fresh("data.level = 1; data.consumables.bone_bead = 3; data.beadStreak = 0;"); complete(w); await sleep(4700);
-  check('C10 запас полный: бусины нет, счётчик всё равно заново, без уведомления', E(w, 'data.consumables.bone_bead') === 3 && E(w, 'data.beadStreak') === 0 && !N(w).includes('Костяная бусина')); }
+  check('C10 запас полный: бусины нет, счётчик всё равно заново, без уведомления', E(w, 'data.consumables.bone_bead') === 3 && E(w, 'data.beadStreak') === 0 && !N(w).includes('Колокол Спокойствия')); }
 { const w = fresh("data.level = 55; data.consumables.bone_bead = 0; data.beadStreak = 0;");
   complete(w); reset(w); reset(w); const s0 = E(w, 'data.beadStreak');
   E(w, "data.consumables.rune_correction = 1"); use(w, 'rune_correction');
@@ -110,9 +110,9 @@ const VBF = g => `Использование Свитка ${g} невозмож�
 const SG = { scroll_contract: 'Свитка Договора', scroll_renunciation: 'Свитка Отречения', scroll_transfer: 'Свитка Переноса', scroll_freeze: 'Свитка Заморозки' };
 // --- использование ---
 { const w = fresh('data.consumables.bone_bead = 1;'); const u = useB(w);
-  check('U1 использование: ожидает следующего цикла, текст, бусина потрачена', E(w, 'data.pendingScroll') === 'veil' && u.spent && u.notice === 'Костяная бусина использована. Пелена покоя наступит с началом следующего цикла.', u.notice);
-  const r = [['data.curseActiveToday = true;', 'Использование Костяной бусины невозможно: действует эффект «Бремя Аномалии».'], ["data.activeScroll = 'freeze'; data.freezeEndTimestamp = Date.now() + 1e8;", 'Использование Костяной бусины невозможно: действует эффект Свитка Заморозки.'],
-    ['data.pendingCurse = true;', 'Использование Костяной бусины невозможно: с началом следующего цикла наступит эффект «Бремя Аномалии».'], ["data.pendingScroll = 'contract';", 'Использование Костяной бусины невозможно: ожидает эффект Свитка Договора.'], ["data.pendingScroll = 'veil';", 'Использование Костяной бусины невозможно: эффект «Пелена покоя» уже ожидает начала следующего цикла.'], ["data.pendingScroll = 'freeze';", 'Использование Костяной бусины невозможно: ожидает эффект Свитка Заморозки.']];
+  check('U1 использование: ожидает следующего цикла, текст, бусина потрачена', E(w, 'data.pendingScroll') === 'veil' && u.spent && u.notice === 'Колокол Спокойствия использован. Пелена покоя наступит с началом следующего цикла.', u.notice);
+  const r = [['data.curseActiveToday = true;', 'Использование Колокола Спокойствия невозможно: действует эффект «Бремя Аномалии».'], ["data.activeScroll = 'freeze'; data.freezeEndTimestamp = Date.now() + 1e8;", 'Использование Колокола Спокойствия невозможно: действует эффект Свитка Заморозки.'],
+    ['data.pendingCurse = true;', 'Использование Колокола Спокойствия невозможно: с началом следующего цикла наступит эффект «Бремя Аномалии».'], ["data.pendingScroll = 'contract';", 'Использование Колокола Спокойствия невозможно: ожидает эффект Свитка Договора.'], ["data.pendingScroll = 'veil';", 'Использование Колокола Спокойствия невозможно: эффект «Пелена покоя» уже ожидает начала следующего цикла.'], ["data.pendingScroll = 'freeze';", 'Использование Колокола Спокойствия невозможно: ожидает эффект Свитка Заморозки.']];
   const bad = r.filter(([setup, txt]) => { const x = fresh('data.consumables.bone_bead = 1; ' + setup); const v = useB(x); return v.spent || v.notice !== txt; }).map(x => x[1]);
   check('U2 отказы и их тексты, бусина не тратится', bad.length === 0, bad.join(' | '));
   const y = fresh("data.consumables.bone_bead = 1; data.activeScroll = 'contract';"); const vy = useB(y);
@@ -169,21 +169,21 @@ const SG = { scroll_contract: 'Свитка Договора', scroll_renunciati
 }
 { const w = fresh('data.level = 85; data.consumables.bone_bead = 2;'); complete(w); useB(w); reset(w);
   const during = useB(w);
-  check('U5 во время Пелены — «Активация … будет доступна через …»', !during.spent && /^Активация Костяной бусины будет доступна через /.test(during.notice), during.notice);
+  check('U5 во время Пелены — «Активация … будет доступна через …»', !during.spent && /^Активация Колокола Спокойствия будет доступна через /.test(during.notice), during.notice);
   reset(w); const after = useB(w);
   check('U6 паузы ранга нет: на следующий обычный день можно сразу (даже SSS)', after.spent && E(w, 'data.pendingScroll') === 'veil'); }
 // --- досрочное снятие и блок ---
 { const w = fresh('data.consumables.bone_bead = 1;'); complete(w); useB(w); reset(w); await sleep(3200);
   E(w, `window.__C = null; showConfirm = (m, ok) => { window.__C = m; window.__OK = ok; }; onVeilTap()`);
-  check('L1 касание пелены — подтверждение (текст без изменений)', E(w, 'window.__C') === 'Действует эффект «Пелена покоя». Снять его досрочно? Задание станет доступно до сброса: при выполнении Игрок получит награду, при невыполнении штрафа не будет. Бусина не возвращается.');
+  check('L1 касание пелены — подтверждение (текст без изменений)', E(w, 'window.__C') === 'Действует эффект «Пелена покоя». Снять его досрочно? Задание станет доступно до сброса: при выполнении Игрок получит награду, при невыполнении штрафа не будет. Колокол не возвращается.');
   E(w, 'window.__N = []; window.__OK()');
   check('L2 блок активации: до границы 05:00 после следующего цикла', E(w, 'data.beadBlockUntil === getNextCleanReset(Date.now()) + 86400000'));
   check('L3 снятие: пелена уходит, бусина рассыпается пылью (30)', E(w, "document.getElementById('veilOverlay').classList.contains('leaving')") && E(w, "document.querySelectorAll('#effectsRow .bead-eff .bdp').length") === 30);
   await sleep(4800);
-  check('L4 уведомление после снятия — с фразой о двух днях', N(w).includes('Пелена покоя снята. Задание доступно до сброса. Следующая активация Костяной бусины будет доступна через два дня.') && !N(w).includes(E(w, 'STARTUP_NOTICE_TEXT')), N(w));
+  check('L4 уведомление после снятия — с фразой о двух днях', N(w).includes('Пелена покоя снята. Задание доступно до сброса. Следующая активация Колокола Спокойствия будет доступна через два дня.') && !N(w).includes(E(w, 'STARTUP_NOTICE_TEXT')), N(w));
   E(w, 'data.consumables.bone_bead = 1'); reset(w);
   const blocked = useB(w);
-  check('L5 на следующий день активация закрыта', !blocked.spent && /^Активация Костяной бусины будет доступна через /.test(blocked.notice), blocked.notice);
+  check('L5 на следующий день активация закрыта', !blocked.spent && /^Активация Колокола Спокойствия будет доступна через /.test(blocked.notice), blocked.notice);
   E(w, 'const _now = data.beadBlockUntil + 60000; Date.now = () => _now;');
   const open = useB(w);
   check('L6 после границы блока — снова можно', open.spent); }
@@ -194,7 +194,7 @@ const SG = { scroll_contract: 'Свитка Договора', scroll_renunciati
   check('P1 сброс: наступает Пелена без уведомления о задании', E(w, 'data.activeScroll') === 'veil' && !N(w).includes(E(w, 'STARTUP_NOTICE_TEXT')));
   check('P2 пелена: 40 звёзд, переливы; полоса «Пелена покоя рассеется через»', E(w, "document.querySelectorAll('#veilStars i').length") === 40 && E(w, "!!document.querySelector('#veilOverlay .vo-shim')")
     && (E(w, 'updateTimerInner()'), E(w, "document.querySelector('#resetTimerContainer .reset-label').innerHTML")) === 'Пелена покоя<br class="br-narrow"> рассеется через');
-  check('P3 панель: «Костяная бусина», 14 искорок', E(w, "window.__activeEffectsCache.some(e => e.name === 'Костяная бусина' && e.text === VEIL_TEXTS.descActive)") && E(w, "document.querySelectorAll('#effectsRow .bead-eff .bsp').length") === 14);
+  check('P3 панель: «Колокол Спокойствия», 14 искорок', E(w, "window.__activeEffectsCache.some(e => e.name === 'Колокол Спокойствия' && e.text === VEIL_TEXTS.descActive)") && E(w, "document.querySelectorAll('#effectsRow .bead-eff .bsp').length") === 14);
   const add = E(w, "(() => { const b = document.querySelector('.quest-item[data-id=\"pushups\"] .add'); b.onclick({ target: b }); return data.completed.pushups || 0; })()");
   check('P4 «+» в обход пелены не засчитывается', add === 0, add);
   const exp = E(w, 'data.exp'), pen = E(w, 'data.totalPenalties'), streak = E(w, 'data.consecutiveDays'), beads = E(w, 'data.consumables.bone_bead');
@@ -227,7 +227,7 @@ const SG = { scroll_contract: 'Свитка Договора', scroll_renunciati
   E(w, "devAddItem('bone_bead')");
   check('B33 Длань: «+1» неактивна на 3, больше 3 не добавить', card === '-1:on,+1:off' && E(w, 'data.consumables.bone_bead') === 3, card);
   E(w, "sysToolsAuthorized = true; data.beadBlockUntil = Date.now() + 1e7; openSysTools()");
-  check('B34 Длань: «Сбросить паузу Костяной бусины» снимает блок после снятия', !E(w, "document.getElementById('resetBeadPauseBtn').disabled") && (E(w, "data.beadBlockUntil = null; openSysTools()"), E(w, "document.getElementById('resetBeadPauseBtn').disabled")));
+  check('B34 Длань: «Сбросить паузу Колокола Спокойствия» снимает блок после снятия', !E(w, "document.getElementById('resetBeadPauseBtn').disabled") && (E(w, "data.beadBlockUntil = null; openSysTools()"), E(w, "document.getElementById('resetBeadPauseBtn').disabled")));
   const legacy = JSON.parse(SEED); legacy.beadAvailableAt = Date.now() + 5e8; delete legacy.beadStreak; delete legacy.beadBlockUntil; legacy.consumables = { bone_bead: 9 };
   const saved = SEED; SEED = JSON.stringify(legacy); const w2 = boot(); SEED = saved;
   check('B35 сохранение 6.10.0: прежняя пауза снята, счётчик 0, блока нет, запас обрезан до 3', E(w2, "data.beadAvailableAt === undefined") && E(w2, 'data.beadStreak') === 0 && E(w2, 'data.beadBlockUntil') === null && E(w2, 'data.consumables.bone_bead') === 3);

@@ -33,7 +33,7 @@ const ov = w => w.document.getElementById('giftOv');
 
 (async () => {
   { const w = boot();
-    check('G1 версия 9.2.15', E(w, 'APP_VERSION') === '9.2.15' && /v9\.2\.15/.test(w.document.title));
+    check('G1 версия 9.2.16', E(w, 'APP_VERSION') === '9.2.16' && /v9\.2\.16/.test(w.document.title));
     // G2 период
     const S = (y, m, d, h, mi) => E(w, `giftSeason(new Date(${y}, ${m}, ${d}, ${h || 0}, ${mi || 0}))`);
     check('G2 период: 24.12 — нет, 25.12 00:00 и 31.12 — сезон 2026, 01.01 и 14.01 23:59 — 2026, 15.01 — нет, июль — нет',
@@ -42,10 +42,10 @@ const ov = w => w.document.getElementById('giftOv');
     // G3 каталог и описание
     const b = E(w, 'BOX_CATALOG.box_gift'), m = E(w, 'ITEM_META.box_gift');
     check('G3 шкатулка: название, описание, «Без ранга» / «Подарок» / «Расходуется при открытии»; не выпадает (нет в getAvailableBoxTiers), ключ не нужен',
-      b.name === 'Подарочная Шкатулка' && b.desc === 'Содержит редкие и ценные предметы. Расходуется при открытии.' && !b.requiresKey
+      b.name === 'Подарочная Шкатулка' && b.desc === 'Содержит редкие и ценные предметы.' && !b.requiresKey
       && m.rank === 'Без ранга' && m.type === 'Подарок' && m.usage === 'Расходуется при открытии' && E(w, "data.level=200; const r=!getAvailableBoxTiers().includes('box_gift'); data.level=3; r"));
     check('G3a окно предмета: «Ранг: Без ранга», «Тип: Подарок», «Применение: Расходуется при открытии», описание последней строкой',
-      E(w, "itemPreviewText('box_gift')") === 'Ранг: Без ранга\nТип: Подарок\nПрименение: Расходуется при открытии\nСодержит редкие и ценные предметы. Расходуется при открытии.', E(w, "itemPreviewText('box_gift')"));
+      E(w, "itemPreviewText('box_gift')") === 'Ранг: Без ранга\nТип: Подарок\nПрименение: Расходуется при открытии\nСодержит редкие и ценные предметы.', E(w, "itemPreviewText('box_gift')"));
     check('G3b состав: A без кредитов + Руна Исправления + Камень Расплаты (8.2.14)', JSON.stringify(E(w, 'GIFT_BOX_LOOT')) === JSON.stringify({ cr: 0, items: { crystal_clarity: 1, rune_protection_absolute: 1, rune_limit_charged: 1, crystal_restoration: 1, rune_burden_release: 1, scroll_freeze: 1, rune_correction: 1, stone_reckoning: 1 } }));   // v8.2.14: + Камень Расплаты
     // G4 условие
     check('G4 условие: уровень 1 без выполненного дня — нет; уровень 2 — да; уровень 1 с выполненным днём — да',
@@ -122,7 +122,7 @@ const ov = w => w.document.getElementById('giftOv');
     const big = fs.readFileSync(path.join(ROOT, 'icons/items/box_gift.png')), small = fs.readFileSync(path.join(ROOT, 'icons/items-s/box_gift.png'));
     const dim = b => [b.readUInt32BE(16), b.readUInt32BE(20)].join('x');
     check('G14 иконки 256 и 128 px; обе в ASSET_FILES; CACHE_VERSION v8-2-3', dim(big) === '256x256' && dim(small) === '128x128'
-      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v9-2-15'/.test(sw), [dim(big), dim(small)]); }
+      && sw.includes("'./icons/items/box_gift.png'") && sw.includes("'./icons/items-s/box_gift.png'") && /CACHE_VERSION = 'v9-2-16'/.test(sw), [dim(big), dim(small)]); }
 
   results.forEach(r => console.log(r));
   const f = results.filter(r => r.startsWith('FAIL')).length;
