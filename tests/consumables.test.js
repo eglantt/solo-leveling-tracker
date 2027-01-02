@@ -155,7 +155,7 @@ for (const a of X) for (const b of X) {
     for (const k of X) { E(w, setBoost(k)); const e1 = E(w, `getDynamicExp(${b}, ${L}, 'steps')`), want = Math.floor(b * (1 + (L - 1) * 0.05) * (1 + R[k]) + 1e-9); if (e1 !== want || !(e1 > e0)) bad.push([L, b, k, e1, want]); }
   }
   check('DB1 награда на 1 / 10 / 40 / 100-м уровнях ×(1 + доля) у всех пяти расходников', !bad.length, JSON.stringify(bad.slice(0, 5)));
-  E(w, "data.expBoostToday=0; data.activeTitle='Марафонец'; data.stats.int=40; data.stats.str=70; data.stats.sta=110;");
+  E(w, "data.expBoostToday=0; data.activeTitle='Стремительный'; data.stats.int=40; data.stats.str=70; data.stats.sta=110;");
   const full = E(w, "[getDynamicExp(150,40,'steps'), getDynamicExp(80,40,'pushups')]"); E(w, setBoost('crystal_clarity'));
   const got = E(w, "[getDynamicExp(150,40,'steps'), getDynamicExp(80,40,'pushups')]");
   check('DB2 от награды с титулом, Интеллектом, Силой и Выносливостью: +25%', got.every((x, i) => Math.abs(x - full[i] * 1.25) <= 1.3), JSON.stringify([full, got]));
@@ -171,7 +171,7 @@ for (const a of X) for (const b of X) {
 
 // ===== TB. v8.2.35: титул и артефакты умножают фактическую награду =====
 { const w = fresh(); E(w, "data.expBoostToday=0; data.equippedArtifacts=[null,null,null,null]; for (const k in data.stats) data.stats[k]=10;");
-  const TT = { 'Новичок': [0, ''], 'Пробужденный': [.03, ''], 'Целеустремлённый': [.05, ''], 'Бегущий': [.10, 'steps'], 'Марафонец': [.20, 'steps'], 'Покоритель горизонта': [.30, 'steps'], 'Неутомимый': [.10, 'pushups'], 'Несокрушимый': [.20, 'pushups'], 'Сокрушитель': [.30, 'pushups'], 'Непреклонный': [0, ''], 'Преодолевший предел': [0, ''], 'Покоритель предела': [0, ''], 'Торговец Врат': [0, ''] };
+  const TT = { 'Новичок': [0, ''], 'Пробужденный': [.03, ''], 'Целеустремлённый': [.05, ''], 'Бегущий': [.10, 'steps'], 'Стремительный': [.20, 'steps'], 'Покоритель горизонта': [.30, 'steps'], 'Неутомимый': [.10, 'pushups'], 'Несокрушимый': [.20, 'pushups'], 'Сокрушитель': [.30, 'pushups'], 'Непреклонный': [0, ''], 'Преодолевший предел': [0, ''], 'Покоритель предела': [0, ''], 'Торговец Врат': [0, ''] };
   const AA = [[[], 0], [['crystal_insight'], .08], [['crystal_shadow'], .05], [['crystal_insight', 'crystal_shadow'], .13], [['amulet_will', 'crystal_speed'], 0], [['amulet_continuity'], 0]];
   const bad = []; let n = 0;
   for (const L of [1, 10, 40, 70, 100]) for (const t in TT) for (const [ar, ab] of AA) for (const [id, b] of [['pushups', 80], ['squats', 90], ['steps', 150]]) for (const k of [0, .25]) {

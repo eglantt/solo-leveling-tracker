@@ -95,13 +95,13 @@ const mk = async extra => { const w = boot(); await sleep(250); E(w, TOP + (extr
   // ---- Инвентарь ----
   { const w = await mk("data.consumables = { rune_protection: 1 };");
     E(w, "openInv()");
-    const t0 = J(w, "Array.from(document.querySelectorAll('#invContent .section-title')).map(x => x.textContent)");
+    const t0 = J(w, "Array.from(document.querySelectorAll('#invContent .section-title .nm')).map(x => x.textContent)");
     check('RL16 без Чаши раздела «Реликвии» нет', !t0.includes('Реликвии') && t0[1] === 'Артефакты', t0.join());
     E(w, HIDE + " data.consumables.relic_rebirth = 1; openInv()");
-    const t1 = J(w, "Array.from(document.querySelectorAll('#invContent .section-title')).map(x => x.textContent)");
+    const t1 = J(w, "Array.from(document.querySelectorAll('#invContent .section-title .nm')).map(x => x.textContent)");
     check('RL17 с Чашей — «Реликвии» перед «Артефактами»', t1.indexOf('Реликвии') === t1.indexOf('Артефакты') - 1, t1.join());
     const card = J(w, `(() => { const c = document.querySelector('#invContent .item-card[data-consumable-id="relic_rebirth"]'); const sec = [...document.querySelectorAll('#invContent .section-title, #invContent .item-card')];
-      const i = sec.indexOf(c); return { name: c.querySelector('.item-name').textContent, sell: !!c.querySelector('.sell-btn'), use: !!c.querySelector('.use-btn'), prev: sec[i - 1].textContent,
+      const i = sec.indexOf(c); return { name: c.querySelector('.item-name').textContent, sell: !!c.querySelector('.sell-btn'), use: !!c.querySelector('.use-btn'), prev: sec[i - 1].querySelector('.nm').textContent,
       inCons: [...document.querySelectorAll('#invContent .item-card[data-consumable-id="relic_rebirth"]')].length, fx: !!c.querySelector('.cfx .cfx-sweep') }; })()`);
     check('RL18 карточка: имя без «×1», без продажи, с «Использовать», одна (не в «Расходниках»)', card.name === 'Чаша Перерождения' && !card.sell && card.use && card.prev === 'Реликвии' && card.inCons === 1, JSON.stringify(card));
     check('RL19 на иконке — слой блика', card.fx === true);
@@ -154,7 +154,7 @@ const mk = async extra => { const w = boot(); await sleep(250); E(w, TOP + (extr
   // ---- Длань ----
   { const w = await mk("data.consumables = {};");
     E(w, "openFullCatalog()");
-    const t = J(w, "Array.from(document.querySelectorAll('#fullCatalogContent .section-title')).map(x => x.textContent)");
+    const t = J(w, "Array.from(document.querySelectorAll('#fullCatalogContent .section-title .nm')).map(x => x.textContent)");
     check('RL37 каталог Длани — раздел «Реликвии»', t.includes('Реликвии') && E(w, "!!document.querySelector('#fullCatalogContent [data-cat-id=\"relic_rebirth\"]')"), t.join());
     E(w, "flashThenRun = (sel, fn) => fn(); devAddItem('relic_rebirth'); devAddItem('relic_rebirth');");
     check('RL38 +1 — не больше одной; «+1» неактивна', E(w, "data.consumables.relic_rebirth") === 1 && E(w, "document.querySelector('#fullCatalogContent [data-cat-id=\"relic_rebirth\"] .item-btn-stack button:last-child').disabled") === true);

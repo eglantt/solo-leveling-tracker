@@ -36,7 +36,7 @@ const IDS = "['pushups','squats','pullups','press','steps']";
 
 (async () => {
   { const w = boot(), $ = id => w.document.getElementById(id);
-    check('EQ0 версия 9.2.17', E(w, 'APP_VERSION') === '9.2.17');
+    check('EQ0 версия 9.2.18', E(w, 'APP_VERSION') === '9.2.18');
     // --- данные ---
     eq('EQ1 чистка данных: мусор, повторы, надетое без полученного — убраны; порядок — по рангам', E(w, "gearClean({have:['sword_shadow','x','armor_greaves','armor_greaves'],on:['armor_helmet','sword_shadow'],v:7})"), { have: ['armor_greaves', 'sword_shadow'], on: ['sword_shadow'], v: 0, r: 0, z: 0 });
     eq('EQ1a пусто и кривое — без ошибки', E(w, "[null,5,'a',[],{have:3}].map(x=>JSON.stringify(gearClean(x))).join('|')"), Array(5).fill('{"have":[],"on":[],"v":0,"r":0,"z":0}').join('|'));
@@ -86,7 +86,7 @@ const IDS = "['pushups','squats','pullups','press','steps']";
       E(w, 'ekOpen()'); check('EQ9a и окно не открывается', $('ekOv').style.display !== 'flex');
       set(w, "['armor_pauldrons','sword_shadow']", "['armor_pauldrons']"); E(w, "data.level=40; openInv(); fillStatusBlock('st')");
       const c = [...$('invContent').querySelectorAll('.gear-card')];
-      check('EQ9b Инвентарь: раздел после титулов, две карточки без кнопок, надетое — ● и рамка', c.length === 2 && !c.some(x => x.querySelector('button')) && c[0].classList.contains('eq-on') && /●/.test(c[0].textContent) && !c[1].classList.contains('eq-on') && [...$('invContent').querySelectorAll('.section-title')].map(x => x.textContent).slice(0, 2).join() === 'Титулы,Экипировка');
+      check('EQ9b Инвентарь: раздел после титулов, две карточки без кнопок, надетое — ● и рамка', c.length === 2 && !c.some(x => x.querySelector('button')) && c[0].classList.contains('eq-on') && /●/.test(c[0].textContent) && !c[1].classList.contains('eq-on') && [...$('invContent').querySelectorAll('.section-title .nm')].map(x => x.textContent).slice(0, 2).join() === 'Титулы,Экипировка');
       check('EQ9c Статус: блок виден, 6 ячеек, 4 пустые, одна надета', !$('gearRow').querySelector('.no img') && $('gearSec').style.display === '' && $('gearRow').children.length === 6 && $('gearRow').querySelectorAll('.no').length === 4 && $('gearRow').querySelectorAll('.on').length === 1);
       eq('EQ9d окно предмета', E(w, "itemPreviewText('armor_greaves')"), 'Ранг: D\nТип: Доспех\nПрименение: Экипировка\nЭффект: Надетые поножи увеличивают опыт за приседания и бег на 5% и снижают потери от штрафа на 3%. При повышении уровня приносят дополнительное очко характеристик.');
       eq('EQ9e меч', E(w, "itemPreviewText('sword_shadow')"), 'Ранг: S\nТип: Оружие\nПрименение: Экипировка\nЭффект: Меч в руке Игрока увеличивает опыт за силовые упражнения на 10%.');
@@ -161,7 +161,7 @@ const one = (n, o, p) => [n, `Опыт за ${o} увеличен на ${p}%. П
     // --- Длань ---
     { set(w, '[]', '[]'); E(w, "data.level=40; data.codexUnlocked=data.codexUnlocked.filter(c=>!/^gear/.test(c)); window.__N.length=0; sysGearSync()");
       E(w, "flashThenRun=(s,f)=>f(); openFullCatalog()"); const C = $('fullCatalogContent'), card = id => C.querySelector(`[data-cat-id="${id}"]`), st = id => card(id).querySelector('.cat-qty').textContent + [...card(id).querySelectorAll('button')].map(b => b.textContent + (b.disabled ? '×' : '')).join('');
-      check('EQ13 каталог: «Экипировка» — последний раздел, шесть карточек', [...C.querySelectorAll('.section-title')].pop().textContent === 'Экипировка' && E(w, "GEAR_IDS.every(x=>!!document.querySelector('#fullCatalogContent [data-cat-id=\"'+x+'\"]'))") && !C.querySelector('[data-cat-id="armor_full"]'));
+      check('EQ13 каталог: «Экипировка» — последний раздел, шесть карточек', [...C.querySelectorAll('.section-title .nm')].pop().textContent === 'Экипировка' && E(w, "GEAR_IDS.every(x=>!!document.querySelector('#fullCatalogContent [data-cat-id=\"'+x+'\"]'))") && !C.querySelector('[data-cat-id="armor_full"]'));
       eq('EQ13 состояния: не получены', E(w, 'GEAR_IDS').map(st), ['Не получены.-1×+1', 'Не получены.-1×+1', 'Не получены.-1×+1', 'Не получена.-1×+1', 'Не получен.-1×+1', 'Не получен.-1×+1']);
       card('armor_breastplate').querySelectorAll('button')[1].click(); check('EQ13a «+1» — тихо, с главой, второй нельзя', st('armor_breastplate') === 'Получена.-1+1×' && !w.__N.length && E(w, "data.codexUnlocked.includes('gear_parts')") && E(w, "devGear('armor_breastplate',true); data.gear.have.length") === 1);
       E(w, "gearSet({on:['armor_breastplate']}); updateCatalogCard('armor_breastplate'); sysGearSync()"); check('EQ13b «Надета.»; прибавки в Длани; строк с предметами в ней больше нет', st('armor_breastplate') === 'Надета.-1+1×' && /пресс \+5%/.test($('sysGearInfo').textContent) && !$('sysGearRows'), $('sysGearInfo').textContent);

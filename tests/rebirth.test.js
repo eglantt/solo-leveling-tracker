@@ -111,7 +111,7 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
       && a.hist === 1 && a.id === b.id && a.nm === 'Dim' && a.set === true && a.prefs === b.prefs && a.fz === b.fz && a.theme === b.theme && a.rules === true, JSON.stringify({ b, a }));
     const titleCh = J(w, "Object.values(TITLE_CODEX_MAP)");
     const extra = a.codex.filter(c => !START.includes(c));
-    check('RB5 титулы и Кодекс: снято «Марафонцев» нет, остаются только титулы по сохранённому прогрессу (серия, упражнения, раунды Предела) и «Пробужденный» — тихо, без уведомлений; Кодекс — стартовые главы + главы рангов, титулов и оставленных артефактов; «Преодоление предела» — убрана',
+    check('RB5 титулы и Кодекс: снято «Стремительного» нет, остаются только титулы по сохранённому прогрессу (серия, упражнения, раунды Предела) и «Пробужденный» — тихо, без уведомлений; Кодекс — стартовые главы + главы рангов, титулов и оставленных артефактов; «Преодоление предела» — убрана',
       a.titles.includes('Целеустремлённый') && a.titles.includes('Непреклонный') && a.titles.includes('Сокрушитель') && a.titles.includes('Покоритель предела') && START.every(c => a.codex.includes(c))
       && !a.codex.includes('limit_break') && extra.every(c => c.startsWith('artifact_') || c.startsWith('rank_') || titleCh.includes(c) || c === 'title_probuzhdenny' || Object.values(J(w, 'RANK_CODEX_MAP')).includes(c)) && noteQ === 0,
       JSON.stringify({ titles: a.titles, extra, noteQ }));
