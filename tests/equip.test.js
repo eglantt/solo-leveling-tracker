@@ -36,7 +36,7 @@ const IDS = "['pushups','squats','pullups','press','steps']";
 
 (async () => {
   { const w = boot(), $ = id => w.document.getElementById(id);
-    check('EQ0 версия 9.2.19', E(w, 'APP_VERSION') === '9.2.19');
+    check('EQ0 версия 9.2.20', E(w, 'APP_VERSION') === '9.2.20');
     // --- данные ---
     eq('EQ1 чистка данных: мусор, повторы, надетое без полученного — убраны; порядок — по рангам', E(w, "gearClean({have:['sword_shadow','x','armor_greaves','armor_greaves'],on:['armor_helmet','sword_shadow'],v:7})"), { have: ['armor_greaves', 'sword_shadow'], on: ['sword_shadow'], v: 0, r: 0, z: 0 });
     eq('EQ1a пусто и кривое — без ошибки', E(w, "[null,5,'a',[],{have:3}].map(x=>JSON.stringify(gearClean(x))).join('|')"), Array(5).fill('{"have":[],"on":[],"v":0,"r":0,"z":0}').join('|'));

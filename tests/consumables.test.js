@@ -215,8 +215,8 @@ for (const id of ['shard_limit','shard_limit_double','rune_limit_charged']) {
   w = fresh(); complete(w); const u = use(w,id);
   check(`G ${id}: после выполнения — без предупреждения, хвост в уведомлении`, warn(w,id) === '' && u.notice.endsWith(' Неиспользованные попытки исчезнут с началом нового цикла.'), u.notice);
   w = fresh(`data.activeScroll='freeze'; data.freezeEndTimestamp = Date.now() + 3 * 86400000;`); const uf = use(w,id);
-  const acc = { shard_limit: 'Осколок Предела', shard_limit_double: 'Сердце Предела', rune_limit_charged: 'Руну Преодоления Предела' }[id];
-  check(`G ${id}: (v6.10.6) во время Заморозки — без предупреждения, отказ, предмет не тратится`, warn(w,id) === '' && !uf.spent && uf.notice === `Использовать ${acc} невозможно, пока действует эффект Свитка Заморозки.`, uf.notice);
+  const acc = { shard_limit: 'Осколка Предела', shard_limit_double: 'Сердца Предела', rune_limit_charged: 'Руны Преодоления Предела' }[id];
+  check(`G ${id}: (v6.10.6) во время Заморозки — без предупреждения, отказ, предмет не тратится`, warn(w,id) === '' && !uf.spent && uf.notice === `Использование ${acc} невозможно: действует эффект Свитка Заморозки.`, uf.notice);
 }
 
 // ===== H. Окно подтверждения =====

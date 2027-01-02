@@ -275,15 +275,15 @@ for (const [id, [nm, gen]] of Object.entries(HOLD)) {
 { const w = fresh('data.consumables.bone_bead = 1;'); complete(w); use(w, 'potion_growth'); useB(w); reset(w);
   check('H эффект, использованный в день перед Пеленой, сгорает на своём сбросе', E(w, 'data.activeScroll') === 'veil' && E(w, 'data.expBoostToday') === 0); }
 // --- расходники предела ---
-for (const [id, acc] of [['shard_limit', 'Осколок Предела'], ['shard_limit_double', 'Сердце Предела'], ['rune_limit_charged', 'Руну Преодоления Предела']]) {
+for (const [id, acc] of [['shard_limit', 'Осколка Предела'], ['shard_limit_double', 'Сердца Предела'], ['rune_limit_charged', 'Руны Преодоления Предела']]) {
   const w = await intoVeil(); const u = use(w, id);
-  check(`H ${id}: во время Пелены — отказ, не тратится`, !u.spent && u.notice === `Использовать ${acc} невозможно, пока действует эффект «Пелена покоя».`, u.notice);
+  check(`H ${id}: во время Пелены — отказ, не тратится`, !u.spent && u.notice === `Использование ${acc} невозможно: действует эффект «Пелена покоя».`, u.notice);
   E(w, 'liftVeil()'); await sleep(4800); E(w, `data.consumables.${id} = 0`); complete(w); const u2 = use(w, id);
   check(`H ${id}: после досрочного снятия — работает`, u2.spent);
 }
 { const w = fresh("data.activeScroll = 'freeze'; data.freezeEndTimestamp = Date.now() + 3 * 86400000;");
   const u = use(w, 'shard_limit');
-  check('H расходник предела при Заморозке — отказ', !u.spent && u.notice === 'Использовать Осколок Предела невозможно, пока действует эффект Свитка Заморозки.', u.notice);
+  check('H расходник предела при Заморозке — отказ', !u.spent && u.notice === 'Использование Осколка Предела невозможно: действует эффект Свитка Заморозки.', u.notice);
   const w2 = fresh("data.pendingScroll = 'freeze';"); complete(w2); const u2 = use(w2, 'shard_limit');
   check('H при ожидающей (ещё не наступившей) Заморозке — как обычно', u2.spent); }
 // --- Заморозка: вид ожидания, механика прежняя ---
@@ -322,7 +322,7 @@ for (const [id, acc] of [['shard_limit', 'Осколок Предела'], ['sha
       check(`SQ ${L}: Заморозка — после сброса 7 циклов`, E(w, `data.activeScroll==='freeze' && data.freezeEndTimestamp > Date.now() + 5*86400000`)); }
     { const w = veilState(st); E(w, `data.consumables.scroll_transfer=1; window.__N=[]; performUseItem('scroll_transfer')`);
       const n = N(w);
-      check(`SQ ${L}: Перенос — отказ, не тратится, окна выбора нет`, n === (st === 'active' ? 'Использование Свитка Переноса невозможно, пока действует эффект «Пелена покоя».' : 'Использование Свитка Переноса невозможно, пока действует остаточный эффект «Пелены покоя».') &&
+      check(`SQ ${L}: Перенос — отказ, не тратится, окна выбора нет`, n === (st === 'active' ? 'Использование Свитка Переноса невозможно: действует эффект «Пелена покоя».' : 'Использование Свитка Переноса невозможно: действует остаточный эффект «Пелены покоя».') &&
         E(w, `data.consumables.scroll_transfer===1 && document.getElementById('exerciseChoiceOverlay').style.display!=='flex' && data.activeScroll==='veil'`), n); }
     { const w = veilState(st, "data.pendingScroll='contract';"); const u = use(w, 'scroll_renunciation');
       check(`SQ ${L}: в очереди уже свиток — прежний отказ`, !u.spent && u.notice === 'Использование Свитка Отречения невозможно: ожидает эффект Свитка Договора.', u.notice); }
