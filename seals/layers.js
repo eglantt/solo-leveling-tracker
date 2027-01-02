@@ -41,7 +41,7 @@ self.SLSeal.layers = (() => {
     else if (k === 'renunciation') { const o0 = -.07, r = mid(box, o0), g = group(r, mask(k, 'a', B, (x, h) => M.med.forEach(c => h(c[0], c[1], c[2] - 3)))); part(box, 'out', 0); part(g, 'rune', .16 - o0); part(g, 'inner', .3 - o0); part(r, 'body', 0); for (let q = 0; q < 4; q++) part(r, 'med' + q, (q % 2 ? -1 : 1) * .34, q); part(box, 'star', .3); }
     else { const vm = mask(k, 'a', B, (x, h) => M.vor.forEach(c => h(c[0], c[1], 85))), g = group(box, vm); part(box, 'out', 0); part(box, 'circ', 0); part(g, 'rune', .14); part(g, 'wave', .24); for (let q = 0; q < 6; q++) part(box, 'vor' + q, 1.5, q);
       const hex = mask(k, 'b', B, (x, h, sil, N, S) => { x.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + Math.PI / 6; x.lineTo(N / 2 + Math.cos(a) * 262 * S, N / 2 + Math.sin(a) * 262 * S); } x.closePath(); x.fill(); }), r = mid(box, .22), gi = group(r, still ? '' : hex); part(gi, 'ice', -.16 - .22); part(r, 'cry', 0); }
-    if (bld) fly(o.A - .3);
+    if (bld) fly(k === 'contract' ? .28 * o.A : o.A - .3);   // v9.2.21 (демо 149a, решение пользователя): мечи Договора — в почти проявившееся солнце, пока широкого круга со щелями под ними ещё не видно; стрелы Сосредоточения — в конце
     return { fly, remove() { box.getAnimations({ subtree: true }).forEach(a => a.cancel()); box.remove(); } };
   }
   // Бремя Аномалии и Преодоление предела: готовая картинка, свечение запекается один раз на отдельном слое

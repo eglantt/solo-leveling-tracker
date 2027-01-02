@@ -99,5 +99,11 @@ const down = w => { const e = new w.Event('pointerdown', { bubbles: true, cancel
     check('SE18a возврат сорвался (в jsdom нет DOMMatrix) — картинка гаснет, значок на месте, экран свободен', warn === 1 && !im('title_breaker').style.visibility && !E(w, 'sealOn()'), warn);
     const on = await open('title_breaker'); E(w, "document.getElementById('effectsRow').innerHTML = ''; SealUI.close()"); await sleep(700); check('SE18b строку нарисовали заново во время показа — гаснет, экран свободен', on && !E(w, 'sealOn()') && !E(w, 'SealUI._cur()')); w.close(); }
   check('SE18c значения возврата — сборки пользователя (148c, 148e)', html.includes("SEAL_HOME = { ease: [.3, .3, .35, 1], ms: 400, glow: 500, seal: { ms: 300, to: .25 }, sup: { ms: 300, to: 0, rise: 250, show: 200 } }"));
+  // ---- v9.2.21: мечи Договора раньше, обод Отречения цел ----
+  { const L = fs.readFileSync(path.join(ROOT, 'seals/layers.js'), 'utf-8'), g = {}; g.self = g; new Function('self', fs.readFileSync(path.join(ROOT, 'seals/renunciation.js'), 'utf-8'))(g); const P = g.SL_SEALS.renunciation.parts;
+    const rad = (x, n) => { const v = x.match(/-?[\d.]+/g).map(Number), r = []; for (let i = 0; i < v.length; i += n === 6 ? 6 : 2) r.push(Math.hypot(v[i] - 1023.93, v[i + 1] - 1026.61)); return [Math.min(...r), Math.max(...r)]; }, subs = d => d.split('M').slice(1);
+    check('SE19 вылет: мечи Договора — 28% проявления (1,4 с), стрелы Сосредоточения — по-прежнему в конце', /if \(bld\) fly\(k === 'contract' \? \.28 \* o\.A : o\.A - \.3\);/.test(L));
+    const o = subs(P.out.d).map(x => rad(x, 6));   // 6 — только узлы кривой, без вспомогательных точек
+      check('SE19a Отречение: второй обод — ровный круг (оба края), обрывков в соседнем слое нет', o.length === 4 && o.slice(2).every(([a, b]) => b - a < 2) && subs(P.body.d).map(x => rad(x)).every(([a, b]) => !(a > 915 && b < 950)), JSON.stringify(o)); }
   R.forEach(r => console.log(r)); const f = R.filter(r => r.startsWith('FAIL')).length; console.log(`\nИтого: ${R.length - f} OK, ${f} FAIL${SYS ? ' (тема «Система»)' : ''}`); process.exit(f ? 1 : 0);
 })();
