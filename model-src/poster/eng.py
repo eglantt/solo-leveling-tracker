@@ -110,7 +110,7 @@ def item(n,h=None,w=None,rot=0,gain=1.0):
         hh,ww=b.shape[:2]; d=int(np.hypot(hh,ww))+4; o=np.zeros((d,d,4),np.float32); o[(d-hh)//2:(d-hh)//2+hh,(d-ww)//2:(d-ww)//2+ww]=b; b=cv2.warpAffine(o,cv2.getRotationMatrix2D((d/2,d/2),rot,1),(d,d),flags=cv2.INTER_CUBIC); b=np.clip(b,0,1); ys,xs=np.where(b[...,3]>.06); b=b[ys.min():ys.max()+1,xs.min():xs.max()+1]
     b[...,:3]=np.minimum(b[...,:3]*gain,b[...,3:]); return b
 def items(c,cx,by,u,LST,rim=(.45,.72,1),lit=1.0):   # (имя, вид размера, dx, основание dy, поворот) в долях u (высота кристалла)
-    SZ=dict(c=('h',1.),p=('h',.9),r=('h',.74),b=('w',1.95),s=('w',1.35),B=('w',237/196),S=('h',1.32),e=('h',1.22),m=('h',1.02),k=('h',1.10)); ls=[]; 
+    SZ=dict(c=('h',1.),p=('h',.9),r=('h',.74),b=('w',1.95),s=('w',1.35),B=('w',237/196),S=('h',1.32),e=('h',1.22),m=('h',1.02),k=('h',1.10),e2=('h',1.037),m2=('h',.867)); ls=[]; 
     for n,k,dx,dy,rot in LST:
         t,v=SZ[k]; im=item(n,**{t:v*u},rot=rot); x=cx+dx*u-im.shape[1]/2; y=by+dy*u-im.shape[0]; ls.append((im,x,y,k))
     for im,x,y,k in ls:   # тень к зрителю

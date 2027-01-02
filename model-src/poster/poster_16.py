@@ -2,7 +2,7 @@ from eng import *
 IT=[('crystal_clarity','c',-.50,-.36,5),('crystal_impulse','c',.84,-.36,-4),('box_purple','B',.17,-.05,0),
  ('potion_restoration','p',-.86,-.02,0),('potion_growth','p',-.56,.03,0),('crystal_restoration','c',1.40,.02,-4),('potion_restoration_full','p',.98,.03,0),
  ('rune_cleansing_full','r',-1.22,.20,6),('scroll_contract','s',-.38,.47,-35),('rune_growth_charged','r',.34,.44,-4),('rune_protection_absolute','r',1.04,.39,5)]
-AR=[('seal_growth','e',-.66,-.22,9),('seal_limit','e',.74,-.24,-9),('sphere_growth','S',.04,.06,0),('amulet_will','m',-.84,.34,-6),('crystal_speed','k',.86,.36,7)]
+AR=[('seal_growth','e',-.66,-.22,9),('crystal_insight','e2',1.47,-.20,8),('seal_limit','e',.74,-.24,-9),('sphere_growth','S',.04,.06,0),('amulet_will','m',-.84,.34,-6),('amulet_continuity','m2',1.53,.30,6),('crystal_speed','k',.84,.38,4)]
 cam=Cam(0,6,(0,0,0),2000,1200,800)   # камера прямо; 1 м ≈ 333 px
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); CX=1200
 d=np.sqrt(((xx-CX)/1250)**2+((yy-720)/900)**2)
@@ -18,7 +18,7 @@ def vs(c,k,x,y,dd,op,bl=0,yaw=0):
     a=seal_rgb(k); a[...,:3]*=a[...,3:]; s=dd/2; t=np.radians(yaw); P=[]
     for u,v in((-1,1),(1,1),(1,-1),(-1,-1)): P.append(cam.p(((x-CX)/333.3+u*s*np.cos(t),(800-y)/333.3+v*s,-u*s*np.sin(t))))
     l=warp(a,P,True); l=blur(l,bl) if bl else l; return scr(scr(c,l[...,:3]*op*1.25),blur(l[...,:3],26)*op)
-c=vs(c,'contract',420,640,2.9,.50,1.6,34); c=vs(c,'exclusion',1985,640,2.9,.50,1.6,-34); c=vs(c,'renunciation',CX,760,3.75,.70)
+c=vs(c,'contract',420,640,2.9,.50,1.6,34); c=vs(c,'exclusion',1985,640,2.9,.50,1.6,-34); c=vs(c,'renunciation',CX,702,3.75,.70)
 # осколки
 def shards(c,seed,n,s0,s1,bl,op,keep):
     r=np.random.default_rng(seed); m=np.zeros((H,W),np.float32); e=m.copy()
@@ -49,7 +49,7 @@ c=notice(c,p2,'nt_d.png',-.47,.24,.80,.13)
 c=notice(c,p1,'nt_a.png',.665,.24,.78,.16); c=notice(c,p1,'nt_b.png',.805,.78,.70,.20); c=notice(c,p1,'nt_c.png',.645,1.18,.84,.24)
 v=np.clip((yy-1180)/420,0,1)*np.clip(np.abs(xx-CX)/500-.9,0,1); c=c*(1-v[...,None]*.55)
 c=items(c,1765,1478,172,IT)
-c=items(c,330,1500,160,AR)
+c=items(c,556,1494,160,AR)
 c=shards(c,9,16,30,80,5,.7,620); c=sparks(c,5,170,(.55,.72,1),(150,300,2250,1550))
 c=c*(1-.6*np.clip(((xx/W-.5)**2*1.5+(yy/H-.52)**2*1.5)*1.5-.28,0,1))[...,None]
 c=c*(1-np.clip(1-yy/400.,0,1)[...,None]*.7)
