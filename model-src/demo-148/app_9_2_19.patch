@@ -1,6 +1,6 @@
 --- a/index.html
 +++ b/index.html
-@@ -8763,6 +8763,11 @@
+@@ -8763,6 +8763,12 @@
    const SEAL_PICS = { burden: ['effect_anomaly_burden', '#ff1c14'], burden_wait: ['effect_anomaly_burden_wait', '#ff1c14'], limit: ['effect_limit_break', '#38a8ff'] };
    // v9.2.10 (демо 143, сборка пользователя): предметы, титулы, артефакты и экипировка из «Активных эффектов» — картинка и звук группы (seals/items.js).
    // Действующий — цветной, со звуком; свечение (v9.2.12) — только у экипировки; полный доспех — full; sharp — доводка чёткости при сильном уменьшении: [порог, сила]; ожидающий — затемнён до wait; подавленный — чёрно-белый (sup); у обоих ни свечения, ни звука. Третье число — высота звука, у титулов — ступень (1…3).
@@ -9,10 +9,11 @@
 +  // soft — печати свитков: картинка по дороге гаснет до to, значок проступает на своём месте (icon: near — в последней трети пути, after — после посадки, now — сразу), без подмен в полёте
 +  // near — свет на подлёте; marks — точка, подчёркивание, искры: stay — не прячутся, light — вместе со светом, all — разом; off — за сколько всё гаснет в начале вылета
 +  const SEAL_HOME = { ms: 400, ease: [.3, .3, .35, 1], glow: 500, near: false, marks: 'stay', off: 0, soft: { ms: 300, ease: [.3, .3, .35, 1], to: .25, icon: 'near' }, rise: 250 };
++  const SUP = { out: 750, outE: [.2, .75, .25, 1], from: 'zero', rise: 250, hide: 'stay', bright: 1, ms: 300, ease: [.3, .3, .35, 1], to: 0, icon: 'near', show: 200, glow: 500, near: false, marks: 'stay' };
    const SHOW_LOOK = { size: .45, gear: .5, full: 1, glow: [.65, .6], sharp: [.6, .22], sup: .8, vol: .4, title: .3, phone: { size: .55, gear: .6 } };   // phone (v9.2.15): короткая сторона экрана до 500 — крупнее; остальное — как на компьютере
    const SHOW_ITEMS = {
      rune_protection: ['rune', '#3FD37A', 1], rune_stability: ['rune', '#3FD37A', .944], rune_protection_charged: ['rune', '#3FD37A', .891], rune_protection_absolute: ['rune', '#3FD37A', .794], rune_growth_charged: ['rune', '#F2C43D', 1.335], rune_return: ['rune', '#38B6F5', 1.189], rune_freedom: ['rune', '#A97BFF', 1.122], rune_burden_release: ['rune', '#A97BFF', 1.06],
-@@ -8792,11 +8797,12 @@
+@@ -8792,11 +8798,12 @@
      function warm(k) { if (can()) load(k).then(() => { if (!cur && !isPic(k)) { clearTimeout(freeT); bakeOf(k); later(); } }).catch(() => {}); }   // описание открыто — готовим заранее
      function later() { clearTimeout(freeT); freeT = setTimeout(() => { if (!cur && self.SLSeal && self.SLSeal.bake) self.SLSeal.bake.free(); }, 60000); }
      const fx = (e, k, o) => e.animate(k, Object.assign({ fill: 'both', easing: 'ease' }, o));
@@ -27,16 +28,18 @@
      }
      function shade(e, b) { const x = e.getContext && e.getContext('2d'); if (!x) return; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(0,0,0,${1 - b})`; x.fillRect(0, 0, e.width, e.height); x.restore(); }   // яркость картинки — затемнением точек, плотность прежняя
      function sharp(e, k) {   // v9.2.13: браузер при уменьшении смягчает картинку — чёткость возвращает его же фильтр, края не трогаем. Точки холста не читать: при открытии из файла (file://) это запрещено
-@@ -8806,7 +8812,7 @@
+@@ -8806,16 +8813,16 @@
      }
      function safe(fn) { try { fn(); } catch (e) { console.warn('показ прерван', e); drag = null; try { mute(.1); } catch (x) {} end(); } }   // v9.2.13: сбой показа — предмет убирается сам, значок на месте
      function gray(e, img) { const x = e.getContext && e.getContext('2d'); if (!x) return; const p = e.width, z = p * .8, m = (p - z) / 2; x.save(); x.globalCompositeOperation = 'saturation'; x.fillStyle = '#000'; x.fillRect(0, 0, p, p); x.globalCompositeOperation = 'destination-in'; x.drawImage(img, m, m, z, z); x.restore(); }   // v9.2.10: подавленный предмет — чёрно-белый, без отдельной картинки
 -    const vis = (c, p) => solid(c.k) ? 1 : c.op * (.45 + .55 * p);   // Бремя плотное и пока его тянут
-+    const vis = (c, p) => c.ghost ? Math.min(1, p * 2) : solid(c.k) ? 1 : c.op * (.45 + .55 * p);   // Бремя плотное и пока его тянут
++    const low = c => SUP.from === 'zero' ? 0 : SUP.from === 'icon' ? c.own.op : 1, vis = (c, p) => c.sup ? low(c) + (1 - low(c)) * Math.min(1, p * 2) : solid(c.k) ? 1 : c.op * (.45 + .55 * p);   // Бремя плотное и пока его тянут
      function fill(c, img) {   // печать или картинка
-       if (item(c.k)) { const on = !c.sleep && !c.sup, lit = on && item(c.k)[0] === 'gear'; const px = pxOf(c.k), low = Math.min(px, 560); c.pic = self.SLSeal.layers.pic(c.bx, img, low, item(c.k)[1], lit ? SHOW_LOOK.glow[0] : 0, SHOW_LOOK.glow[1] * (c.k === 'armor_full' ? SHOW_LOOK.gear / SHOW_LOOK.full : 1)); if (!lit) c.pic.g.remove(); if (c.k === BELL && on && bellOk) { c.pic.c.style.visibility = 'hidden'; c.bx.insertAdjacentHTML('beforeend', bellHtml('items')); } if (px > low && c.pic.c && c.pic.c.getContext) { const e = c.pic.c, x = e.getContext('2d'), z = px * .8, m = (px - z) / 2; e.width = e.height = px; x.imageSmoothingQuality = 'high'; x.drawImage(img, m, m, z, z); } if (c.pic.c && c.pic.c.width * .8 < img.naturalWidth * SHOW_LOOK.sharp[0]) try { sharp(c.pic.c, SHOW_LOOK.sharp[1]); } catch (e) { console.warn('без доводки чёткости', e); } if (!on) { if (c.sup) gray(c.pic.c, img); shade(c.pic.c, c.sup ? SHOW_LOOK.sup : SEAL_LOOK.wait); } return; }
+-      if (item(c.k)) { const on = !c.sleep && !c.sup, lit = on && item(c.k)[0] === 'gear'; const px = pxOf(c.k), low = Math.min(px, 560); c.pic = self.SLSeal.layers.pic(c.bx, img, low, item(c.k)[1], lit ? SHOW_LOOK.glow[0] : 0, SHOW_LOOK.glow[1] * (c.k === 'armor_full' ? SHOW_LOOK.gear / SHOW_LOOK.full : 1)); if (!lit) c.pic.g.remove(); if (c.k === BELL && on && bellOk) { c.pic.c.style.visibility = 'hidden'; c.bx.insertAdjacentHTML('beforeend', bellHtml('items')); } if (px > low && c.pic.c && c.pic.c.getContext) { const e = c.pic.c, x = e.getContext('2d'), z = px * .8, m = (px - z) / 2; e.width = e.height = px; x.imageSmoothingQuality = 'high'; x.drawImage(img, m, m, z, z); } if (c.pic.c && c.pic.c.width * .8 < img.naturalWidth * SHOW_LOOK.sharp[0]) try { sharp(c.pic.c, SHOW_LOOK.sharp[1]); } catch (e) { console.warn('без доводки чёткости', e); } if (!on) { if (c.sup) gray(c.pic.c, img); shade(c.pic.c, c.sup ? SHOW_LOOK.sup : SEAL_LOOK.wait); } return; }
++      if (item(c.k)) { const on = !c.sleep && !c.sup, lit = on && item(c.k)[0] === 'gear'; const px = pxOf(c.k), low = Math.min(px, 560); c.pic = self.SLSeal.layers.pic(c.bx, img, low, item(c.k)[1], lit ? SHOW_LOOK.glow[0] : 0, SHOW_LOOK.glow[1] * (c.k === 'armor_full' ? SHOW_LOOK.gear / SHOW_LOOK.full : 1)); if (!lit) c.pic.g.remove(); if (c.k === BELL && on && bellOk) { c.pic.c.style.visibility = 'hidden'; c.bx.insertAdjacentHTML('beforeend', bellHtml('items')); } if (px > low && c.pic.c && c.pic.c.getContext) { const e = c.pic.c, x = e.getContext('2d'), z = px * .8, m = (px - z) / 2; e.width = e.height = px; x.imageSmoothingQuality = 'high'; x.drawImage(img, m, m, z, z); } if (c.pic.c && c.pic.c.width * .8 < img.naturalWidth * SHOW_LOOK.sharp[0]) try { sharp(c.pic.c, SHOW_LOOK.sharp[1]); } catch (e) { console.warn('без доводки чёткости', e); } if (!on) { if (c.sup) gray(c.pic.c, img); shade(c.pic.c, c.sup ? SHOW_LOOK.sup : SEAL_LOOK.wait); } if (c.sup && SUP.bright < 1) shade(c.pic.c, SUP.bright); return; }
        if (SEAL_PICS[c.k]) { const v = SEAL_LOOK[c.k]; c.pic = self.SLSeal.layers.pic(c.bx, img, pxOf(c.k), SEAL_PICS[c.k][1], v[0], v[1]); if (solid(c.k)) [c.pic.c, c.pic.g].forEach(e => shade(e, v[2])); return; }
-@@ -8815,7 +8821,7 @@
+       const own = self.SL_SEALS && self.SL_SEALS[c.k] && self.SL_SEALS[c.k].mount;   // v9.2.14: печать со своим движением (seals/exclusion.js)
+       c.v = (own || self.SLSeal.layers.mount)(c.bx, c.k, bakeOf(c.k), c.s, { mode: c.act ? 'build' : c.sleep ? 'still' : 'show', A: SEAL_LOOK.build, spd: SEAL_LOOK.spd });
        if (!c.act && !c.sleep) c.v.fly(-5);   // v9.2.16: при показе мечи Договора и стрелы Сосредоточения сразу на местах (прилёт уже «закончился»); прилетают только при активации
      }
      function end() {   // убрать всё и отпустить очередь
@@ -45,12 +48,12 @@
        root().classList.remove('on'); document.body.classList.remove('seal-on'); sealBusyUntil = 0; AnimPause.update(); later(); after.splice(0).forEach(f => { try { f(); } catch (e) {} }); setTimeout(processNotificationQueue, 50);
      }
      const snd = () => self.SLSeal && self.SLSeal.sound, hum = () => self.SLSeal && self.SLSeal.hum, voice = () => self.SLSeal && (cur && cur.k === BELL ? self.SLSeal.bell : self.SLSeal.items);
-@@ -8831,20 +8837,70 @@
+@@ -8831,20 +8838,71 @@
      function pull(p) { const c = cur; c.p = p; c.bx.style.transform = place(c, p * .8); c.bx.style.opacity = vis(c, p); c.bg.style.opacity = SEAL_LOOK.dim * p * .8; }
      function open() {
        const c = cur, p0 = c.p * .8; c.open = true; c.ready = performance.now() + 350; const m = SEAL_LOOK.dim;
 -      fx(c.bx, [{ transform: place(c, p0), opacity: c.p || solid(c.k) ? vis(c, c.p) : 0 }, { transform: place(c, 1), opacity: c.op }], { duration: 750, easing: 'cubic-bezier(.2,.75,.25,1)' }); fx(c.bg, [{ opacity: m * p0 }, { opacity: m }], { duration: 500 });
-+      fx(c.bx, [{ transform: place(c, p0), opacity: c.ghost ? 1 : c.p || solid(c.k) ? vis(c, c.p) : 0 }, { transform: place(c, 1), opacity: c.op }], { duration: 750, easing: 'cubic-bezier(.2,.75,.25,1)' }); if (c.ghost) fx(c.bx, [{ opacity: vis(c, c.p) }, { opacity: 1 }], { duration: SEAL_HOME.rise, easing: 'linear' }); fx(c.bg, [{ opacity: m * p0 }, { opacity: m }], { duration: 500 });
++      fx(c.bx, [{ transform: place(c, p0), opacity: c.sup ? 1 : c.p || solid(c.k) ? vis(c, c.p) : 0 }, { transform: place(c, 1), opacity: c.op }], { duration: c.sup ? SUP.out : 750, easing: c.sup ? `cubic-bezier(${SUP.outE})` : 'cubic-bezier(.2,.75,.25,1)' }); if (c.sup) fx(c.bx, [{ opacity: vis(c, c.p) }, { opacity: 1 }], { duration: SUP.from === 'full' ? 1 : SUP.rise, easing: 'linear' }); fx(c.bg, [{ opacity: m * p0 }, { opacity: m }], { duration: 500 });
        if (c.v && !c.sleep) { if (data.soundEnabled) snd().play(c.k, 600, SEAL_LOOK.show); }
        if (item(c.k)) { const [g, , q] = item(c.k); if (!c.sleep && !c.sup && data.soundEnabled && voice()) voice().play(g, g === 'title' ? SHOW_LOOK.title : SHOW_LOOK.vol, g === 'title' ? { t: q } : { f: q }); return; }   // v9.2.10
        if (c.pic && c.k !== 'burden' && data.soundEnabled && hum()) hum().play(c.k, SEAL_LOOK.vols[c.k] || SEAL_LOOK.show);   // v9.2.5: ожидающее Бремя и Предел — картинка неподвижна, звук есть (нет файла — без звука)
@@ -59,9 +62,9 @@
      }
 -    function start(btn, e) { const c = begin(keyOf(e), { btn, sleep: e.isPending, sup: e.isSuppressed }); btn.style.visibility = 'hidden'; return c; }
 +    function start(btn, e) { 
-+      const im = btn.querySelector('.blB') || btn.querySelector('img'), t = SEAL_HOME.marks === 'stay' ? im : btn; btn.getAnimations({ subtree: true }).forEach(a => { if (a.id === 'home') a.cancel(); });   // свет ещё разгорался — новый показ начинается чисто
-+      const c = begin(keyOf(e), { btn, sleep: e.isPending, sup: e.isSuppressed }), st = getComputedStyle(im); c.im = im; c.own = { op: +st.opacity, f: st.filter }; c.ghost = !!c.sup; c.soft = c.ghost || !isPic(c.k); c.un = () => { c.un = null; };
-+      if (!c.ghost) { const h = SEAL_HOME.off ? mine(t, [{ opacity: getComputedStyle(t).opacity }, { opacity: 0 }], { duration: SEAL_HOME.off, fill: 'both' }) : null; if (!h) t.style.visibility = 'hidden'; c.un = () => { c.un = null; if (h) h.cancel(); t.style.visibility = ''; }; }
++      const im = btn.querySelector('.blB') || btn.querySelector('img'), t = (e.isSuppressed ? SUP : SEAL_HOME).marks === 'stay' ? im : btn; btn.getAnimations({ subtree: true }).forEach(a => { if (a.id === 'home') a.cancel(); });   // свет ещё разгорался — новый показ начинается чисто
++      const c = begin(keyOf(e), { btn, sleep: e.isPending, sup: e.isSuppressed }), st = getComputedStyle(im); c.im = im; c.own = { op: +st.opacity, f: st.filter }; c.ghost = !!c.sup && SUP.hide === 'stay'; c.O = c.sup ? SUP : SEAL_HOME; c.soft = c.sup ? SUP.icon !== 'fly' || c.ghost : !isPic(c.k); c.un = () => { c.un = null; };
++      if (!c.ghost) { const OFF = c.sup ? (SUP.hide === 'fade' ? 250 * (SUP.z || 1) : 0) : SEAL_HOME.off, h = OFF ? mine(t, [{ opacity: getComputedStyle(t).opacity }, { opacity: 0 }], { duration: OFF, fill: 'both' }) : null; if (!h) t.style.visibility = 'hidden'; c.un = () => { c.un = null; if (h) h.cancel(); t.style.visibility = ''; }; }
 +      const w = document.getElementById('effectsRow'), p = w.getBoundingClientRect(), q = btn.getBoundingClientRect(), d = q.left < p.left + 34 ? q.left - p.left - 34 : q.right > p.right - 34 ? q.right - p.right + 34 : 0;
 +      if (d && w.scrollWidth > w.clientWidth) w.scrollBy({ left: d, behavior: 'smooth' });   // значок у затемнённого края строки — выезжает целиком
 +      return c;
@@ -72,35 +75,36 @@
 -      fx(c.bg, [{ opacity: o0 }, { opacity: 0 }], { duration: c.open || c.act ? 500 : 260 });
 -      const a = c.act ? fx(c.bx, [{ opacity: c.op }, { opacity: 0 }], { duration: 500 }) : fx(c.bx, [{ transform: b.transform, opacity: +b.opacity }, { transform: place(c, 0), opacity: .25 * c.op }], { duration: c.open ? 500 : 260, easing: 'cubic-bezier(.5,0,.6,1)' });
 -      a.onfinish = () => { if (cur === c) end(); };
-+      const gone = c.act || !c.btn.isConnected, ms = gone ? 500 : (c.soft ? SEAL_HOME.soft : SEAL_HOME).ms * (c.open ? 1 : .5); fx(c.bg, [{ opacity: o0 }, { opacity: 0 }], { duration: ms });   // gone — места в строке нет (её нарисовали заново): гаснет на месте
-+      const a = gone ? fx(c.bx, [{ opacity: +b.opacity }, { opacity: 0 }], { duration: ms }) : (c.soft ? fadeHome : home)(c, b, ms);
++      const gone = c.act || !c.btn.isConnected, ms = gone ? 500 : (c.sup ? SUP : c.soft ? SEAL_HOME.soft : SEAL_HOME).ms * (c.open ? 1 : .5); fx(c.bg, [{ opacity: o0 }, { opacity: 0 }], { duration: ms });   // gone — места в строке нет (её нарисовали заново): гаснет на месте
++      const out = () => fx(c.bx, [{ opacity: +b.opacity }, { opacity: 0 }], { duration: ms }); let a; if (gone) a = out(); else try { a = (c.soft ? fadeHome : home)(c, b, ms); } catch (e) { console.warn('возврат прерван', e); a = out(); }   // сбой возврата — картинка гаснет, значок на месте
 +      a.onfinish = () => { if (cur !== c) return; end(); };
 +    }
 +    // v9.2.19: возврат в значок. Картинка плотная всю дорогу; видеокарта при сжатии в 10 раз даёт зерно, и подмена на гладкий значок мигала — поэтому по пути её сменяют
 +    // две заранее уменьшенные копии, а последние доли пути едет сам значок из строки — подмены на посадке нет вообще
 +    function mine(e, k, o) { const a = e.animate(k, Object.assign({ easing: 'linear' }, o)); a.id = 'home'; return a; }
 +    function light(c, ms) {   // свет, точка, подчёркивание и искры возвращаются; свет до этого держится погашенным
-+      const wait = SEAL_HOME.near ? ms * .65 : ms, g = SEAL_HOME.glow, f = c.own.f, m = SEAL_HOME.marks, soft = m === 'light' && g, k = [{ opacity: 0 }, { opacity: soft ? 1 : 0 }], o = soft ? { duration: g, delay: wait, easing: 'ease-in-out', fill: 'backwards' } : { duration: wait };
++      const wait = c.O.near ? ms * .65 : ms, g = c.O.glow, f = c.own.f, m = c.O.marks, soft = m === 'light' && g, k = [{ opacity: 0 }, { opacity: soft ? 1 : 0 }], o = soft ? { duration: g, delay: wait, easing: 'ease-in-out', fill: 'backwards' } : { duration: wait };
 +      if (/drop-shadow/.test(f)) mine(c.im, [{ filter: f.replace(/rgba?\([^)]*\)/g, 'rgba(0, 0, 0, 0)') }, { filter: f }], { duration: g || 1, delay: wait, easing: 'ease-in-out', fill: 'backwards' });
 +      if (m === 'stay') return; c.btn.querySelectorAll('.eff-dot, .spark-ring-wrap').forEach(e => mine(e, k, o)); if (c.btn.classList.contains('active')) try { mine(c.btn, k, Object.assign({ pseudoElement: '::after' }, o)); } catch (e) {}
 +    }
 +    function fadeHome(c, b, ms) {   // v9.2.19: печати — картинка гаснет по дороге, значок проступает на месте; подавленные — только гаснет
-+      const H = SEAL_HOME.soft, t = c.btn.getBoundingClientRect(), w = c.im.offsetWidth, q = isPic(c.k) ? .8 : 975 / 1180, [d, n] = { near: [ms * .67, ms * .33 + 100], after: [ms, 200], now: [ms, 1] }[H.icon];
++      const H = c.sup ? SUP : SEAL_HOME.soft, t = c.btn.getBoundingClientRect(), w = c.im.offsetWidth, q = isPic(c.k) ? .8 : 975 / 1180, [d, n] = (c.sup ? { near: [ms * .67, SUP.show], after: [ms, SUP.show] } : { near: [ms * .67, ms * .33 + 100], after: [ms, 200] })[H.icon] || [ms, 1], to = c.sup ? (H.to === 'solid' ? 1 : H.to === 'icon' ? c.own.op : H.to) : H.to;
 +      if (c.v) c.bx.getAnimations({ subtree: true }).forEach(a => { if (a.effect.getTiming().iterations === Infinity) a.pause(); }); cancelAnimationFrame(raf);
 +      c.un(); if (!c.ghost) { mine(c.im, [{ opacity: 0 }, { opacity: c.own.op }], { duration: n, delay: d, fill: 'backwards' }); light(c, ms); }
-+      fx(c.bx, [{ opacity: +b.opacity }, { opacity: c.ghost ? 0 : H.to * b.opacity }], { duration: ms * (c.ghost ? .9 : 1), easing: 'linear' });
++      fx(c.bx, [{ opacity: +b.opacity }, { opacity: c.sup ? to : to * b.opacity }], { duration: ms * (c.sup && to === 0 ? .9 : 1), easing: 'linear' });
 +      return fx(c.bx, [{ transform: b.transform }, { transform: `translate(-50%,-50%) translate(${t.left + t.width / 2 - c.W / 2}px,${t.top + t.height / 2 - c.H / 2}px) scale(${w / (q * c.s)})` }], { duration: ms, easing: `cubic-bezier(${H.ease})` });
 +    }
-+    function bez(t) { const [a, b, c, d] = SEAL_HOME.ease, f = (u, p, q) => 3 * u * (1 - u) * (1 - u) * p + 3 * u * u * (1 - u) * q + u * u * u; let l = 0, h = 1; for (let i = 0; i < 24; i++) { const m = (l + h) / 2; if (f(m, a, c) < t) l = m; else h = m; } return f(l, b, d); }
++    let EZ = SEAL_HOME.ease;
++    function bez(t) { const [a, b, c, d] = EZ, f = (u, p, q) => 3 * u * (1 - u) * (1 - u) * p + 3 * u * u * (1 - u) * q + u * u * u; let l = 0, h = 1; for (let i = 0; i < 24; i++) { const m = (l + h) / 2; if (f(m, a, c) < t) l = m; else h = m; } return f(l, b, d); }
 +    function copy(c, px) {   // значок (картинка или слои колокола) с его поворотом — холст px × px
 +      const e = document.createElement('canvas'), x = e.getContext('2d'); e.width = e.height = px; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'medium';
 +      (c.im.matches('img') ? [c.im] : [...c.im.children]).forEach(m => { const st = getComputedStyle(m), o = st.transformOrigin.split(' ').map(parseFloat), k = px / m.offsetWidth, M = new DOMMatrix(st.transform === 'none' ? '' : st.transform); x.setTransform(k, 0, 0, k, 0, 0); x.translate(o[0], o[1]); x.transform(M.a, M.b, M.c, M.d, 0, 0); x.translate(-o[0], -o[1]); x.drawImage(m, 0, 0, m.offsetWidth, m.offsetHeight); });
 +      return e;
 +    }
 +    function home(c, b, ms) {
-+      const t = c.btn.getBoundingClientRect(), i = c.im.getBoundingClientRect(), w = c.im.offsetWidth, D = devicePixelRatio || 1, q = .8, E = `cubic-bezier(${SEAL_HOME.ease})`, M = new DOMMatrix(b.transform);
++      const t = c.btn.getBoundingClientRect(), i = c.im.getBoundingClientRect(), w = c.im.offsetWidth, D = devicePixelRatio || 1, q = .8, E = `cubic-bezier(${EZ = c.O.ease})`, M = new DOMMatrix(b.transform);
 +      const X = t.left + t.width / 2, Y = t.top + t.height / 2, S0 = q * c.s * M.a, dx = c.W / 2 + M.e + c.s / 2 - X, dy = c.H / 2 + M.f + c.s / 2 - Y, o = { duration: ms, easing: E };
-+      const at = m => { if (S0 <= w * m) return 0; for (let p = 0; p < 1; p += .02) if (S0 + (w - S0) * bez(p) <= w * m) return p; return 1; }, A = at(3.4), B = Math.max(at(2), A + .14), Z = Math.min(.8, Math.max(at(1.3), B + .08)), seen = (e, ...P) => fx(e, P.map(([t, v]) => ({ opacity: v, offset: Math.max(0, Math.min(1, t)) })), { duration: ms, easing: 'linear' });   // одна дорожка прозрачности на слой: две спорят между собой
++      const at = m => { if (S0 <= w * m) return 0; for (let p = 0; p < 1; p += .02) if (S0 + (w - S0) * bez(p) <= w * m) return p; return 1; }, A = Math.min(.55, at(3.4)), B = Math.min(.7, Math.max(at(2), A + .14)), Z = Math.min(.8, Math.max(at(1.3), B + .08)), seen = (e, ...P) => fx(e, P.map(([t, v]) => ({ opacity: v, offset: Math.max(0, Math.min(1, t)) })), { duration: ms, easing: 'linear' });   // одна дорожка прозрачности на слой: две спорят между собой
 +      const gray = (/grayscale\([^)]*\)/.exec(c.own.f) || [''])[0], H = c.hw = document.createElement('div'); H.style.cssText = `position:absolute;inset:0;will-change:opacity;${gray ? `filter:${gray};` : ''}`; root().append(H);
 +      const big = Math.min(Math.round(w * D * 3), Math.max(128, Math.round(w * D))), L = [[big, 3], [Math.round(w * D * 1.5), 1]].map(([px]) => { const e = copy(c, px); e.style.cssText = `position:absolute;left:${X - w / 2}px;top:${Y - w / 2}px;width:${w}px;height:${w}px;opacity:0;will-change:transform,opacity;`; H.append(e); return e; });
 +      const go = L.map(e => fx(e, [{ transform: `translate(${dx}px,${dy}px) scale(${S0 / w})` }, { transform: 'translate(0px,0px) scale(1)' }], o));
