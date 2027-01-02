@@ -63,6 +63,18 @@ const J = (w, c) => JSON.parse(w.eval(`JSON.stringify(${c})`));
   check('ST2 то же при импорте бэкапа', im[0] === 'Стремительный' && im[1].includes('Стремительный') && !im[1].includes('Марафонец'), JSON.stringify(im));
   check('ST3 500 000 шагов дают титул; прежнее имя в коде — только в переносе', E(w2, "TITLES_DB['Стремительный'] && !TITLES_DB['Марафонец'] && TITLE_CODEX_MAP['Стремительный'] === 'title_marathoner' && TITLE_PRIORITY.includes('Стремительный')") && (html.match(/Марафонец/g) || []).length === 3);
   w2.close();
+  // v9.2.22: выбор титула
+  { const w3 = boot(SEED), set = (un, ac) => E(w3, `totalStats.pushups = totalStats.steps = 0; data.titlesUnlocked = ${JSON.stringify(un)}; data.activeTitle = '${ac}'; window.__n = []; showSystemPopup = (t, m) => __n.push(t + ' | ' + m); fxNotice = f => f()`), get = n => { E(w3, `unlockTitle('${n}')`); return [E(w3, 'data.activeTitle'), E(w3, '__n[0]')]; };
+    const line = ' Выбрать титул можно в Инвентаре.'; let a;
+    set(['Новичок', 'Целеустремлённый'], 'Целеустремлённый'); a = get('Неутомимый'); check('ST4 менее полезный не сменяет активный, в уведомлении — где выбрать', a[0] === 'Целеустремлённый' && a[1].endsWith('увеличен на 15%.' + line), a);
+    set(['Новичок', 'Целеустремлённый'], 'Целеустремлённый'); a = get('Стремительный'); check('ST5 более полезный становится активным, строки нет', a[0] === 'Стремительный' && !a[1].includes(line), a);
+    set(['Новичок', 'Бегущий', 'Непреклонный'], 'Непреклонный'); a = get('Покоритель горизонта'); check('ST6 выбранный вручную новый не сменяет', a[0] === 'Непреклонный' && a[1].endsWith(line), a);
+    set(['Новичок'], 'Новичок'); a = get('Непреклонный'); check('ST7 после «Новичка» — любой', a[0] === 'Непреклонный', a);
+    set(['Новичок', 'Неутомимый'], 'Неутомимый'); E(w3, 'awakenedGrant()'); const b = J(w3, '[data.activeTitle, data.titlesUnlocked]'); set(['Новичок', 'Неутомимый', 'Непреклонный'], 'Непреклонный'); E(w3, 'awakenedGrant()'); const c = E(w3, 'data.activeTitle');
+    check('ST8 «Пробужденный»: сменяет менее полезный, «Новичок» уходит, выбранный вручную остаётся', b[0] === 'Пробужденный' && !b[1].includes('Новичок') && c === 'Непреклонный', [b, c]);
+    set(['Новичок', 'Торговец Врат', 'Неутомимый', 'Целеустремлённый', 'Стремительный'], 'Неутомимый'); E(w3, 'openInv()');
+    const names = [...w3.document.querySelectorAll('#invContent .acS[data-s="Титулы"] .item-name')].map(x => x.textContent.replace(' ●', '')); check('ST9 Инвентарь: самый полезный — сверху', names.join() === 'Стремительный,Целеустремлённый,Неутомимый,Торговец Врат,Новичок', names);
+    check('ST10 порядок — все титулы по разу', E(w3, 'TITLE_PRIORITY.slice().sort().join() === Object.keys(TITLES_DB).sort().join()')); w3.close(); }
   results.forEach(r => console.log(r)); const f = results.filter(r => r.startsWith('FAIL')).length;
   console.log(`\nИтого: ${results.length - f} OK, ${f} FAIL`); process.exit(f ? 1 : 0);
 })();

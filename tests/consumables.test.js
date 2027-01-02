@@ -171,7 +171,7 @@ for (const a of X) for (const b of X) {
 
 // ===== TB. v8.2.35: титул и артефакты умножают фактическую награду =====
 { const w = fresh(); E(w, "data.expBoostToday=0; data.equippedArtifacts=[null,null,null,null]; for (const k in data.stats) data.stats[k]=10;");
-  const TT = { 'Новичок': [0, ''], 'Пробужденный': [.03, ''], 'Целеустремлённый': [.05, ''], 'Бегущий': [.10, 'steps'], 'Стремительный': [.20, 'steps'], 'Покоритель горизонта': [.30, 'steps'], 'Неутомимый': [.10, 'pushups'], 'Несокрушимый': [.20, 'pushups'], 'Сокрушитель': [.30, 'pushups'], 'Непреклонный': [0, ''], 'Преодолевший предел': [0, ''], 'Покоритель предела': [0, ''], 'Торговец Врат': [0, ''] };
+  const TT = { 'Новичок': [0, ''], 'Пробужденный': [.03, ''], 'Целеустремлённый': [.05, ''], 'Бегущий': [.10, 'steps'], 'Стремительный': [.20, 'steps'], 'Покоритель горизонта': [.30, 'steps'], 'Неутомимый': [.15, 'pushups'], 'Несокрушимый': [.20, 'pushups'], 'Сокрушитель': [.30, 'pushups'], 'Непреклонный': [0, ''], 'Преодолевший предел': [0, ''], 'Покоритель предела': [0, ''], 'Торговец Врат': [0, ''] };
   const AA = [[[], 0], [['crystal_insight'], .08], [['crystal_shadow'], .05], [['crystal_insight', 'crystal_shadow'], .13], [['amulet_will', 'crystal_speed'], 0], [['amulet_continuity'], 0]];
   const bad = []; let n = 0;
   for (const L of [1, 10, 40, 70, 100]) for (const t in TT) for (const [ar, ab] of AA) for (const [id, b] of [['pushups', 80], ['squats', 90], ['steps', 150]]) for (const k of [0, .25]) {
